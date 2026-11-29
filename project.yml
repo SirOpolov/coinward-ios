@@ -1,0 +1,42 @@
+name: Coinward
+options:
+  bundleIdPrefix: de.siropolov
+  developmentLanguage: en
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  Coinward:
+    type: application
+    platform: iOS
+    sources: Coinward
+    info:
+      path: Coinward/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.siropolov.coinward
+        PRODUCT_NAME: Coinward
+        INFOPLIST_KEY_CFBundleDisplayName: Coinward
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        GENERATE_LAUNCH_STORYBOARD: YES
+  CoinwardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: CoinwardTests
+    dependencies:
+      - target: Coinward
+schemes:
+  Coinward:
+    build:
+      targets:
+        Coinward: all
+    test:
+      targets:
+        - CoinwardTests

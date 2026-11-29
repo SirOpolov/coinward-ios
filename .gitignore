@@ -1,0 +1,9 @@
+.idea
+.DS_Store
+*.xcodeproj
+build/
+Payload/
+*.ipa
+Coinward/Info.plist
+CLAUDE.md
+tasks/
