@@ -193,7 +193,7 @@ struct AmountRow: View {
     }
 }
 
-/// The twelve months of a year as small rings. Overspent months get a red marker, months with money carried in a blue one.
+/// The twelve months of a year as small rings, each month on its own without carry. Overspent months get a red marker.
 struct MonthGrid: View {
     let totals: YearTotals
     let currency: String
@@ -213,7 +213,7 @@ struct MonthGrid: View {
     }
 }
 
-/// One month of the grid: name, state marker, small ring and what is left.
+/// One month of the grid on its own: name, state marker, small ring and what the month left.
 struct MonthCell: View {
     let totals: MonthTotals
     let currency: String
@@ -221,7 +221,8 @@ struct MonthCell: View {
     @ScaledMetric(relativeTo: .caption) private var ringSize: CGFloat = 44
 
     var body: some View {
-        let state = monthState(totals)
+        let own = totals.withoutCarry
+        let state = monthState(own)
         VStack(spacing: 6) {
             HStack(spacing: 4) {
                 Text(verbatim: shortMonthName(yearMonth(totals.month)?.month ?? 1))
@@ -232,12 +233,12 @@ struct MonthCell: View {
                         .frame(width: 7, height: 7)
                 }
             }
-            RingArcs(geometry: ringGeometry(RingTotals(totals)), lineWidth: ringSize * 0.16)
+            RingArcs(geometry: ringGeometry(RingTotals(own)), lineWidth: ringSize * 0.16)
                 .frame(width: ringSize, height: ringSize)
-            Text(verbatim: state == .empty ? " " : formatCents(totals.left, currency: currency))
+            Text(verbatim: state == .empty ? " " : formatCents(own.left, currency: currency))
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(totals.left < 0 ? Color.overspendText : Color.secondary)
+                .foregroundStyle(own.left < 0 ? Color.overspendText : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -261,17 +262,15 @@ struct MonthCell: View {
     private func markerColor(_ state: MonthState) -> Color? {
         switch state {
         case .overspent: Color.overspend
-        case .carried: Color.carry
         case .covered, .empty: nil
         }
     }
 
     private func accessibilityText(_ state: MonthState) -> String {
-        let amount = formatCents(totals.left, currency: currency)
+        let amount = formatCents(totals.withoutCarry.left, currency: currency)
         switch state {
         case .empty: return tr("No data")
         case .overspent: return tr("Overspent, left \(amount)")
-        case .carried: return tr("Money carried in, left \(amount)")
         case .covered: return tr("left \(amount)")
         }
     }

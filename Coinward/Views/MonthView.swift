@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One month in detail: its ring, the numbers, and a timeline of its payments grouped by day.
+/// One month in detail: its ring and numbers on their own, what earlier months carried in, and a timeline of its payments grouped by day.
 struct MonthView: View {
     let profileId: UUID
     let value: String
@@ -20,7 +20,7 @@ struct MonthView: View {
 
     private func content(_ profile: Profile) -> some View {
         let totals = month(profile, value)
-        let ring = RingTotals(totals)
+        let ring = RingTotals(totals.withoutCarry)
         let days = timeline(profile.payments, value)
         let readOnly = isReadOnly(profile)
         return List {
@@ -53,6 +53,11 @@ struct MonthView: View {
                     if totals.overspendIn > 0 {
                         AmountRow(title: "Overspend carried in", systemImage: "exclamationmark.triangle", amount: totals.overspendIn, currency: profile.currency, color: .overspendText)
                     }
+                    AmountRow(title: "Left with earlier months", systemImage: "sum", amount: totals.left, currency: profile.currency, color: totals.left < 0 ? Color.overspendText : Color.primary)
+                } header: {
+                    Text("Earlier Months")
+                } footer: {
+                    Text("Ring and tiles show this month on its own.")
                 }
             }
             if days.isEmpty {

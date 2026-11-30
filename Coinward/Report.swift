@@ -149,7 +149,7 @@ struct ReportRing: View {
     }
 }
 
-/// A month as an exported page: its ring and numbers, and every payment by day.
+/// A month as an exported page: its ring and numbers on their own, what earlier months carried in, and every payment by day.
 struct MonthReport: View {
     let profile: Profile
     let value: String
@@ -158,7 +158,20 @@ struct MonthReport: View {
         let totals = month(profile, value)
         let days = timeline(profile.payments, value)
         ReportPage(title: monthName(value), subtitle: profile.name) {
-            ReportRing(totals: RingTotals(totals), currency: profile.currency)
+            ReportRing(totals: RingTotals(totals.withoutCarry), currency: profile.currency)
+            if totals.carryIn > 0 || totals.overspendIn > 0 {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(verbatim: tr("Earlier Months"))
+                        .font(.title3.bold())
+                    if totals.carryIn > 0 {
+                        ReportLine(title: ringName(.carry), amount: totals.carryIn, currency: profile.currency, color: .carry, textColor: .carryText)
+                    }
+                    if totals.overspendIn > 0 {
+                        ReportLine(title: ringName(.overspend), amount: totals.overspendIn, currency: profile.currency, color: .overspend, textColor: .overspendText)
+                    }
+                    ReportLine(title: tr("Left with earlier months"), amount: totals.left, currency: profile.currency, textColor: totals.left < 0 ? Color.overspendText : Color.primary, bold: true)
+                }
+            }
             VStack(alignment: .leading, spacing: 12) {
                 Text(verbatim: tr("Payments"))
                     .font(.title3.bold())
@@ -214,7 +227,7 @@ extension MonthReport {
     }
 }
 
-/// A year as an exported page: the year ring and numbers, savings of all time, and a table of the twelve months.
+/// A year as an exported page: the year ring and numbers, savings of all time, and a table of the twelve months, each on its own.
 struct YearReport: View {
     let profile: Profile
     let value: Int
@@ -246,8 +259,8 @@ struct YearReport: View {
                         Text(verbatim: formatCents(item.fixed, currency: profile.currency))
                         Text(verbatim: formatCents(item.spent, currency: profile.currency))
                         Text(verbatim: formatCents(item.saving, currency: profile.currency))
-                        Text(verbatim: formatCents(item.left, currency: profile.currency))
-                            .foregroundStyle(item.left < 0 ? Color.overspendText : Color.primary)
+                        Text(verbatim: formatCents(item.withoutCarry.left, currency: profile.currency))
+                            .foregroundStyle(item.withoutCarry.left < 0 ? Color.overspendText : Color.primary)
                     }
                     .font(.caption)
                     .monospacedDigit()

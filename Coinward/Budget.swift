@@ -19,6 +19,14 @@ struct MonthTotals: Equatable {
     var left: Int {
         income + carryIn - overspendIn - fixed - spent - saving
     }
+
+    /// The month on its own, without what was carried in or overspent in earlier months.
+    var withoutCarry: MonthTotals {
+        var result = self
+        result.carryIn = 0
+        result.overspendIn = 0
+        return result
+    }
 }
 
 /// The twelve months of one year. Sums cover all months, carry comes from December of the year before.
@@ -256,28 +264,21 @@ func timeline(_ payments: [Payment], _ value: String) -> [TimelineDay] {
     return days.sorted { $0.day < $1.day }
 }
 
-/// How a month ended, for the marker in the month grid.
+/// How a month went on its own, for the marker in the month grid.
 enum MonthState: Equatable {
-    /// Nothing planned, earned or spent.
+    /// Nothing earned, fixed, spent or saved.
     case empty
-    /// More fixed costs, spending and saving than came in, the gap carries into the next month as red.
+    /// More fixed costs, spending and saving than came in this month.
     case overspent
-    /// Money left over from the month before carried in and the month did not overspend.
-    case carried
-    /// Income covered the month without help from the month before.
+    /// Income of the month covered the month.
     case covered
 }
 
-/// The state of a month: overspent wins over carried, carried over covered.
+/// The state of a month on its own. Carry and overspend from earlier months never count.
 func monthState(_ totals: MonthTotals) -> MonthState {
-    if totals.income == 0 && totals.spent == 0 && totals.saving == 0 && totals.fixed == 0 && totals.carryIn == 0 && totals.overspendIn == 0 {
+    let own = totals.withoutCarry
+    if own.income == 0 && own.spent == 0 && own.saving == 0 && own.fixed == 0 {
         return .empty
     }
-    if totals.left < 0 {
-        return .overspent
-    }
-    if totals.carryIn > 0 {
-        return .carried
-    }
-    return .covered
+    return own.left < 0 ? .overspent : .covered
 }

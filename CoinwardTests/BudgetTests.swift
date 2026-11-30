@@ -234,6 +234,33 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(march.left, 1300)
     }
 
+    func testWithoutCarryShowsOnlyTheMonth() {
+        let profile = make(income: 1000, plans: [plan("2026-01", nil, [Entry(kind: .spending, amount: 200)])], payments: [pay(1500, "2026-01-05"), pay(100, "2026-03-05")])
+        let march = month(profile, "2026-03")
+        XCTAssertEqual(march.overspendIn, 0)
+        XCTAssertEqual(march.carryIn, 100)
+        XCTAssertEqual(march.left, 800)
+        let own = march.withoutCarry
+        XCTAssertEqual(own.carryIn, 0)
+        XCTAssertEqual(own.overspendIn, 0)
+        XCTAssertEqual(own.income, march.income)
+        XCTAssertEqual(own.fixed, march.fixed)
+        XCTAssertEqual(own.spent, march.spent)
+        XCTAssertEqual(own.left, 700)
+        XCTAssertEqual(month(profile, "2026-01").withoutCarry.left, -700)
+        XCTAssertEqual(month(profile, "2026-02").withoutCarry.left, 800)
+    }
+
+    func testOwnMonthsAddUpToTheYear() {
+        let profile = make(income: 1000, plans: [plan("2025-06", nil, [Entry(kind: .spending, amount: 300), Entry(kind: .saving, amount: 50)])], payments: [pay(2000, "2025-11-01"), pay(400, "2026-02-01", every: 2), pay(90, "2026-07-14")])
+        let totals = year(profile, 2026)
+        let own = totals.months.map(\.withoutCarry.left).reduce(0, +)
+        XCTAssertEqual(totals.carryIn - totals.overspendIn + own, totals.left)
+        for item in totals.months {
+            XCTAssertEqual(item.withoutCarry.left, item.income - item.fixed - item.spent - item.saving)
+        }
+    }
+
     func testSavingReducesLeftAndCarry() {
         let profile = make(income: 1000, plans: [plan("2026-01", nil, [Entry(kind: .saving, amount: 400)])])
         XCTAssertEqual(month(profile, "2026-01").left, 600)
