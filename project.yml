@@ -26,6 +26,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Coinward
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "Coinward uses Face ID to unlock your finances."
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   CoinwardTests:
     type: bundle.unit-test
     platform: iOS

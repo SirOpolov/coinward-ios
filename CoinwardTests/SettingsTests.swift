@@ -1,0 +1,109 @@
+import SwiftUI
+import XCTest
+@testable import Coinward
+
+final class SettingsTests: XCTestCase {
+    private var stored: Any?
+
+    override func setUp() {
+        super.setUp()
+        stored = UserDefaults.standard.object(forKey: "language")
+    }
+
+    override func tearDown() {
+        UserDefaults.standard.set(stored, forKey: "language")
+        super.tearDown()
+    }
+
+    private func strings(_ language: String) throws -> [String: String] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+    }
+
+    private func placeholders(_ text: String) -> [String] {
+        ["%@", "%lld"].map { String(repeating: $0, count: text.components(separatedBy: $0).count - 1) }
+    }
+
+    func testEveryKeyHasAGermanTranslation() throws {
+        let english = try strings("en")
+        let german = try strings("de")
+        XCTAssertGreaterThan(english.count, 250)
+        XCTAssertEqual(Set(english.keys).subtracting(german.keys), [])
+        XCTAssertEqual(Set(german.keys).subtracting(english.keys), [])
+        for (key, value) in german {
+            XCTAssertEqual(placeholders(value), placeholders(key), key)
+            XCTAssertFalse(value.contains("\u{2013}") || value.contains("\u{2014}"), key)
+        }
+        for (key, value) in english {
+            XCTAssertEqual(value, key)
+        }
+    }
+
+    func testTextsFollowTheChosenLanguage() {
+        UserDefaults.standard.set("de", forKey: "language")
+        XCTAssertEqual(appLanguage(), "de")
+        XCTAssertEqual(tr("Save"), "Speichern")
+        XCTAssertEqual(tr("Every \(3) months"), "Alle 3 Monate")
+        XCTAssertEqual(tr("Pay \("Ben") with"), "Ben bezahlen mit")
+        XCTAssertEqual(FormError.badIBAN.message, "Gib eine gültige IBAN ein.")
+        XCTAssertEqual(methodTitle(.sepa), "Überweisung")
+
+        UserDefaults.standard.set("en", forKey: "language")
+        XCTAssertEqual(tr("Save"), "Save")
+        XCTAssertEqual(tr("Every \(3) months"), "Every 3 months")
+        XCTAssertEqual(methodTitle(.sepa), "Bank transfer")
+    }
+
+    func testDatesFollowTheChosenLanguage() {
+        UserDefaults.standard.set("de", forKey: "language")
+        XCTAssertEqual(monthName("2026-03"), "März 2026")
+        XCTAssertEqual(longDayName("2026-03-02"), "2. März 2026")
+        UserDefaults.standard.set("en", forKey: "language")
+        XCTAssertEqual(monthName("2026-03"), "March 2026")
+        XCTAssertEqual(longDayName("broken"), "broken")
+    }
+
+    func testErrorMessagesAreUniqueInGerman() {
+        UserDefaults.standard.set("de", forKey: "language")
+        XCTAssertEqual(Set(FormError.allCases.map(\.message)).count, FormError.allCases.count)
+    }
+
+    func testUnknownLanguageFallsBackToTheIPhone() {
+        UserDefaults.standard.set("fr", forKey: "language")
+        XCTAssertEqual(appLanguage(), systemLanguage())
+        UserDefaults.standard.removeObject(forKey: "language")
+        XCTAssertEqual(appLanguage(), systemLanguage())
+        XCTAssertTrue(["en", "de"].contains(systemLanguage()))
+    }
+
+    func testAccentColors() {
+        XCTAssertEqual(hexString(themeColor("#FF9500")), "#FF9500")
+        XCTAssertEqual(hexString(themeColor("30b0c7")), "#30B0C7")
+        XCTAssertEqual(themeColor(""), defaultAccent)
+        XCTAssertEqual(themeColor("#12345"), defaultAccent)
+        XCTAssertEqual(themeColor("nothex"), defaultAccent)
+        for hex in accentSwatches where !hex.isEmpty {
+            XCTAssertEqual(hexString(themeColor(hex)), hex)
+        }
+        XCTAssertEqual(Set(accentSwatches.map(swatchName)).count, accentSwatches.count)
+    }
+
+    func testThemes() {
+        XCTAssertNil(themeScheme(0))
+        XCTAssertEqual(themeScheme(1), ColorScheme.light)
+        XCTAssertEqual(themeScheme(2), ColorScheme.dark)
+        XCTAssertNil(themeScheme(7))
+    }
+
+    func testPlainAmountHasTwoDecimalsAndNoGrouping() {
+        let text = plainAmount(123_456)
+        XCTAssertTrue(text == "1234.56" || text == "1234,56", text)
+        XCTAssertTrue(["0.05", "0,05"].contains(plainAmount(5)))
+    }
+
+    func testFileNames() {
+        XCTAssertEqual(fileName("Trip 2026/05: Lisbon"), "Trip 2026-05- Lisbon")
+        XCTAssertEqual(fileName("  "), "Coinward")
+        XCTAssertEqual(fileName("Home 2026"), "Home 2026")
+    }
+}

@@ -1,77 +1,76 @@
 import SwiftUI
 
-/// Every profile on this iPhone, with switching, creating and deleting.
+/// Every profile on this iPhone, with switching, creating and deleting. Shown inside the navigation stack of Settings.
 struct ProfilesView: View {
     @Environment(Store.self) private var store
+    @AppStorage("accent") private var accent = ""
     @State private var adding = false
     @State private var deleting: Profile?
     @State private var switched = 0
 
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(store.profiles) { profile in
-                    let active = profile.id == store.active?.id
-                    NavigationLink(value: profile.id) {
-                        ProfileRow(profile: profile, isActive: active)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if !active {
-                            Button {
-                                use(profile)
-                            } label: {
-                                Label("Use", systemImage: "checkmark")
-                            }
-                            .tint(Color.accentColor)
-                        }
-                    }
-                    .swipeActions(edge: .trailing) {
+        List {
+            ForEach(store.profiles) { profile in
+                let active = profile.id == store.active?.id
+                NavigationLink(value: profile.id) {
+                    ProfileRow(profile: profile, isActive: active)
+                }
+                .swipeActions(edge: .leading) {
+                    if !active {
                         Button {
-                            deleting = profile
+                            use(profile)
                         } label: {
-                            Label("Delete", systemImage: "trash")
+                            Label("Use", systemImage: "checkmark")
                         }
-                        .tint(Color.red)
+                        .tint(themeColor(accent))
                     }
-                    .contextMenu {
-                        if !active {
-                            Button {
-                                use(profile)
-                            } label: {
-                                Label("Use", systemImage: "checkmark")
-                            }
-                        }
-                        Button(role: .destructive) {
-                            deleting = profile
+                }
+                .swipeActions(edge: .trailing) {
+                    Button {
+                        deleting = profile
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                    .tint(Color.red)
+                }
+                .contextMenu {
+                    if !active {
+                        Button {
+                            use(profile)
                         } label: {
-                            Label("Delete", systemImage: "trash")
+                            Label("Use", systemImage: "checkmark")
                         }
                     }
-                }
-            }
-            .navigationTitle("Profiles")
-            .navigationDestination(for: UUID.self) { id in
-                ProfileDetailView(profileId: id)
-            }
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New Profile", systemImage: "plus") {
-                        adding = true
+                    Button(role: .destructive) {
+                        deleting = profile
+                    } label: {
+                        Label("Delete", systemImage: "trash")
                     }
                 }
             }
-            .sheet(isPresented: $adding) {
-                AddProfileView()
-            }
-            .confirmationDialog("Delete this profile?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
-                Button("Delete \(profile.name)", role: .destructive) {
-                    store.delete(profile.id)
-                }
-            } message: { _ in
-                Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
-            }
-            .sensoryFeedback(.selection, trigger: switched)
         }
+        .navigationTitle("Profiles")
+        .navigationDestination(for: UUID.self) { id in
+            ProfileDetailView(profileId: id)
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("New Profile", systemImage: "plus") {
+                    adding = true
+                }
+            }
+        }
+        .sheet(isPresented: $adding) {
+            AddProfileView()
+        }
+        .confirmationDialog("Delete this profile?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
+            Button("Delete \(profile.name)", role: .destructive) {
+                store.delete(profile.id)
+            }
+        } message: { _ in
+            Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
+        }
+        .sensoryFeedback(.selection, trigger: switched)
     }
 
     private func use(_ profile: Profile) {
@@ -98,7 +97,7 @@ struct ProfileRow: View {
             Spacer()
             if isActive {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(.tint)
                     .accessibilityLabel(Text("Active"))
             }
         }
@@ -137,20 +136,25 @@ struct AddProfileView: View {
     }
 }
 
-/// A sheet to rename a profile and change its currency.
+/// A sheet to rename a profile, change its currency and set the day it ends.
 struct ProfileForm: View {
     let onSave: (Profile) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var profile: Profile
+    @State private var ends: Bool
+    @State private var endDate: Date
 
     init(profile: Profile, onSave: @escaping (Profile) -> Void) {
         self.onSave = onSave
         _profile = State(initialValue: profile)
+        _ends = State(initialValue: profile.expires != nil)
+        _endDate = State(initialValue: profile.expires.flatMap { parseDay($0) } ?? addDays(isoDay(.now), 30).flatMap { parseDay($0) } ?? .now)
     }
 
     private var result: Profile {
         var saved = profile
         saved.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.expires = ends ? isoDay(endDate) : nil
         return saved
     }
 
@@ -171,6 +175,14 @@ struct ProfileForm: View {
                     }
                 } footer: {
                     Text("Amounts stay as they are, nothing is converted.")
+                }
+                Section {
+                    Toggle("Temporary", isOn: $ends.animation())
+                    if ends {
+                        DatePicker("Ends on", selection: $endDate, in: Calendar(identifier: .gregorian).startOfDay(for: .now)..., displayedComponents: .date)
+                    }
+                } footer: {
+                    Text("After its last day the profile is read-only, like a finished trip. You can unlock it anytime.")
                 }
             }
             .navigationTitle("Edit Profile")

@@ -1,5 +1,30 @@
 import Foundation
 
+/// "de" when the iPhone prefers German, "en" otherwise.
+func systemLanguage() -> String {
+    Locale.preferredLanguages.first?.hasPrefix("de") == true ? "de" : "en"
+}
+
+/// The app language chosen in Settings, "en" or "de". The iPhone language until one is chosen.
+func appLanguage() -> String {
+    if let stored = UserDefaults.standard.string(forKey: "language"), stored == "en" || stored == "de" {
+        return stored
+    }
+    return systemLanguage()
+}
+
+/// The locale of the app language, used for month and day names.
+func appLocale() -> Locale {
+    Locale(identifier: appLanguage())
+}
+
+/// A text in the app language. Unlike `String(localized:)` it follows a language switch in Settings right away,
+/// because it reads the strings of the chosen language directly.
+func tr(_ key: String.LocalizationValue) -> String {
+    let bundle = Bundle.main.path(forResource: appLanguage(), ofType: "lproj").flatMap { Bundle(path: $0) } ?? .main
+    return String(localized: key, bundle: bundle, locale: appLocale())
+}
+
 /// Cents as a currency amount in the current locale, like "12,50 €".
 func formatCents(_ cents: Int, currency: String) -> String {
     let formatter = NumberFormatter()
@@ -37,18 +62,21 @@ func centsText(_ cents: Int) -> String {
     return sign + String(value / 100) + "." + String(format: "%02d", value % 100)
 }
 
-/// The long name of a "YYYY-MM" month in the current locale, like "March 2026".
+/// The long name of a "YYYY-MM" month in the app language, like "March 2026".
 func monthName(_ value: String) -> String {
     guard let parts = yearMonth(value), let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: parts.year, month: parts.month, day: 1, hour: 12)) else { return value }
     let formatter = DateFormatter()
     formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = appLocale()
     formatter.setLocalizedDateFormatFromTemplate("MMMMyyyy")
     return formatter.string(from: date)
 }
 
-/// The short name of a month from 1 to 12 in the current locale, like "Mar".
+/// The short name of a month from 1 to 12 in the app language, like "Mar".
 func shortMonthName(_ month: Int) -> String {
-    let symbols = DateFormatter().shortStandaloneMonthSymbols ?? []
+    let formatter = DateFormatter()
+    formatter.locale = appLocale()
+    let symbols = formatter.shortStandaloneMonthSymbols ?? []
     guard (1...12).contains(month), symbols.count == 12 else { return String(month) }
     return symbols[month - 1]
 }
@@ -63,11 +91,33 @@ func initials(_ name: String) -> String {
     name.split(separator: " ").prefix(2).compactMap(\.first).map { String($0) }.joined().uppercased()
 }
 
-/// The weekday and date of a "YYYY-MM-DD" day in the current locale, like "Monday, 2 March". The input when it is malformed.
+/// The weekday and date of a "YYYY-MM-DD" day in the app language, like "Monday, 2 March". The input when it is malformed.
 func dayName(_ value: String) -> String {
     guard let date = parseDay(value) else { return value }
     let formatter = DateFormatter()
     formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = appLocale()
     formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
     return formatter.string(from: date)
+}
+
+/// The date of a "YYYY-MM-DD" day in the app language, like "2 March 2026". The input when it is malformed.
+func longDayName(_ value: String) -> String {
+    guard let date = parseDay(value) else { return value }
+    let formatter = DateFormatter()
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = appLocale()
+    formatter.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
+    return formatter.string(from: date)
+}
+
+/// Cents as a plain number to paste into a banking app: two decimals, the decimal separator of the iPhone region,
+/// no grouping and no currency, like "1234,50".
+func plainAmount(_ cents: Int) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .decimal
+    formatter.usesGroupingSeparator = false
+    formatter.minimumFractionDigits = 2
+    formatter.maximumFractionDigits = 2
+    return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? centsText(cents)
 }

@@ -110,9 +110,9 @@ struct Entry: Codable, Identifiable, Hashable {
 
         var title: String {
             switch self {
-            case .income: String(localized: "Income")
-            case .spending: String(localized: "Spending")
-            case .saving: String(localized: "Saving")
+            case .income: tr("Income")
+            case .spending: tr("Spending")
+            case .saving: tr("Saving")
             }
         }
     }
@@ -152,12 +152,15 @@ struct Settlement: Codable, Identifiable, Hashable {
     var date = ""
 }
 
-/// A way a member can be paid. `value` is the PayPal.me name, IBAN, tag or link.
+/// A way a member can be paid. `value` is the PayPal.me, Revolut or Wise username, the IBAN, the link,
+/// or for a manual method how to pay, like "Cash". `name` is the account holder of a bank account
+/// and an optional label for a link. `bic` is the optional BIC of a bank account.
 struct PayMethod: Codable, Identifiable, Hashable {
     var id = UUID()
     var kind: Kind = .manual
     var value = ""
     var name: String?
+    var bic: String?
 
     enum Kind: String, Codable, CaseIterable {
         case paypal, sepa, revolut, wise, link, manual
@@ -168,6 +171,12 @@ struct PayMethod: Codable, Identifiable, Hashable {
 func isLocked(_ profile: Profile, today: String) -> Bool {
     guard let expires = profile.expires, !expires.isEmpty else { return false }
     return today > expires
+}
+
+/// The day ("YYYY-MM-DD") `count` days after `day`, negative counts go back. Nil when `day` is malformed.
+func addDays(_ day: String, _ count: Int) -> String? {
+    guard let date = parseDay(day), let moved = Calendar(identifier: .gregorian).date(byAdding: .day, value: count, to: date) else { return nil }
+    return isoDay(moved)
 }
 
 /// Replaces the item with the same id, or appends it when the list has none.
@@ -189,9 +198,17 @@ func saveMember(_ member: Member, in profile: inout Profile) {
     upsert(member, in: &profile.members)
 }
 
-/// Removes a member unless it is the last one. Payments paid by the member keep their amount but lose the payer.
+/// True when the member paid or shares a cost, or sent or received a settlement. Such a member cannot be removed,
+/// because the balances of everyone else depend on it.
+func isInSplits(_ id: UUID, _ profile: Profile) -> Bool {
+    profile.costs.contains { $0.paidBy == id || $0.between.contains(id) || $0.split?[id.uuidString] != nil }
+        || profile.settlements.contains { $0.from == id || $0.to == id }
+}
+
+/// Removes a member unless it is the last one or part of split costs. Payments paid by the member keep their amount
+/// but lose the payer.
 func removeMember(_ id: UUID, from profile: inout Profile) {
-    guard profile.members.count > 1 else { return }
+    guard profile.members.count > 1, !isInSplits(id, profile) else { return }
     profile.members.removeAll { $0.id == id }
     for index in profile.payments.indices where profile.payments[index].memberId == id {
         profile.payments[index].memberId = nil

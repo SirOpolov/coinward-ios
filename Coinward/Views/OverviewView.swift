@@ -5,6 +5,7 @@ struct OverviewView: View {
     let profile: Profile
     @Environment(Store.self) private var store
     @State private var selectedYear: Int
+    @State private var exporting = false
 
     init(profile: Profile) {
         self.profile = profile
@@ -22,6 +23,9 @@ struct OverviewView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    if isReadOnly(profile) {
+                        LockedBanner(profile: profile)
+                    }
                     yearPicker
                     if geometry.isEmpty {
                         ContentUnavailableView("No data yet", systemImage: "chart.pie", description: Text("Add an income, a plan or an expense to see your year."))
@@ -50,8 +54,16 @@ struct OverviewView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button("Export Year", systemImage: "square.and.arrow.up") {
+                        exporting = true
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     profileMenu
                 }
+            }
+            .sheet(isPresented: $exporting) {
+                ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
             }
             .sensoryFeedback(.selection, trigger: selectedYear)
         }
@@ -232,7 +244,7 @@ struct MonthCell: View {
         .overlay {
             if isCurrent {
                 RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(Color.accentColor, lineWidth: 2)
+                    .strokeBorder(.tint, lineWidth: 2)
             }
         }
         .contentShape(.rect(cornerRadius: 16))
@@ -253,10 +265,10 @@ struct MonthCell: View {
     private func accessibilityText(_ state: MonthState) -> String {
         let amount = formatCents(totals.left, currency: currency)
         switch state {
-        case .empty: return String(localized: "No data")
-        case .overspent: return String(localized: "Overspent, left \(amount)")
-        case .carried: return String(localized: "Money carried in, left \(amount)")
-        case .covered: return String(localized: "left \(amount)")
+        case .empty: return tr("No data")
+        case .overspent: return tr("Overspent, left \(amount)")
+        case .carried: return tr("Money carried in, left \(amount)")
+        case .covered: return tr("left \(amount)")
         }
     }
 }

@@ -20,8 +20,16 @@ struct PlansView: View {
 
     var body: some View {
         let now = isoMonth(.now)
+        let readOnly = isReadOnly(profile)
         NavigationStack {
             List {
+                if readOnly {
+                    Section {
+                        LockedBanner(profile: profile)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
                 if !plans.isEmpty {
                     Section("Plans") {
                         ForEach(plans) { plan in
@@ -29,28 +37,32 @@ struct PlansView: View {
                                 PlanRow(plan: plan, currency: profile.currency, isActive: isActive(plan, now))
                             }
                             .swipeActions {
-                                Button {
-                                    deleting = plan
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                                if !readOnly {
+                                    Button {
+                                        deleting = plan
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                    .tint(Color.red)
                                 }
-                                .tint(Color.red)
                             }
                             .contextMenu {
-                                Button {
-                                    form = plan
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
-                                }
-                                Button {
-                                    duplicate(plan)
-                                } label: {
-                                    Label("Duplicate", systemImage: "plus.square.on.square")
-                                }
-                                Button(role: .destructive) {
-                                    deleting = plan
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                                if !readOnly {
+                                    Button {
+                                        form = plan
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    Button {
+                                        duplicate(plan)
+                                    } label: {
+                                        Label("Duplicate", systemImage: "plus.square.on.square")
+                                    }
+                                    Button(role: .destructive) {
+                                        deleting = plan
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
@@ -65,13 +77,16 @@ struct PlansView: View {
                                 PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
                             }
                             .tint(Color.primary)
+                            .disabled(readOnly)
                             .swipeActions {
-                                Button {
-                                    deletingPayment = item
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
+                                if !readOnly {
+                                    Button {
+                                        deletingPayment = item
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                    .tint(Color.red)
                                 }
-                                .tint(Color.red)
                             }
                         }
                     }
@@ -97,6 +112,7 @@ struct PlansView: View {
                     } label: {
                         Label("Add", systemImage: "plus")
                     }
+                    .disabled(readOnly)
                 }
             }
             .overlay {
@@ -110,6 +126,7 @@ struct PlansView: View {
                             form = Plan(startMonth: now)
                         }
                         .buttonStyle(.borderedProminent)
+                        .disabled(readOnly)
                     }
                 }
             }
@@ -148,7 +165,7 @@ struct PlansView: View {
     private func duplicate(_ plan: Plan) {
         var copy = plan
         copy.id = UUID()
-        copy.name = String(localized: "\(plan.name) copy")
+        copy.name = tr("\(plan.name) copy")
         copy.entries = plan.entries.map { entry in
             var fresh = entry
             fresh.id = UUID()
@@ -162,9 +179,9 @@ struct PlansView: View {
 /// "March 2026 to December 2026" or "From March 2026".
 func planRange(_ plan: Plan) -> String {
     if let end = plan.endMonth {
-        return String(localized: "\(monthName(plan.startMonth)) to \(monthName(end))")
+        return tr("\(monthName(plan.startMonth)) to \(monthName(end))")
     }
-    return String(localized: "From \(monthName(plan.startMonth))")
+    return tr("From \(monthName(plan.startMonth))")
 }
 
 /// "Every 3 months from March 2026" or "Every month from March 2026 to December 2026".
@@ -172,9 +189,9 @@ func recurringText(_ payment: Payment) -> String {
     let start = monthName(String(payment.date.prefix(7)))
     let every = intervalText(max(payment.every ?? 1, 1))
     if let end = payment.end {
-        return String(localized: "\(every) from \(start) to \(monthName(end))")
+        return tr("\(every) from \(start) to \(monthName(end))")
     }
-    return String(localized: "\(every) from \(start)")
+    return tr("\(every) from \(start)")
 }
 
 /// The monthly sum of the entries of one kind.

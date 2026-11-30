@@ -21,13 +21,26 @@ struct ProfileDetailView: View {
 
     private func content(_ profile: Profile) -> some View {
         let income = profile.members.reduce(0) { $0 + totalIncome($1) }
+        let readOnly = isReadOnly(profile)
         return List {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             Section {
                 LabeledContent("Name") {
                     Text(verbatim: profile.name)
                 }
                 LabeledContent("Currency") {
                     Text(verbatim: profile.currency)
+                }
+                if let expires = profile.expires {
+                    LabeledContent("Ends on") {
+                        Text(verbatim: longDayName(expires))
+                    }
                 }
                 if profile.id != store.active?.id {
                     Button {
@@ -42,14 +55,16 @@ struct ProfileDetailView: View {
             }
             Section {
                 ForEach(profile.members) { item in
+                    let removable = !readOnly && profile.members.count > 1 && !isInSplits(item.id, profile)
                     Button {
                         member = item
                     } label: {
                         MemberRow(member: item, currency: profile.currency)
                     }
                     .tint(Color.primary)
+                    .disabled(readOnly)
                     .swipeActions {
-                        if profile.members.count > 1 {
+                        if removable {
                             Button {
                                 removing = item
                             } label: {
@@ -59,12 +74,14 @@ struct ProfileDetailView: View {
                         }
                     }
                     .contextMenu {
-                        Button {
-                            member = item
-                        } label: {
-                            Label("Edit", systemImage: "pencil")
+                        if !readOnly {
+                            Button {
+                                member = item
+                            } label: {
+                                Label("Edit", systemImage: "pencil")
+                            }
                         }
-                        if item.isYou != true {
+                        if item.isYou != true && !readOnly {
                             Button {
                                 var you = item
                                 you.isYou = true
@@ -74,7 +91,7 @@ struct ProfileDetailView: View {
                                 Label("This is me", systemImage: "person.crop.circle.badge.checkmark")
                             }
                         }
-                        if profile.members.count > 1 {
+                        if removable {
                             Button(role: .destructive) {
                                 removing = item
                             } label: {
@@ -88,10 +105,13 @@ struct ProfileDetailView: View {
                 } label: {
                     Label("Add Member", systemImage: "person.badge.plus")
                 }
+                .disabled(readOnly)
             } header: {
                 Text("Members")
             } footer: {
-                if income > 0 {
+                if !profile.costs.isEmpty {
+                    Text("Members who share costs stay until their costs are deleted.")
+                } else if income > 0 {
                     Text("Together \(formatCents(income, currency: profile.currency)) per month. Incomes count in every month.")
                 } else {
                     Text("Incomes count in every month. Trip friends who only share costs need none.")
@@ -111,6 +131,7 @@ struct ProfileDetailView: View {
                 Button("Edit Profile", systemImage: "pencil") {
                     editing = true
                 }
+                .disabled(readOnly)
             }
         }
         .sheet(item: $member) { item in
@@ -124,6 +145,7 @@ struct ProfileDetailView: View {
                 store.update(profile.id) { copy in
                     copy.name = saved.name
                     copy.currency = saved.currency
+                    copy.expires = saved.expires
                 }
                 changed += 1
             }
@@ -193,6 +215,7 @@ struct MemberForm: View {
     @State private var member: Member
     @State private var income: String
     @State private var incomes: [IncomeDraft]
+    @State private var method: PayMethod?
     @State private var touched = false
 
     init(member: Member, isNew: Bool, currency: String, onSave: @escaping (Member) -> Void) {
@@ -278,6 +301,30 @@ struct MemberForm: View {
                         Text("Monthly extras like a side job or child benefit.")
                     }
                 }
+                Section {
+                    ForEach(member.methods ?? []) { item in
+                        Button {
+                            method = item
+                        } label: {
+                            MethodRow(method: item)
+                        }
+                        .tint(Color.primary)
+                    }
+                    .onDelete { offsets in
+                        var list = member.methods ?? []
+                        list.remove(atOffsets: offsets)
+                        member.methods = list.isEmpty ? nil : list
+                    }
+                    Button {
+                        method = PayMethod(kind: .paypal)
+                    } label: {
+                        Label("Add Payment Method", systemImage: "plus.circle.fill")
+                    }
+                } header: {
+                    Text("Payment Methods")
+                } footer: {
+                    Text("Shown when someone settles up with this member.")
+                }
             }
             .navigationTitle(isNew ? Text("New Member") : Text("Edit Member"))
             .navigationBarTitleDisplayMode(.inline)
@@ -291,6 +338,13 @@ struct MemberForm: View {
             }
             .onChange(of: incomes) {
                 touched = true
+            }
+            .sheet(item: $method) { item in
+                MethodForm(method: item, isNew: !(member.methods ?? []).contains(where: { $0.id == item.id })) { saved in
+                    var list = member.methods ?? []
+                    upsert(saved, in: &list)
+                    member.methods = list
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

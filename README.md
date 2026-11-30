@@ -24,8 +24,14 @@ A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no t
 - **Carry and overspend.** What is left at the end of a month carries into the next one, overspending carries as red.
 - **Overview.** A year ring of income, spending, saving and what is left, tiles with savings this year and all time, and a 12 month grid that marks overspent and carried months.
 - **Month detail.** Each month with its own ring, planned against actual spending, and a timeline of payments by day.
+- **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up.
+- **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
+- **Temporary profiles.** Give a trip an end date. After it the profile is read-only until you unlock it.
+- **Export.** Any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
+- **Backup.** All profiles as one file to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones, it never deletes anything.
+- **Face ID lock.** Optional lock with Face ID, Touch ID or the passcode. The app switcher never shows your amounts.
 - **Euro and dollar.** Amounts are typed by hand, no conversion.
-- **English and German.** Light and dark mode.
+- **Your look, your language.** Auto, light or dark, an accent colour of your choice, English or German switching instantly.
 
 ## Install
 
@@ -71,7 +77,7 @@ Then start [iloader](https://github.com/nab138/iloader) as an AppImage, sign in 
 ## Updates
 
 > [!IMPORTANT]
-> 1. **Never delete the app.** Profiles, plans and payments are gone with it.
+> 1. **Never delete the app** without a backup (Settings, Backup). Profiles, plans and payments are gone with it.
 > 2. **Always sign with the same Apple ID.** Another one installs a second app without your data.
 > 3. **Install over the existing app.** Repeat steps 1 and 2, your data stays.
 
@@ -88,7 +94,7 @@ When the signature expires (7 days or 1 year) the app no longer opens, but your 
 | Sideloadly does not see the iPhone | Unlock, tap **Trust**, try another cable, on Windows install iTunes from Apple. |
 | Error about too many apps | A free Apple ID may only have 3 self-signed apps at the same time. Delete one. |
 | Error about too many App IDs | Free Apple IDs may only register a few new apps per week. Wait a few days. |
-| Data gone after reinstall | The app was deleted or signed with another Apple ID. Always install over it, always the same Apple ID. |
+| Data gone after reinstall | The app was deleted or signed with another Apple ID. Always install over it, always the same Apple ID. Import your last backup in Settings. |
 
 </details>
 

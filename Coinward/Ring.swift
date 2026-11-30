@@ -85,20 +85,20 @@ func ringGeometry(_ totals: RingTotals) -> RingGeometry {
 /// Carry and overspend carried in are only read when they are not zero.
 func ringSummary(_ totals: RingTotals, currency: String) -> String {
     var parts = [
-        String(localized: "Income \(formatCents(totals.income, currency: currency))"),
-        String(localized: "spent \(formatCents(totals.spent, currency: currency))"),
-        String(localized: "saved \(formatCents(totals.saved, currency: currency))"),
+        tr("Income \(formatCents(totals.income, currency: currency))"),
+        tr("spent \(formatCents(totals.spent, currency: currency))"),
+        tr("saved \(formatCents(totals.saved, currency: currency))"),
     ]
     if totals.carryIn > 0 {
-        parts.append(String(localized: "carried in \(formatCents(totals.carryIn, currency: currency))"))
+        parts.append(tr("carried in \(formatCents(totals.carryIn, currency: currency))"))
     }
     if totals.overspendIn > 0 {
-        parts.append(String(localized: "overspend carried in \(formatCents(totals.overspendIn, currency: currency))"))
+        parts.append(tr("overspend carried in \(formatCents(totals.overspendIn, currency: currency))"))
     }
     if totals.left < 0 {
-        parts.append(String(localized: "overspent by \(formatCents(-totals.left, currency: currency))"))
+        parts.append(tr("overspent by \(formatCents(-totals.left, currency: currency))"))
     } else {
-        parts.append(String(localized: "left \(formatCents(totals.left, currency: currency))"))
+        parts.append(tr("left \(formatCents(totals.left, currency: currency))"))
     }
     return parts.joined(separator: ", ")
 }
@@ -118,12 +118,12 @@ func ringColor(_ kind: RingSegment.Kind) -> Color {
 /// The localized name of a ring segment for legends.
 func ringName(_ kind: RingSegment.Kind) -> String {
     switch kind {
-    case .income: String(localized: "Income")
-    case .carry: String(localized: "Carried in")
-    case .overspend: String(localized: "Overspend carried in")
-    case .spent: String(localized: "Spent")
-    case .saved: String(localized: "Saved")
-    case .left: String(localized: "Left")
+    case .income: tr("Income")
+    case .carry: tr("Carried in")
+    case .overspend: tr("Overspend carried in")
+    case .spent: tr("Spent")
+    case .saved: tr("Saved")
+    case .left: tr("Left")
     }
 }
 

@@ -71,7 +71,7 @@ final class Store {
         }
         profiles = sortedProfiles(loaded)
         if !broken.isEmpty {
-            error = String(localized: "Could not read \(broken.joined(separator: ", ")). The file was left unchanged.")
+            error = tr("Could not read \(broken.joined(separator: ", ")). The file was left unchanged.")
         }
     }
 
@@ -79,23 +79,33 @@ final class Store {
     func save(_ profile: Profile) {
         var saved = profile
         saved.updatedAt = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down))
-        do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try encodeProfile(saved).write(to: file(saved.id), options: [.atomic, .completeFileProtection])
-        } catch {
-            self.error = error.localizedDescription
-            return
-        }
-        var list = profiles.filter { $0.id != saved.id }
-        list.append(saved)
-        profiles = sortedProfiles(list)
+        write(saved)
     }
 
-    /// Changes the stored profile with this id and saves it. Does nothing for an unknown id.
+    /// Changes the stored profile with this id and saves it. Does nothing for an unknown id or a profile that is
+    /// locked because it expired: only `unlock(_:until:)` changes those.
     func update(_ id: UUID, _ change: (inout Profile) -> Void) {
-        guard var copy = profile(id) else { return }
+        guard var copy = profile(id), !isLocked(copy, today: isoDay(.now)) else { return }
         change(&copy)
         save(copy)
+    }
+
+    /// Sets a new expiry day of a profile, nil keeps it open for good. Works on locked profiles too.
+    func unlock(_ id: UUID, until day: String?) {
+        guard var copy = profile(id) else { return }
+        copy.expires = day
+        save(copy)
+    }
+
+    /// Merges profiles from a backup: new ones are added, newer ones replace the stored ones, everything else stays.
+    /// Imported profiles keep their `updatedAt`.
+    @discardableResult
+    func restore(_ incoming: [Profile]) -> MergeSummary {
+        let summary = merge(profiles, incoming)
+        for profile in summary.added + summary.updated {
+            write(profile)
+        }
+        return summary
     }
 
     /// Removes the profile file and selects another profile when it was the active one.
@@ -118,11 +128,24 @@ final class Store {
     /// Creates, saves and selects a profile with one member marked as "You".
     @discardableResult
     func create(name: String, currency: String) -> Profile {
-        let member = Member(name: String(localized: "You"), color: nextColor([]), isYou: true)
+        let member = Member(name: tr("You"), color: nextColor([]), isYou: true)
         let profile = Profile(name: name, currency: currency, members: [member])
         save(profile)
         activeId = profile.id
         return self.profile(profile.id) ?? profile
+    }
+
+    private func write(_ profile: Profile) {
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try encodeProfile(profile).write(to: file(profile.id), options: [.atomic, .completeFileProtection])
+        } catch {
+            self.error = error.localizedDescription
+            return
+        }
+        var list = profiles.filter { $0.id != profile.id }
+        list.append(profile)
+        profiles = sortedProfiles(list)
     }
 
     private func file(_ id: UUID) -> URL {

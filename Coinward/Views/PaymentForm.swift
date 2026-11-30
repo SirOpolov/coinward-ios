@@ -39,7 +39,7 @@ extension PaymentDraft {
         let cleanCategory = category.trimmingCharacters(in: .whitespacesAndNewlines)
         return Payment(
             id: id,
-            name: cleanName.isEmpty ? (cleanCategory.isEmpty ? String(localized: "Expense") : cleanCategory) : cleanName,
+            name: cleanName.isEmpty ? (cleanCategory.isEmpty ? tr("Expense") : cleanCategory) : cleanName,
             amount: parseCents(amount) ?? 0,
             date: isoDay(date),
             every: repeats ? every : nil,
@@ -52,7 +52,7 @@ extension PaymentDraft {
 
 /// "Every month" or "Every 3 months".
 func intervalText(_ every: Int) -> String {
-    every == 1 ? String(localized: "Every month") : String(localized: "Every \(every) months")
+    every == 1 ? tr("Every month") : tr("Every \(every) months")
 }
 
 /// The form sections of a payment: a big amount, name and category, payer, date and repeat options.
