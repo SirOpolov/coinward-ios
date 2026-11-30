@@ -21,7 +21,29 @@ jobs:
       - name: Test
         run: |
           xcrun simctl list devices available
-          xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest'
+          xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -resultBundlePath TestResults.xcresult
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p raw screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path raw || true
+          python3 - <<'PY'
+          import json, os, shutil
+          try:
+              manifest = json.load(open("raw/manifest.json"))
+          except Exception:
+              manifest = []
+          for test in manifest:
+              for item in test.get("attachments", []):
+                  name = item.get("suggestedHumanReadableName", item["exportedFileName"]).split("_")[0]
+                  shutil.copy(os.path.join("raw", item["exportedFileName"]), os.path.join("screenshots", name + ".png"))
+          PY
+          ls screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
       - name: Build
         run: xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package IPA

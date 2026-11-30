@@ -2,7 +2,7 @@ import SwiftUI
 
 @main
 struct CoinwardApp: App {
-    @State private var store = Store()
+    @State private var store = launchStore()
 
     init() {
         UserDefaults.standard.set(systemLanguage(), forKey: "language")

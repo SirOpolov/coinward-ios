@@ -35,12 +35,25 @@ targets:
       - CoinwardTests
     dependencies:
       - target: Coinward
+  CoinwardUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CoinwardUITests
+    dependencies:
+      - target: Coinward
+    settings:
+      base:
+        TEST_TARGET_NAME: Coinward
+        GENERATE_INFOPLIST_FILE: "YES"
 schemes:
   Coinward:
     build:
       targets:
         Coinward: all
         CoinwardTests: [test]
+        CoinwardUITests: [test]
     test:
       targets:
         - CoinwardTests
+        - CoinwardUITests
