@@ -111,7 +111,7 @@ struct Entry: Codable, Identifiable, Hashable {
         var title: String {
             switch self {
             case .income: tr("Income")
-            case .spending: tr("Spending")
+            case .spending: tr("Fixed cost")
             case .saving: tr("Saving")
             }
         }

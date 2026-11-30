@@ -134,7 +134,7 @@ struct PlanDetailView: View {
                 ContentUnavailableView {
                     Label("No Entries", systemImage: "rectangle.stack")
                 } description: {
-                    Text("Add income, spending or saving entries")
+                    Text("Add income, fixed cost or saving entries")
                 } actions: {
                     Button("New Entry") {
                         entry = Entry()
@@ -180,7 +180,7 @@ struct PlanDetailView: View {
 func kindColor(_ kind: Entry.Kind) -> Color {
     switch kind {
     case .income: .incomeText
-    case .spending: .spendingText
+    case .spending: .fixedCostText
     case .saving: .savingText
     }
 }
@@ -189,7 +189,7 @@ func kindColor(_ kind: Entry.Kind) -> Color {
 func kindIcon(_ kind: Entry.Kind) -> String {
     switch kind {
     case .income: "arrow.down.circle"
-    case .spending: "cart"
+    case .spending: "list.clipboard"
     case .saving: "banknote"
     }
 }
