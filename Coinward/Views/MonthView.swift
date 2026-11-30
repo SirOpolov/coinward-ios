@@ -45,16 +45,13 @@ struct MonthView: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
-            if totals.carryIn > 0 || totals.overspendIn > 0 || totals.planned > 0 {
+            if totals.carryIn > 0 || totals.overspendIn > 0 {
                 Section {
                     if totals.carryIn > 0 {
                         AmountRow(title: "Carried in", systemImage: "arrow.turn.down.right", amount: totals.carryIn, currency: profile.currency, color: .carryText)
                     }
                     if totals.overspendIn > 0 {
                         AmountRow(title: "Overspend carried in", systemImage: "exclamationmark.triangle", amount: totals.overspendIn, currency: profile.currency, color: .overspendText)
-                    }
-                    if totals.planned > 0 {
-                        PlannedRow(planned: totals.planned, spent: totals.spent, currency: profile.currency)
                     }
                 }
             }
@@ -167,31 +164,6 @@ struct MonthView: View {
         if store.update(profile.id, { $0.payments.removeAll { $0.id == payment.id } }) {
             changed += 1
         }
-    }
-}
-
-/// Planned spending of a month against what was spent, as a bar that turns red when spending runs over the plan.
-struct PlannedRow: View {
-    let planned: Int
-    let spent: Int
-    let currency: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Label("Planned spending", systemImage: "list.clipboard")
-                Spacer()
-                Text(verbatim: formatCents(planned, currency: currency))
-                    .monospacedDigit()
-            }
-            .font(.subheadline)
-            ProgressView(value: Double(min(spent, planned)), total: Double(max(planned, 1)))
-                .tint(spent > planned ? Color.overspend : Color.spending)
-            (spent > planned ? Text("\(formatCents(spent - planned, currency: currency)) over plan") : Text("\(formatCents(planned - spent, currency: currency)) of the plan left"))
-                .font(.caption)
-                .foregroundStyle(spent > planned ? Color.overspendText : Color.secondary)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 

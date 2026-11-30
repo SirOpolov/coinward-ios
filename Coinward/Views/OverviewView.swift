@@ -112,7 +112,7 @@ struct OverviewView: View {
     }
 }
 
-/// Income, spent, saved and left as tiles, with all time savings when they are given.
+/// Income, spent, saved and left as tiles, with all time savings when they are given and fixed costs when there are any.
 struct StatGrid: View {
     let totals: RingTotals
     let currency: String
@@ -135,6 +135,10 @@ struct StatGrid: View {
                 StatTile(title: "Overspent", systemImage: "exclamationmark.triangle", amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText)
             } else {
                 StatTile(title: "Left", systemImage: "equal.circle", amount: totals.left, currency: currency, color: .leftOver, textColor: .primary)
+            }
+            if totals.fixed > 0 {
+                AmountRow(title: "Fixed costs", systemImage: kindIcon(.spending), amount: totals.fixed, currency: currency, color: kindColor(.spending))
+                    .padding(.horizontal, 4)
             }
         }
     }

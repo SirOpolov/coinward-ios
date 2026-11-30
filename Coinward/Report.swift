@@ -133,6 +133,9 @@ struct ReportRing: View {
                 if totals.overspendIn > 0 {
                     ReportLine(title: ringName(.overspend), amount: totals.overspendIn, currency: currency, color: .overspend, textColor: .overspendText)
                 }
+                if totals.fixed > 0 {
+                    ReportLine(title: ringName(.fixed), amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
+                }
                 ReportLine(title: ringName(.spent), amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
                 ReportLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
                 Divider()
@@ -146,7 +149,7 @@ struct ReportRing: View {
     }
 }
 
-/// A month as an exported page: its ring and numbers, planned spending, and every payment by day.
+/// A month as an exported page: its ring and numbers, and every payment by day.
 struct MonthReport: View {
     let profile: Profile
     let value: String
@@ -154,18 +157,8 @@ struct MonthReport: View {
     var body: some View {
         let totals = month(profile, value)
         let days = timeline(profile.payments, value)
-        let over = totals.spent > totals.planned
-        let gap = formatCents(abs(totals.spent - totals.planned), currency: profile.currency)
         ReportPage(title: monthName(value), subtitle: profile.name) {
             ReportRing(totals: RingTotals(totals), currency: profile.currency)
-            if totals.planned > 0 {
-                VStack(alignment: .leading, spacing: 8) {
-                    ReportLine(title: tr("Planned spending"), amount: totals.planned, currency: profile.currency)
-                    Text(verbatim: over ? tr("\(gap) over plan") : tr("\(gap) of the plan left"))
-                        .font(.caption)
-                        .foregroundStyle(over ? Color.overspendText : Color.secondary)
-                }
-            }
             VStack(alignment: .leading, spacing: 12) {
                 Text(verbatim: tr("Payments"))
                     .font(.title3.bold())
@@ -238,6 +231,7 @@ struct YearReport: View {
                     Text(verbatim: tr("Month"))
                         .gridColumnAlignment(.leading)
                     Text(verbatim: ringName(.income))
+                    Text(verbatim: ringName(.fixed))
                     Text(verbatim: ringName(.spent))
                     Text(verbatim: ringName(.saved))
                     Text(verbatim: ringName(.left))
@@ -249,6 +243,7 @@ struct YearReport: View {
                     GridRow {
                         Text(verbatim: monthName(item.month))
                         Text(verbatim: formatCents(item.income, currency: profile.currency))
+                        Text(verbatim: formatCents(item.fixed, currency: profile.currency))
                         Text(verbatim: formatCents(item.spent, currency: profile.currency))
                         Text(verbatim: formatCents(item.saving, currency: profile.currency))
                         Text(verbatim: formatCents(item.left, currency: profile.currency))

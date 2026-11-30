@@ -156,15 +156,32 @@ final class BudgetTests: XCTestCase {
         ]
         let totals = month(profile, "2026-01")
         XCTAssertEqual(totals.income, 475_000)
-        XCTAssertEqual(totals.planned, 70_000)
+        XCTAssertEqual(totals.fixed, 70_000)
         XCTAssertEqual(totals.saving, 20_000)
         XCTAssertEqual(totals.spent, 0)
-        XCTAssertEqual(totals.left, 455_000)
+        XCTAssertEqual(totals.left, 385_000)
     }
 
-    func testPlannedSpendingDoesNotReduceLeft() {
-        let profile = make(income: 1000, plans: [plan("2026-01", "2026-01", [Entry(kind: .spending, amount: 800)])])
-        XCTAssertEqual(month(profile, "2026-01").left, 1000)
+    func testFixedCostsReduceLeftInEveryActiveMonth() {
+        let profile = make(income: 1000, plans: [plan("2026-01", "2026-02", [Entry(kind: .spending, amount: 800)])])
+        XCTAssertEqual(month(profile, "2026-01").left, 200)
+        XCTAssertEqual(month(profile, "2026-02").left, 400)
+        XCTAssertEqual(month(profile, "2026-03").fixed, 0)
+        XCTAssertEqual(month(profile, "2026-03").left, 1400)
+    }
+
+    func testFixedCostsAndExpensesBothCount() {
+        let profile = make(income: 1000, plans: [plan("2026-01", nil, [
+            Entry(kind: .spending, amount: 200),
+            Entry(kind: .spending, amount: 100),
+            Entry(kind: .saving, amount: 100),
+        ])], payments: [pay(700, "2026-01-10")])
+        let january = month(profile, "2026-01")
+        XCTAssertEqual(january.fixed, 300)
+        XCTAssertEqual(january.spent, 700)
+        XCTAssertEqual(january.left, -100)
+        XCTAssertEqual(month(profile, "2026-02").overspendIn, 100)
+        XCTAssertEqual(month(profile, "2026-02").left, 500)
     }
 
     func testEmptyProfile() {
@@ -254,9 +271,9 @@ final class BudgetTests: XCTestCase {
         let totals = year(profile, 2026)
         XCTAssertEqual(totals.income, 24_000)
         XCTAssertEqual(totals.saving, 1200)
-        XCTAssertEqual(totals.planned, 600)
+        XCTAssertEqual(totals.fixed, 600)
         XCTAssertEqual(totals.spent, 1200)
-        XCTAssertEqual(totals.left, 24_000 - 1200 - 1200)
+        XCTAssertEqual(totals.left, 24_000 - 1200 - 1200 - 600)
         XCTAssertEqual(totals.left, totals.months[11].left)
         XCTAssertEqual(totals.months, (1...12).map { month(profile, ym(year: 2026, month: $0)) })
     }

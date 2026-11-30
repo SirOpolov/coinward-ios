@@ -21,7 +21,7 @@
 "Done" = "Done";
 "You" = "You";
 "Income" = "Income";
-"Spending" = "Spending";
+"Fixed cost" = "Fixed cost";
 "Saving" = "Saving";
 "Spent" = "Spent";
 "Saved" = "Saved";
@@ -34,7 +34,7 @@
 "Add an income, a plan or an expense to see your year." = "Add an income, a plan or an expense to see your year.";
 "Carried in" = "Carried in";
 "Overspend carried in" = "Overspend carried in";
-"Planned spending" = "Planned spending";
+"Fixed costs" = "Fixed costs";
 "Delete Payment" = "Delete Payment";
 "Recurring" = "Recurring";
 "Quick Expense" = "Quick Expense";
@@ -67,7 +67,7 @@
 "New Entry" = "New Entry";
 "Edit Entry" = "Edit Entry";
 "No Entries" = "No Entries";
-"Add income, spending or saving entries" = "Add income, spending or saving entries";
+"Add income, fixed cost or saving entries" = "Add income, fixed cost or saving entries";
 "Type" = "Type";
 "Amount per month" = "Amount per month";
 "1 member, %@" = "1 member, %@";
@@ -127,7 +127,7 @@
 "Entries" = "Entries";
 "Every income needs a name and an amount." = "Every income needs a name and an amount.";
 "Every member needs a name." = "Every member needs a name.";
-"Income %@, spending %@, saving %@ per month." = "Income %@, spending %@, saving %@ per month.";
+"Income %@, fixed costs %@, saving %@ per month." = "Income %@, fixed costs %@, saving %@ per month.";
 "Income %@" = "Income %@";
 "spent %@" = "spent %@";
 "saved %@" = "saved %@";
@@ -168,8 +168,7 @@
 "Your own member is marked as You." = "Your own member is marked as You.";
 "%@ from %@" = "%@ from %@";
 "%@ from %@ to %@" = "%@ from %@ to %@";
-"%@ of the plan left" = "%@ of the plan left";
-"%@ over plan" = "%@ over plan";
+"fixed costs %@" = "fixed costs %@";
 "%@ copy" = "%@ copy";
 "Costs" = "Costs";
 "Account holder" = "Account holder";
