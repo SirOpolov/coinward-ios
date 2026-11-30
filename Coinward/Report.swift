@@ -95,7 +95,7 @@ struct ReportLine: View {
     }
 }
 
-/// The ring of a report with income and spending in the centre and every amount next to it.
+/// The ring of a report with what is left in the centre and every amount next to it.
 struct ReportRing: View {
     let totals: RingTotals
     let currency: String
@@ -105,42 +105,32 @@ struct ReportRing: View {
             ZStack {
                 RingArcs(geometry: ringGeometry(totals), lineWidth: 22)
                 VStack(spacing: 2) {
-                    Text(verbatim: formatCents(totals.income, currency: currency))
+                    Text(verbatim: formatCents(totals.left < 0 ? totals.overspent : totals.left, currency: currency))
                         .font(.title3.bold())
-                        .foregroundStyle(Color.incomeText)
-                    Text(verbatim: ringName(.income))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(verbatim: formatCents(totals.spent, currency: currency))
-                        .font(.headline)
-                        .foregroundStyle(Color.spendingText)
-                        .padding(.top, 4)
-                    Text(verbatim: ringName(.spent))
+                        .foregroundStyle(totals.left < 0 ? Color.overspendText : Color.primary)
+                    Text(verbatim: totals.left < 0 ? tr("Overspent") : tr("Left"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(48)
+                .padding(40)
             }
             .frame(width: 200, height: 200)
             VStack(alignment: .leading, spacing: 10) {
-                ReportLine(title: ringName(.income), amount: totals.income, currency: currency, color: .income, textColor: .incomeText)
+                ReportLine(title: tr("Income"), amount: totals.income, currency: currency, color: .clear, textColor: .incomeText)
                 if totals.carryIn > 0 {
-                    ReportLine(title: ringName(.carry), amount: totals.carryIn, currency: currency, color: .carry, textColor: .carryText)
+                    ReportLine(title: tr("Carried in"), amount: totals.carryIn, currency: currency, color: .clear, textColor: .carryText)
                 }
                 if totals.overspendIn > 0 {
-                    ReportLine(title: ringName(.overspend), amount: totals.overspendIn, currency: currency, color: .overspend, textColor: .overspendText)
-                }
-                if totals.fixed > 0 {
-                    ReportLine(title: ringName(.fixed), amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
+                    ReportLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: currency, color: ringColor(.overspendIn), textColor: .overspendText)
                 }
                 ReportLine(title: ringName(.spent), amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
                 ReportLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
                 Divider()
                 if totals.left < 0 {
-                    ReportLine(title: tr("Overspent"), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
+                    ReportLine(title: ringName(.overspent), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
                 } else {
                     ReportLine(title: ringName(.left), amount: totals.left, currency: currency, color: .leftOver, bold: true)
                 }
@@ -164,10 +154,10 @@ struct MonthReport: View {
                     Text(verbatim: tr("Earlier Months"))
                         .font(.title3.bold())
                     if totals.carryIn > 0 {
-                        ReportLine(title: ringName(.carry), amount: totals.carryIn, currency: profile.currency, color: .carry, textColor: .carryText)
+                        ReportLine(title: tr("Carried in"), amount: totals.carryIn, currency: profile.currency, textColor: .carryText)
                     }
                     if totals.overspendIn > 0 {
-                        ReportLine(title: ringName(.overspend), amount: totals.overspendIn, currency: profile.currency, color: .overspend, textColor: .overspendText)
+                        ReportLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: profile.currency, color: ringColor(.overspendIn), textColor: .overspendText)
                     }
                     ReportLine(title: tr("Left with earlier months"), amount: totals.left, currency: profile.currency, textColor: totals.left < 0 ? Color.overspendText : Color.primary, bold: true)
                 }
@@ -184,7 +174,7 @@ struct MonthReport: View {
                         HStack {
                             Text(verbatim: dayName(day.day))
                             Spacer()
-                            Text(verbatim: formatCents(day.total, currency: profile.currency))
+                            Text(verbatim: signedCents(day.total, currency: profile.currency))
                                 .monospacedDigit()
                         }
                         .font(.subheadline.bold())
@@ -201,8 +191,8 @@ struct MonthReport: View {
                                     }
                                 }
                                 Spacer(minLength: 16)
-                                Text(verbatim: formatCents(payment.amount, currency: profile.currency))
-                                    .foregroundStyle(Color.spendingText)
+                                Text(verbatim: signedCents(payment.signedAmount, currency: profile.currency))
+                                    .foregroundStyle(payment.isIncoming == true ? Color.incomeText : Color.spendingText)
                                     .monospacedDigit()
                             }
                         }
@@ -243,8 +233,7 @@ struct YearReport: View {
                 GridRow {
                     Text(verbatim: tr("Month"))
                         .gridColumnAlignment(.leading)
-                    Text(verbatim: ringName(.income))
-                    Text(verbatim: ringName(.fixed))
+                    Text(verbatim: tr("Income"))
                     Text(verbatim: ringName(.spent))
                     Text(verbatim: ringName(.saved))
                     Text(verbatim: ringName(.left))
@@ -256,8 +245,7 @@ struct YearReport: View {
                     GridRow {
                         Text(verbatim: monthName(item.month))
                         Text(verbatim: formatCents(item.income, currency: profile.currency))
-                        Text(verbatim: formatCents(item.fixed, currency: profile.currency))
-                        Text(verbatim: formatCents(item.spent, currency: profile.currency))
+                        Text(verbatim: formatCents(item.spending, currency: profile.currency))
                         Text(verbatim: formatCents(item.saving, currency: profile.currency))
                         Text(verbatim: formatCents(item.withoutCarry.left, currency: profile.currency))
                             .foregroundStyle(item.withoutCarry.left < 0 ? Color.overspendText : Color.primary)

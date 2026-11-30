@@ -261,6 +261,80 @@ final class BudgetTests: XCTestCase {
         }
     }
 
+    func testMoneyInLowersOverspend() {
+        var profile = make(income: 1000, plans: [plan("2026-01", nil, [
+            Entry(kind: .spending, amount: 200),
+            Entry(kind: .spending, amount: 100),
+            Entry(kind: .saving, amount: 100),
+        ])])
+        XCTAssertEqual(month(profile, "2026-01").left, 600)
+        profile.payments.append(pay(700, "2026-01-10"))
+        XCTAssertEqual(month(profile, "2026-01").left, -100)
+        profile.payments.append(Payment(name: "Refund", amount: 50, date: "2026-01-12", isIncoming: true))
+        let january = month(profile, "2026-01")
+        XCTAssertEqual(january.left, -50)
+        XCTAssertEqual(january.income, 1050)
+        XCTAssertEqual(january.spent, 700)
+        XCTAssertEqual(january.spending, 1000)
+        XCTAssertEqual(timeline(profile.payments, "2026-01").map(\.total), [-700, 50])
+    }
+
+    func testRecurringMoneyIn() {
+        let profile = make(payments: [Payment(name: "Child benefit", amount: 25_000, date: "2026-01-05", every: 1, isIncoming: true)])
+        XCTAssertEqual(month(profile, "2026-03").income, 25_000)
+        XCTAssertEqual(month(profile, "2026-03").spent, 0)
+        XCTAssertEqual(month(profile, "2026-03").left, 75_000)
+    }
+
+    func testFixedEntries() {
+        let rent = Entry(name: "Rent", kind: .spending, amount: 900)
+        let salary = Entry(name: "Salary", kind: .income, amount: 2000)
+        let gym = Entry(name: "Gym", kind: .spending, amount: 30)
+        let profile = make(plans: [plan("2026-01", "2026-06", [rent, salary]), plan("2026-04", nil, [gym])])
+        XCTAssertEqual(fixedEntries(profile, "2026-02"), [rent])
+        XCTAssertEqual(fixedEntries(profile, "2026-05"), [rent, gym])
+        XCTAssertEqual(fixedEntries(profile, "2026-07"), [gym])
+        XCTAssertEqual(fixedEntries(profile, "2026-05").reduce(0) { $0 + $1.amount }, month(profile, "2026-05").fixed)
+    }
+
+    func testMonthExpensesSorting() {
+        let beer = Payment(name: "Beer", amount: 500, date: "2026-11-03", category: "Going out")
+        let fuel = Payment(name: "Fuel", amount: 6000, date: "2026-11-01", category: "Car")
+        let coffee = Payment(name: "Coffee", amount: 300, date: "2026-11-03")
+        let refund = Payment(name: "Refund", amount: 1000, date: "2026-11-02", isIncoming: true)
+        let gym = Payment(name: "Gym", amount: 3000, date: "2026-01-01", every: 1)
+        let old = Payment(name: "Old", amount: 100, date: "2026-10-30")
+        let profile = make(payments: [beer, fuel, gym, coffee, old, refund])
+        XCTAssertEqual(monthExpenses(profile, "2026-11", sort: .newest).map(\.name), ["Coffee", "Beer", "Refund", "Fuel"])
+        XCTAssertEqual(monthExpenses(profile, "2026-11", sort: .oldest).map(\.name), ["Fuel", "Refund", "Beer", "Coffee"])
+        XCTAssertEqual(monthExpenses(profile, "2026-11", sort: .amount).map(\.name), ["Fuel", "Refund", "Beer", "Coffee"])
+        XCTAssertEqual(monthExpenses(profile, "2026-11", sort: .category).map(\.name), ["Fuel", "Beer", "Coffee", "Refund"])
+        XCTAssertTrue(monthExpenses(profile, "2026-12", sort: .newest).isEmpty)
+        let days = groupedByDay(monthExpenses(profile, "2026-11", sort: .newest))
+        XCTAssertEqual(days.map(\.day), ["2026-11-03", "2026-11-02", "2026-11-01"])
+        XCTAssertEqual(days[0].payments.map(\.name), ["Coffee", "Beer"])
+        XCTAssertEqual(days[0].total, -800)
+        XCTAssertEqual(days[1].total, 1000)
+    }
+
+    func testPlusMonthsAndStreak() {
+        let profile = make(income: 1000, payments: [pay(100, "2026-01-05"), pay(1500, "2026-03-05"), pay(1200, "2026-06-05")])
+        XCTAssertEqual(plusMonths(profile, upTo: "2026-07"), [true, true, false, true, true, false, true])
+        XCTAssertEqual(monthsInPlus(profile, upTo: "2026-07"), 5)
+        XCTAssertEqual(plusStreak(profile, upTo: "2026-07"), 2)
+        XCTAssertEqual(plusStreak(profile, upTo: "2026-02"), 2)
+        XCTAssertEqual(monthsInPlus(profile, upTo: "2025-12"), 0)
+        XCTAssertEqual(monthsInPlus(make(), upTo: "2026-07"), 0)
+    }
+
+    func testOverviewMonth() {
+        XCTAssertEqual(overviewMonth("2026-03", today: "2026-11"), "2026-03")
+        XCTAssertEqual(overviewMonth("", today: "2026-11"), "2026-11")
+        XCTAssertEqual(overviewMonth("2026-13", today: "2026-11"), "2026-11")
+        XCTAssertEqual(overviewMonth("2026-03-01", today: "2026-11"), "2026-11")
+        XCTAssertEqual(overviewMonth("junk", today: "2026-11"), "2026-11")
+    }
+
     func testSavingReducesLeftAndCarry() {
         let profile = make(income: 1000, plans: [plan("2026-01", nil, [Entry(kind: .saving, amount: 400)])])
         XCTAssertEqual(month(profile, "2026-01").left, 600)
@@ -414,7 +488,7 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(days.map(\.day), ["2026-03-01", "2026-03-15", "2026-03-31"])
         XCTAssertEqual(days[0].payments, [rent])
         XCTAssertEqual(days[1].payments, [coffee, lunch])
-        XCTAssertEqual(days[1].total, 1550)
+        XCTAssertEqual(days[1].total, -1550)
         XCTAssertEqual(days[2].payments, [gym])
         XCTAssertEqual(days.map(\.id), days.map(\.day))
     }
@@ -433,6 +507,6 @@ final class BudgetTests: XCTestCase {
         XCTAssertTrue(timeline([quarterly], "2026-02").isEmpty)
         XCTAssertEqual(timeline([quarterly], "2026-04").map(\.day), ["2026-04-10"])
         XCTAssertTrue(timeline([], "2026-04").isEmpty)
-        XCTAssertEqual(timeline([quarterly], "2026-04").reduce(0) { $0 + $1.total }, month(make(payments: [quarterly]), "2026-04").spent)
+        XCTAssertEqual(timeline([quarterly], "2026-04").reduce(0) { $0 + $1.total }, -month(make(payments: [quarterly]), "2026-04").spent)
     }
 }

@@ -83,9 +83,31 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(themeColor("#12345"), defaultAccent)
         XCTAssertEqual(themeColor("nothex"), defaultAccent)
         for hex in accentSwatches where !hex.isEmpty {
-            XCTAssertEqual(hexString(themeColor(hex)), hex)
+            XCTAssertEqual(accentShade(hex)?.light, hex)
+            XCTAssertEqual(accentShade(hex.lowercased())?.light, hex)
         }
+        XCTAssertEqual(accentSwatches.count, 8)
+        XCTAssertEqual(accentSwatches.first, "")
+        XCTAssertNil(accentShade("#FF9500"))
         XCTAssertEqual(Set(accentSwatches.map(swatchName)).count, accentSwatches.count)
+        XCTAssertEqual(swatchName("#FF9500"), tr("Custom"))
+    }
+
+    func testPaletteContrast() {
+        XCTAssertEqual(contrastRatio("#FFFFFF", "#000000"), 21, accuracy: 0.01)
+        XCTAssertEqual(contrastRatio("#777777", "#777777"), 1, accuracy: 0.001)
+        for item in moneyShades {
+            XCTAssertGreaterThanOrEqual(contrastRatio(item.text.light, cardShade.light), 4.5, item.name)
+            XCTAssertGreaterThanOrEqual(contrastRatio(item.text.dark, cardShade.dark), 4.5, item.name)
+            if item.name != "left" {
+                XCTAssertGreaterThanOrEqual(contrastRatio(item.fill.light, cardShade.light), 3, item.name)
+                XCTAssertGreaterThanOrEqual(contrastRatio(item.fill.dark, cardShade.dark), 3, item.name)
+            }
+        }
+        for item in accentShades {
+            XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.light, "#FFFFFF"), 4.5, item.key)
+            XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.dark, cardShade.dark), 4.5, item.key)
+        }
     }
 
     func testThemes() {
@@ -105,5 +127,12 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(fileName("Trip 2026/05: Lisbon"), "Trip 2026-05- Lisbon")
         XCTAssertEqual(fileName("  "), "Coinward")
         XCTAssertEqual(fileName("Home 2026"), "Home 2026")
+    }
+
+    func testTourOnlyOnAFreshInstall() {
+        XCTAssertTrue(shouldShowTour(seen: false, hasProfiles: false))
+        XCTAssertFalse(shouldShowTour(seen: true, hasProfiles: false))
+        XCTAssertFalse(shouldShowTour(seen: false, hasProfiles: true))
+        XCTAssertFalse(shouldShowTour(seen: true, hasProfiles: true))
     }
 }

@@ -103,4 +103,34 @@ final class StoreTests: XCTestCase {
         store.activeId = UUID()
         XCTAssertEqual(store.active?.id, profile.id)
     }
+
+    func testAccountStartsEmptyAndPersists() {
+        let store = makeStore()
+        XCTAssertTrue(store.account.isEmpty)
+        let account = Account(name: "Anna", username: "anna", email: "anna@example.com", phone: "+49 30 123", photo: Data([1, 2, 3]), stats: ["saved", "streak"])
+        XCTAssertTrue(store.saveAccount(account))
+        XCTAssertEqual(store.account, account)
+        XCTAssertEqual(makeStore().account, account)
+        XCTAssertFalse(account.isEmpty)
+        XCTAssertTrue(Account(name: "  ").isEmpty)
+        XCTAssertFalse(Account(photo: Data([1])).isEmpty)
+    }
+
+    func testBrokenAccountFileIsKept() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "account.json")
+        try Data("broken".utf8).write(to: url)
+        let store = makeStore()
+        XCTAssertNotNil(store.error)
+        XCTAssertTrue(store.account.isEmpty)
+        XCTAssertFalse(store.saveAccount(Account(name: "New")))
+        XCTAssertEqual(try Data(contentsOf: url), Data("broken".utf8))
+    }
+
+    func testAccountFileIsNoProfile() {
+        let store = makeStore()
+        store.saveAccount(Account(name: "Anna"))
+        XCTAssertTrue(makeStore().profiles.isEmpty)
+        XCTAssertNil(makeStore().error)
+    }
 }

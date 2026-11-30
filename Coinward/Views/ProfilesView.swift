@@ -119,6 +119,7 @@ struct AddProfileView: View {
             }
             .navigationTitle("New Profile")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -187,6 +188,7 @@ struct ProfileForm: View {
             }
             .navigationTitle("Edit Profile")
             .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

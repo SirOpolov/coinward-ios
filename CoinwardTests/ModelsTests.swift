@@ -60,6 +60,22 @@ final class ModelsTests: XCTestCase {
         XCTAssertNil(profile.expires)
     }
 
+    func testOldPaymentsAreMoneyOut() throws {
+        let json = """
+        {"id": "\(UUID().uuidString)", "payments": [{"id": "\(UUID().uuidString)", "name": "Beer", "amount": 500, "date": "2026-01-02"}]}
+        """
+        let payment = try XCTUnwrap(decodeProfile(Data(json.utf8)).payments.first)
+        XCTAssertNil(payment.isIncoming)
+        XCTAssertEqual(payment.signedAmount, -500)
+    }
+
+    func testMoneyInRoundTrips() throws {
+        let profile = Profile(name: "In", payments: [Payment(name: "Refund", amount: 5_000, date: "2026-01-02", isIncoming: true)])
+        let decoded = try decodeProfile(encodeProfile(profile))
+        XCTAssertEqual(decoded.payments.first?.isIncoming, true)
+        XCTAssertEqual(decoded.payments.first?.signedAmount, 5_000)
+    }
+
     func testDecodesOnlyAnId() throws {
         let profile = try decodeProfile(Data("{\"id\": \"\(UUID().uuidString)\"}".utf8))
         XCTAssertEqual(profile.name, "")
@@ -143,5 +159,39 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(memberOrDefault(UUID(), profile), you)
         XCTAssertEqual(memberOrDefault(nil, profile), you)
         XCTAssertNil(memberOrDefault(UUID(), Profile(name: "Empty")))
+    }
+
+    func testRankedCategories() {
+        let profile = Profile(name: "Test", plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(name: "Rent", kind: .spending, category: "Home", amount: 1)])], payments: [
+            Payment(name: "Beer", amount: 1, date: "2026-01-01", category: "Going out"),
+            Payment(name: "Wine", amount: 1, date: "2026-01-02", category: " going out "),
+            Payment(name: "Bread", amount: 1, date: "2026-01-03", category: "Groceries"),
+            Payment(name: "Milk", amount: 1, date: "2026-01-04", category: "Groceries"),
+            Payment(name: "Apples", amount: 1, date: "2026-01-05", category: "groceries"),
+            Payment(name: "Empty", amount: 1, date: "2026-01-06", category: "  "),
+        ])
+        XCTAssertEqual(rankedCategories(profile), ["Groceries", "Going out", "Home"])
+    }
+
+    func testMatchingCategories() {
+        let all = ["Groceries", "Going out", "Home", "Car"]
+        XCTAssertEqual(matchingCategories("", all), all)
+        XCTAssertEqual(matchingCategories("gro", all), ["Groceries"])
+        XCTAssertEqual(matchingCategories(" G ", all), ["Groceries", "Going out"])
+        XCTAssertEqual(matchingCategories("o", all), ["Groceries", "Going out", "Home"])
+        XCTAssertEqual(matchingCategories("home", all), [])
+        XCTAssertEqual(matchingCategories("xyz", all), [])
+    }
+
+    func testCategoryForName() {
+        let profile = Profile(name: "Test", plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(name: "Rent", kind: .spending, category: "Home", amount: 1)])], payments: [
+            Payment(name: "Beer", amount: 1, date: "2026-01-01", category: "Drinks"),
+            Payment(name: "Beer", amount: 1, date: "2026-01-02", category: "Going out"),
+            Payment(name: "Beer", amount: 1, date: "2026-01-03"),
+        ])
+        XCTAssertEqual(categoryFor(" beer ", profile), "Going out")
+        XCTAssertEqual(categoryFor("Rent", profile), "Home")
+        XCTAssertNil(categoryFor("Coffee", profile))
+        XCTAssertNil(categoryFor("", profile))
     }
 }

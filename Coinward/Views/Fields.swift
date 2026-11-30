@@ -122,28 +122,37 @@ struct ColorPalette: View {
     }
 }
 
-/// A category text field with a menu of the categories already used in the profile.
+/// A category text field with tappable suggestions below it: the categories already used, most used first,
+/// narrowed down to the ones matching what is typed.
 struct CategoryField: View {
     @Binding var text: String
     let suggestions: [String]
 
     var body: some View {
-        HStack {
+        let matches = Array(matchingCategories(text, suggestions).prefix(8))
+        VStack(alignment: .leading, spacing: 10) {
             TextField("Category (optional)", text: $text)
                 .textInputAutocapitalization(.words)
-            if !suggestions.isEmpty {
-                Menu {
-                    ForEach(suggestions, id: \.self) { item in
-                        Button(item) {
-                            text = item
+            if !matches.isEmpty {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(matches, id: \.self) { item in
+                            Button {
+                                text = item
+                            } label: {
+                                Label(item, systemImage: "tag")
+                                    .font(.subheadline)
+                            }
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                            .accessibilityHint(Text("Uses this category"))
                         }
                     }
-                } label: {
-                    Image(systemName: "tag")
                 }
-                .accessibilityLabel(Text("Choose Category"))
+                .scrollIndicators(.hidden)
             }
         }
+        .padding(.vertical, matches.isEmpty ? 0 : 4)
     }
 }
 
@@ -189,7 +198,7 @@ struct LockedBanner: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "lock.fill")
                 .font(.title3)
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color.warning)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Read-only")
@@ -207,7 +216,7 @@ struct LockedBanner: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.orange.opacity(0.12), in: .rect(cornerRadius: 16))
+        .background(Color.warning.opacity(0.14), in: .rect(cornerRadius: 16))
         .confirmationDialog("Unlock this profile?", isPresented: $asking, titleVisibility: .visible) {
             Button("Remove End Date") {
                 unlock(nil)
@@ -233,4 +242,38 @@ struct LockedBanner: View {
 /// True when the profile is past its end date today and must not be changed.
 func isReadOnly(_ profile: Profile) -> Bool {
     isLocked(profile, today: isoDay(.now))
+}
+
+extension View {
+    /// Exactly one button above the keyboard: the hide keyboard symbol. It hides the keyboard of whichever field is
+    /// focused and never saves or closes anything.
+    func keyboardDismiss() -> some View {
+        toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+            }
+        }
+    }
+}
+
+/// A settings row label with a white symbol on a coloured rounded square, like the iOS Settings app.
+struct SettingsLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    let color: Color
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 29, height: 29)
+                .background(color, in: .rect(cornerRadius: 7))
+        }
+    }
 }

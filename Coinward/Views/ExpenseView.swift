@@ -1,22 +1,32 @@
 import SwiftUI
 
-/// The quickest way to log what was paid: the amount field is focused with the decimal pad open,
-/// the date is today and the payer is you, so typing the amount and tapping Add is enough.
+/// The quickest way to log money out or in: the amount field is focused with the decimal pad open, the date is today
+/// and the payer is you, so typing the amount and tapping Add is enough. Below the input, this month's entries,
+/// sorted by date, amount or category.
 struct ExpenseView: View {
     let profile: Profile
     @Environment(Store.self) private var store
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("expenseSort") private var sort = ExpenseSort.newest.rawValue
     @FocusState private var focused: Bool
     @State private var draft = PaymentDraft()
     @State private var last: Payment?
     @State private var added = 0
+    @State private var form: Payment?
+    @State private var deleting: Payment?
 
     private var errors: [FormError] {
         paymentErrors(draft.payment)
     }
 
+    private var order: ExpenseSort {
+        ExpenseSort(rawValue: sort) ?? .newest
+    }
+
     var body: some View {
         let readOnly = isReadOnly(profile)
+        let current = isoMonth(.now)
+        let items = monthExpenses(profile, current, sort: order)
         NavigationStack {
             Form {
                 if readOnly {
@@ -26,53 +36,90 @@ struct ExpenseView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
-                if let last {
-                    Section {
-                        HStack(spacing: 12) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(Color.incomeText)
-                                .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Added \(last.name)")
-                                Text(verbatim: formatCents(last.amount, currency: profile.currency))
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .monospacedDigit()
-                            }
-                            Spacer()
-                            Button("Undo") {
-                                undo(last)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
                 if !readOnly {
-                    PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors)
+                    PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors, allowsRepeat: false)
                     Section {
                         Button(action: add) {
-                            Label("Add Expense", systemImage: "plus.circle.fill")
-                                .frame(maxWidth: .infinity)
+                            Label(draft.incoming ? LocalizedStringKey("Add Money In") : LocalizedStringKey("Add Expense"), systemImage: "plus.circle.fill")
+                                .frame(maxWidth: .infinity, minHeight: 32)
                                 .bold()
                         }
+                        .buttonStyle(.borderedProminent)
                         .disabled(!errors.isEmpty)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    }
+                    if let last {
+                        Section {
+                            HStack(spacing: 12) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(Color.incomeText)
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Added \(last.name)")
+                                    Text(verbatim: signedCents(last.signedAmount, currency: profile.currency))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                }
+                                Spacer()
+                                Button("Undo") {
+                                    undo(last)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                }
+                if items.isEmpty {
+                    Section {
+                        Text("Nothing added this month yet.")
+                            .foregroundStyle(.secondary)
+                    } header: {
+                        listHeader
+                    }
+                } else if order == .newest || order == .oldest {
+                    ForEach(Array(groupedByDay(items).enumerated()), id: \.element.id) { index, day in
+                        Section {
+                            rows(day.payments, readOnly: readOnly)
+                        } header: {
+                            VStack(alignment: .leading, spacing: 8) {
+                                if index == 0 {
+                                    listHeader
+                                }
+                                HStack {
+                                    Text(verbatim: dayName(day.day))
+                                    Spacer()
+                                    Text(verbatim: signedCents(day.total, currency: profile.currency))
+                                        .monospacedDigit()
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Section {
+                        rows(items, readOnly: readOnly)
+                    } header: {
+                        listHeader
                     }
                 }
             }
-            .navigationTitle("Quick Expense")
+            .navigationTitle("Expense")
             .scrollDismissesKeyboard(.interactively)
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Button("Done") {
-                        focused = false
-                    }
-                    Spacer()
-                    Button("Add", action: add)
-                        .bold()
-                        .disabled(!errors.isEmpty || readOnly)
+            .keyboardDismiss()
+            .sensoryFeedback(.success, trigger: added)
+            .sheet(item: $form) { payment in
+                PaymentForm(payment: payment, profile: profile, isNew: false) { saved in
+                    _ = store.update(profile.id) { upsert(saved, in: &$0.payments) }
+                } onDelete: {
+                    remove(payment)
                 }
             }
-            .sensoryFeedback(.success, trigger: added)
+            .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { payment in
+                Button("Delete Payment", role: .destructive) {
+                    remove(payment)
+                }
+            }
             .onAppear {
                 refresh()
                 focused = !readOnly
@@ -80,6 +127,51 @@ struct ExpenseView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
                     refresh()
+                }
+            }
+        }
+    }
+
+    /// "This month" with the sort menu.
+    private var listHeader: some View {
+        HStack {
+            Text("This month")
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .textCase(nil)
+            Spacer()
+            Menu {
+                Picker("Sort", selection: $sort) {
+                    Text("Newest first").tag(ExpenseSort.newest.rawValue)
+                    Text("Oldest first").tag(ExpenseSort.oldest.rawValue)
+                    Text("Largest amount").tag(ExpenseSort.amount.rawValue)
+                    Text("Category").tag(ExpenseSort.category.rawValue)
+                }
+            } label: {
+                Label("Sort", systemImage: "arrow.up.arrow.down")
+                    .font(.subheadline)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    private func rows(_ payments: [Payment], readOnly: Bool) -> some View {
+        ForEach(payments) { payment in
+            Button {
+                form = payment
+            } label: {
+                PaymentRow(payment: payment, member: profile.members.first(where: { $0.id == payment.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: order == .newest || order == .oldest ? nil : [payment.category, dayName(payment.date)].compactMap { $0 }.joined(separator: " · "))
+            }
+            .tint(Color.primary)
+            .disabled(readOnly)
+            .swipeActions {
+                if !readOnly {
+                    Button {
+                        deleting = payment
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                    .tint(Color.red)
                 }
             }
         }
@@ -99,12 +191,18 @@ struct ExpenseView: View {
         let payment = draft.payment
         guard store.update(profile.id, { $0.payments.append(payment) }) else { return }
         last = payment
-        draft = PaymentDraft(memberId: draft.memberId)
+        draft = PaymentDraft(memberId: draft.memberId, incoming: draft.incoming)
         added += 1
     }
 
     private func undo(_ payment: Payment) {
         if store.update(profile.id, { $0.payments.removeAll { $0.id == payment.id } }) {
+            last = nil
+        }
+    }
+
+    private func remove(_ payment: Payment) {
+        if store.update(profile.id, { $0.payments.removeAll { $0.id == payment.id } }), last?.id == payment.id {
             last = nil
         }
     }

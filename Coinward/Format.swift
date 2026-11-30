@@ -33,6 +33,11 @@ func formatCents(_ cents: Int, currency: String) -> String {
     return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? centsText(cents)
 }
 
+/// Cents as a currency amount with a sign: "+12,50 €" for money in, "-12,50 €" for money out, no sign for zero.
+func signedCents(_ cents: Int, currency: String) -> String {
+    cents > 0 ? "+" + formatCents(cents, currency: currency) : formatCents(cents, currency: currency)
+}
+
 /// A typed amount as cents. Accepts a comma or a dot as decimal separator with up to two decimals, and dots,
 /// commas, spaces or apostrophes as grouping: "12,50", "12.5", "1.234,56", "1,234.56", "1 000". A separator that
 /// appears more than once counts as grouping. Nil for empty, negative, ambiguous ("1,234") or too large amounts.

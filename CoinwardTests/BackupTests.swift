@@ -60,6 +60,34 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try decodeBackup(data), [full, trip])
     }
 
+    func testOldBackupsHaveNoAccount() throws {
+        let json = """
+        {"version": 1, "exportedAt": "2026-01-01T00:00:00Z", "profiles": []}
+        """
+        XCTAssertEqual(try decodeBackup(Data(json.utf8)), [])
+        XCTAssertNil(decodeBackupAccount(Data(json.utf8)))
+        XCTAssertNil(decodeBackupAccount(try encodeProfile(profile("Single", at: 1_700_000_000))))
+    }
+
+    func testAccountRoundTripsThroughABackup() throws {
+        let account = Account(name: "Anna", username: "anna", photo: Data([9, 8, 7]), stats: ["saved"])
+        let url = try writeBackup([profile("Home", at: 1_700_000_000)], account: account)
+        let data = try Data(contentsOf: url)
+        XCTAssertEqual(decodeBackupAccount(data), account)
+        XCTAssertEqual(try decodeBackup(data).map(\.name), ["Home"])
+        let empty = try writeBackup([], account: Account())
+        XCTAssertNil(decodeBackupAccount(try Data(contentsOf: empty)))
+    }
+
+    func testImportedAccountOnlyFillsAnEmptyOne() {
+        let local = Account(name: "Local")
+        let incoming = Account(name: "Backup")
+        XCTAssertEqual(mergeAccount(local, incoming), local)
+        XCTAssertEqual(mergeAccount(Account(), incoming), incoming)
+        XCTAssertEqual(mergeAccount(Account(), nil), Account())
+        XCTAssertEqual(mergeAccount(Account(), Account()), Account())
+    }
+
     func testDecodesASingleProfileFile() throws {
         let single = profile("Single", at: 1_700_000_000)
         XCTAssertEqual(try decodeBackup(encodeProfile(single)), [single])

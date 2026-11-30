@@ -3,8 +3,9 @@ import Foundation
 /// The numbers of one month in cents.
 ///
 /// Income rule: every member's monthly `income` and named `incomes` count in every month,
-/// plan income entries active that month add to it. `fixed` is the spending of the active plans, deducted in every
-/// month a plan runs, `spent` the payments due that month. `left` subtracts fixed costs, spending and saving.
+/// plan income entries and incoming payments due that month add to it. `fixed` is the spending of the active plans,
+/// deducted in every month a plan runs, `spent` the outgoing payments due that month. `left` subtracts fixed costs,
+/// spending and saving.
 struct MonthTotals: Equatable {
     var month = ""
     var income = 0
@@ -18,6 +19,11 @@ struct MonthTotals: Equatable {
 
     var left: Int {
         income + carryIn - overspendIn - fixed - spent - saving
+    }
+
+    /// Everything spent: fixed costs and expenses.
+    var spending: Int {
+        fixed + spent
     }
 
     /// The month on its own, without what was carried in or overspent in earlier months.
@@ -36,6 +42,7 @@ struct YearTotals: Equatable {
 
     var income: Int { months.reduce(0) { $0 + $1.income } }
     var fixed: Int { months.reduce(0) { $0 + $1.fixed } }
+    var spending: Int { fixed + spent }
     var saving: Int { months.reduce(0) { $0 + $1.saving } }
     var spent: Int { months.reduce(0) { $0 + $1.spent } }
     var carryIn: Int { months.first?.carryIn ?? 0 }
@@ -94,6 +101,11 @@ func monthsBetween(_ start: String, _ end: String) -> Int {
 func isoMonth(_ date: Date) -> String {
     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)
     return ym(year: parts.year ?? 2000, month: parts.month ?? 1)
+}
+
+/// The month the overview shows: `stored` when it is a valid "YYYY-MM", otherwise `today`.
+func overviewMonth(_ stored: String, today: String) -> String {
+    stored.count == 7 && yearMonth(stored) != nil ? stored : today
 }
 
 /// "YYYY-MM-DD" of a date in the Gregorian calendar and the current time zone.
@@ -158,7 +170,13 @@ func totals(_ profile: Profile, _ value: String, previous: Int) -> MonthTotals {
             }
         }
     }
-    result.spent = due(profile.payments, value).reduce(0) { $0 + $1.amount }
+    for payment in due(profile.payments, value) {
+        if payment.isIncoming == true {
+            result.income += payment.amount
+        } else {
+            result.spent += payment.amount
+        }
+    }
     result.carryIn = max(previous, 0)
     result.overspendIn = max(-previous, 0)
     return result
@@ -196,6 +214,80 @@ func year(_ profile: Profile, _ value: Int) -> YearTotals {
         previous = current.left
     }
     return YearTotals(year: value, months: months)
+}
+
+/// The months from the profile's first month up to `value` that ended in plus on their own, without carry.
+func plusMonths(_ profile: Profile, upTo value: String) -> [Bool] {
+    guard let first = firstMonth(profile), monthIndex(first) <= monthIndex(value) else { return [] }
+    return (0...monthsBetween(first, value)).map { offset in
+        monthState(totals(profile, addMonths(first, offset), previous: 0)) == .covered
+    }
+}
+
+/// How many months up to `value` ended in plus on their own.
+func monthsInPlus(_ profile: Profile, upTo value: String) -> Int {
+    plusMonths(profile, upTo: value).filter { $0 }.count
+}
+
+/// The longest run of months in a row up to `value` that ended in plus on their own.
+func plusStreak(_ profile: Profile, upTo value: String) -> Int {
+    var best = 0
+    var run = 0
+    for plus in plusMonths(profile, upTo: value) {
+        run = plus ? run + 1 : 0
+        best = max(best, run)
+    }
+    return best
+}
+
+/// How the expenses of a month are sorted in the Expense tab.
+enum ExpenseSort: String, CaseIterable {
+    case newest, oldest, amount, category
+}
+
+/// The one-time payments of month `value`, money out and money in, sorted. Newest and oldest go by date, and on the same
+/// day by the order they were added. Amount puts the largest first, category sorts by name with uncategorized last.
+func monthExpenses(_ profile: Profile, _ value: String, sort: ExpenseSort) -> [Payment] {
+    let items = profile.payments.enumerated().filter { $0.element.every == nil && $0.element.date.hasPrefix(value + "-") }
+    let sorted = items.sorted { first, second in
+        let a = first.element
+        let b = second.element
+        switch sort {
+        case .newest:
+            return a.date != b.date ? a.date > b.date : first.offset > second.offset
+        case .oldest:
+            return a.date != b.date ? a.date < b.date : first.offset < second.offset
+        case .amount:
+            return a.amount != b.amount ? a.amount > b.amount : a.date > b.date
+        case .category:
+            let left = a.category ?? ""
+            let right = b.category ?? ""
+            if left.isEmpty != right.isEmpty {
+                return !left.isEmpty
+            }
+            let order = left.localizedStandardCompare(right)
+            return order != .orderedSame ? order == .orderedAscending : a.date > b.date
+        }
+    }
+    return sorted.map(\.element)
+}
+
+/// Payments grouped by their day in the order given, for lists sorted by date.
+func groupedByDay(_ payments: [Payment]) -> [TimelineDay] {
+    var days: [TimelineDay] = []
+    for payment in payments {
+        if days.last?.day == payment.date {
+            days[days.count - 1].payments.append(payment)
+        } else {
+            days.append(TimelineDay(day: payment.date, payments: [payment]))
+        }
+    }
+    return days
+}
+
+/// The fixed cost entries of every plan active in month `value`, in plan order.
+func fixedEntries(_ profile: Profile, _ value: String) -> [Entry] {
+    profile.plans.filter { isActive($0, value) }.flatMap { $0.entries.filter { $0.kind == .spending } }
 }
 
 /// The saving entries of every plan summed over its active months up to month `value` inclusive.
@@ -240,13 +332,13 @@ func occurrenceDay(_ payment: Payment, _ value: String) -> String {
     return value + String(format: "-%02d", min(day, daysInMonth(value)))
 }
 
-/// The payments due on one day of a month with their sum in cents.
+/// The payments due on one day of a month. `total` is what the day changed: negative when more went out than came in.
 struct TimelineDay: Identifiable, Equatable {
     var day = ""
     var payments: [Payment] = []
 
     var id: String { day }
-    var total: Int { payments.reduce(0) { $0 + $1.amount } }
+    var total: Int { payments.reduce(0) { $0 + $1.signedAmount } }
 }
 
 /// The payments due in month `value` grouped by the day they fall on, earliest day first.
