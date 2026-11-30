@@ -98,16 +98,6 @@ When the signature expires (7 days or 1 year) the app no longer opens, but your 
 
 </details>
 
-## Develop
-
-GitHub Actions generates the project with [XcodeGen](https://github.com/yonaskolb/XcodeGen), runs the tests and builds an unsigned `Coinward.ipa` on every push to `main`. A `v*` tag publishes it as a release.
-
-```sh
-git tag -a v1.0.0 -m "First release" && git push origin main v1.0.0
-```
-
-Texts are written in English in the code, German translations live in `Coinward/de.lproj/Localizable.strings`.
-
 ## Support
 
 Buy me a coffee:
