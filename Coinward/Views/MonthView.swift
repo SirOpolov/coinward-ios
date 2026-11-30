@@ -8,6 +8,7 @@ struct MonthView: View {
     @State private var form: Payment?
     @State private var deleting: Payment?
     @State private var changed = 0
+    @State private var exporting = false
 
     var body: some View {
         if let profile = store.profile(profileId) {
@@ -21,7 +22,15 @@ struct MonthView: View {
         let totals = month(profile, value)
         let ring = RingTotals(totals)
         let days = timeline(profile.payments, value)
+        let readOnly = isReadOnly(profile)
         return List {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             Section {
                 VStack(spacing: 12) {
                     RingView(totals: ring, currency: profile.currency, title: monthName(value))
@@ -60,6 +69,7 @@ struct MonthView: View {
                             form = Payment(date: defaultDay())
                         }
                         .buttonStyle(.borderedProminent)
+                        .disabled(readOnly)
                     }
                 }
             }
@@ -72,24 +82,29 @@ struct MonthView: View {
                             PaymentRow(payment: payment, member: profile.members.first(where: { $0.id == payment.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1)
                         }
                         .tint(Color.primary)
+                        .disabled(readOnly)
                         .swipeActions {
-                            Button {
-                                deleting = payment
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+                            if !readOnly {
+                                Button {
+                                    deleting = payment
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
                             }
-                            .tint(Color.red)
                         }
                         .contextMenu {
-                            Button {
-                                form = payment
-                            } label: {
-                                Label("Edit", systemImage: "pencil")
-                            }
-                            Button(role: .destructive) {
-                                deleting = payment
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+                            if !readOnly {
+                                Button {
+                                    form = payment
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) {
+                                    deleting = payment
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
                             }
                         }
                     }
@@ -111,7 +126,16 @@ struct MonthView: View {
                 Button("New Payment", systemImage: "plus") {
                     form = Payment(date: defaultDay())
                 }
+                .disabled(readOnly)
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Export Month", systemImage: "square.and.arrow.up") {
+                    exporting = true
+                }
+            }
+        }
+        .sheet(isPresented: $exporting) {
+            ExportSheet(name: "\(profile.name) \(value)", report: MonthReport(profile: profile, value: value))
         }
         .sheet(item: $form) { payment in
             PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in

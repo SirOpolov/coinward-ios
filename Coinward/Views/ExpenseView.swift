@@ -15,8 +15,16 @@ struct ExpenseView: View {
     }
 
     var body: some View {
+        let readOnly = isReadOnly(profile)
         NavigationStack {
             Form {
+                if readOnly {
+                    Section {
+                        LockedBanner(profile: profile)
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
                 if let last {
                     Section {
                         HStack(spacing: 12) {
@@ -38,14 +46,16 @@ struct ExpenseView: View {
                         }
                     }
                 }
-                PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors)
-                Section {
-                    Button(action: add) {
-                        Label("Add Expense", systemImage: "plus.circle.fill")
-                            .frame(maxWidth: .infinity)
-                            .bold()
+                if !readOnly {
+                    PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors)
+                    Section {
+                        Button(action: add) {
+                            Label("Add Expense", systemImage: "plus.circle.fill")
+                                .frame(maxWidth: .infinity)
+                                .bold()
+                        }
+                        .disabled(!errors.isEmpty)
                     }
-                    .disabled(!errors.isEmpty)
                 }
             }
             .navigationTitle("Quick Expense")
@@ -58,7 +68,7 @@ struct ExpenseView: View {
                     Spacer()
                     Button("Add", action: add)
                         .bold()
-                        .disabled(!errors.isEmpty)
+                        .disabled(!errors.isEmpty || readOnly)
                 }
             }
             .sensoryFeedback(.success, trigger: added)
@@ -66,13 +76,13 @@ struct ExpenseView: View {
                 if draft.memberId == nil {
                     draft.memberId = defaultMember(profile)?.id
                 }
-                focused = true
+                focused = !readOnly
             }
         }
     }
 
     private func add() {
-        guard errors.isEmpty else { return }
+        guard errors.isEmpty, !isReadOnly(profile) else { return }
         let payment = draft.payment
         store.update(profile.id) { $0.payments.append(payment) }
         last = payment

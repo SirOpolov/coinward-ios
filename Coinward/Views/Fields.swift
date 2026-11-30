@@ -173,7 +173,64 @@ struct YouBadge: View {
             .font(.caption.bold())
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .foregroundStyle(Color.accentColor)
-            .background(Color.accentColor.opacity(0.15), in: .capsule)
+            .foregroundStyle(.tint)
+            .background(.tint.opacity(0.15), in: .capsule)
     }
+}
+
+/// A banner for a profile after its end date: it is read-only until it is unlocked by removing or extending the date.
+struct LockedBanner: View {
+    let profile: Profile
+    @Environment(Store.self) private var store
+    @State private var asking = false
+    @State private var unlocked = 0
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "lock.fill")
+                .font(.title3)
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Read-only")
+                    .font(.headline)
+                Text("This profile ended on \(longDayName(profile.expires ?? "")). Unlock it to make changes.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Button("Unlock") {
+                    asking = true
+                }
+                .buttonStyle(.bordered)
+                .padding(.top, 2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.12), in: .rect(cornerRadius: 16))
+        .confirmationDialog("Unlock this profile?", isPresented: $asking, titleVisibility: .visible) {
+            Button("Remove End Date") {
+                unlock(nil)
+            }
+            Button("Extend by 7 Days") {
+                unlock(addDays(isoDay(.now), 7))
+            }
+            Button("Extend by 30 Days") {
+                unlock(addDays(isoDay(.now), 30))
+            }
+        } message: {
+            Text("Remove the end date for good or give the profile more time.")
+        }
+        .sensoryFeedback(.success, trigger: unlocked)
+    }
+
+    private func unlock(_ day: String?) {
+        store.unlock(profile.id, until: day)
+        unlocked += 1
+    }
+}
+
+/// True when the profile is past its end date today and must not be changed.
+func isReadOnly(_ profile: Profile) -> Bool {
+    isLocked(profile, today: isoDay(.now))
 }

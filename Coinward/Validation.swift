@@ -14,22 +14,36 @@ enum FormError: Equatable, CaseIterable {
     case noEntries
     case badDate
     case badInterval
+    case noSharers
+    case splitMismatch
+    case badHandle
+    case badIBAN
+    case badBIC
+    case badLink
+    case noInstructions
 
     /// The text shown under the field.
     var message: String {
         switch self {
-        case .noName: String(localized: "Enter a name.")
-        case .noMembers: String(localized: "Add at least one member.")
-        case .memberWithoutName: String(localized: "Every member needs a name.")
-        case .severalYou: String(localized: "Only one member can be you.")
-        case .incomeWithoutName: String(localized: "Every income needs a name and an amount.")
-        case .noAmount: String(localized: "Enter an amount above zero.")
-        case .badAmount: String(localized: "Enter a valid amount.")
-        case .badMonth: String(localized: "Choose a valid month.")
-        case .endBeforeStart: String(localized: "The end must not be before the start.")
-        case .noEntries: String(localized: "Add at least one entry.")
-        case .badDate: String(localized: "Choose a valid date.")
-        case .badInterval: String(localized: "The interval must be at least one month.")
+        case .noName: tr("Enter a name.")
+        case .noMembers: tr("Add at least one member.")
+        case .memberWithoutName: tr("Every member needs a name.")
+        case .severalYou: tr("Only one member can be you.")
+        case .incomeWithoutName: tr("Every income needs a name and an amount.")
+        case .noAmount: tr("Enter an amount above zero.")
+        case .badAmount: tr("Enter a valid amount.")
+        case .badMonth: tr("Choose a valid month.")
+        case .endBeforeStart: tr("The end must not be before the start.")
+        case .noEntries: tr("Add at least one entry.")
+        case .badDate: tr("Choose a valid date.")
+        case .badInterval: tr("The interval must be at least one month.")
+        case .noSharers: tr("Choose at least one member to share with.")
+        case .splitMismatch: tr("The shares must add up to the amount.")
+        case .badHandle: tr("Enter a valid username.")
+        case .badIBAN: tr("Enter a valid IBAN.")
+        case .badBIC: tr("Enter a valid BIC or leave it empty.")
+        case .badLink: tr("Enter a link that starts with https://.")
+        case .noInstructions: tr("Describe how to pay, like cash.")
         }
     }
 }
@@ -119,6 +133,29 @@ func paymentErrors(_ payment: Payment) -> [FormError] {
             errors.append(.badMonth)
         } else if parseDay(payment.date) != nil, monthIndex(end) < monthIndex(payment.date) {
             errors.append(.endBeforeStart)
+        }
+    }
+    return errors
+}
+
+/// The problems of a split cost: an amount above zero, a valid date, at least one member to share with,
+/// and custom shares that are valid amounts and add up to the amount. The name is optional.
+func costErrors(_ cost: Cost) -> [FormError] {
+    var errors: [FormError] = []
+    if cost.amount <= 0 {
+        errors.append(.noAmount)
+    }
+    if parseDay(cost.date) == nil {
+        errors.append(.badDate)
+    }
+    if cost.between.isEmpty {
+        errors.append(.noSharers)
+    }
+    if let split = cost.split {
+        if split.values.contains(where: { $0 < 0 }) {
+            errors.append(.badAmount)
+        } else if cost.amount > 0, !cost.between.isEmpty, split.values.reduce(0, +) != cost.amount {
+            errors.append(.splitMismatch)
         }
     }
     return errors

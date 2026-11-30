@@ -21,7 +21,15 @@ struct PlanDetailView: View {
 
     private func content(_ profile: Profile, _ plan: Plan) -> some View {
         let net = planTotal(plan, .income) - planTotal(plan, .spending) - planTotal(plan, .saving)
+        let readOnly = isReadOnly(profile)
         return List {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
             Section {
                 LabeledContent("Months") {
                     Text(verbatim: planRange(plan))
@@ -62,8 +70,9 @@ struct PlanDetailView: View {
                                 EntryRow(entry: item, currency: profile.currency)
                             }
                             .tint(Color.primary)
+                            .disabled(readOnly)
                             .swipeActions {
-                                if plan.entries.count > 1 {
+                                if plan.entries.count > 1 && !readOnly {
                                     Button {
                                         change(profile) { $0.entries.removeAll { $0.id == item.id } }
                                     } label: {
@@ -73,12 +82,14 @@ struct PlanDetailView: View {
                                 }
                             }
                             .contextMenu {
-                                Button {
-                                    entry = item
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
+                                if !readOnly {
+                                    Button {
+                                        entry = item
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
                                 }
-                                if plan.entries.count > 1 {
+                                if plan.entries.count > 1 && !readOnly {
                                     Button(role: .destructive) {
                                         change(profile) { $0.entries.removeAll { $0.id == item.id } }
                                     } label: {
@@ -96,6 +107,7 @@ struct PlanDetailView: View {
                 } label: {
                     Label("Delete Plan", systemImage: "trash")
                 }
+                .disabled(readOnly)
             } footer: {
                 if plan.entries.count == 1 {
                     Text("A plan keeps at least one entry. Edit the plan to replace it.")
@@ -108,11 +120,13 @@ struct PlanDetailView: View {
                 Button("New Entry", systemImage: "plus") {
                     entry = Entry()
                 }
+                .disabled(readOnly)
             }
             ToolbarItem(placement: .secondaryAction) {
                 Button("Edit Plan", systemImage: "pencil") {
                     editing = true
                 }
+                .disabled(readOnly)
             }
         }
         .overlay {

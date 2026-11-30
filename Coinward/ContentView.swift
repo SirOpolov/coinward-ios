@@ -20,24 +20,26 @@ struct ContentView: View {
     }
 }
 
+/// The tabs of the active profile. The selected tab survives a language switch, which rebuilds every view.
 struct MainTabView: View {
     let profile: Profile
+    @SceneStorage("tab") private var tab = "overview"
 
     var body: some View {
-        TabView {
-            Tab("Overview", systemImage: "chart.pie") {
+        TabView(selection: $tab) {
+            Tab("Overview", systemImage: "chart.pie", value: "overview") {
                 OverviewView(profile: profile)
             }
-            Tab("Plans", systemImage: "list.clipboard") {
+            Tab("Plans", systemImage: "list.clipboard", value: "plans") {
                 PlansView(profile: profile)
             }
-            Tab("Expense", systemImage: "plus.circle") {
+            Tab("Expense", systemImage: "plus.circle", value: "expense") {
                 ExpenseView(profile: profile)
             }
-            Tab("Profiles", systemImage: "person.2") {
-                ProfilesView()
+            Tab("Costs", systemImage: "person.2", value: "costs") {
+                CostsView(profile: profile)
             }
-            Tab("Settings", systemImage: "gearshape") {
+            Tab("Settings", systemImage: "gearshape", value: "settings") {
                 SettingsView()
             }
         }
@@ -96,5 +98,5 @@ func defaultCurrency() -> String {
 /// The trimmed profile name, "Personal" when it is empty.
 func profileName(_ name: String) -> String {
     let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
-    return clean.isEmpty ? String(localized: "Personal") : clean
+    return clean.isEmpty ? tr("Personal") : clean
 }
