@@ -305,6 +305,7 @@
 "%lld transfers settle everything." = "%lld transfers settle everything.";
 "%@ has no payment methods yet. Add one, or pay another way and mark it as paid." = "%@ has no payment methods yet. Add one, or pay another way and mark it as paid.";
 "%lld added, %lld updated, %lld already up to date." = "%lld added, %lld updated, %lld already up to date.";
+"%lld added, %lld updated, %lld already up to date, %lld skipped because their file on this iPhone could not be read." = "%lld added, %lld updated, %lld already up to date, %lld skipped because their file on this iPhone could not be read.";
 "gets back" = "gets back";
 "owes" = "owes";
 "settled" = "settled";

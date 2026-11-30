@@ -165,8 +165,9 @@ struct TransferView: View {
             }
             Section {
                 Button {
-                    store.update(profile.id) { $0.settlements.append(Settlement(from: transfer.from, to: transfer.to, amount: transfer.amount, date: isoDay(.now))) }
-                    onPaid()
+                    if store.update(profile.id, { $0.settlements.append(Settlement(from: transfer.from, to: transfer.to, amount: transfer.amount, date: isoDay(.now))) }) {
+                        onPaid()
+                    }
                 } label: {
                     Label("Mark as Paid", systemImage: "checkmark.circle.fill")
                         .frame(maxWidth: .infinity)

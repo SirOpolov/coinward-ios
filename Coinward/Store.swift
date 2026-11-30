@@ -75,19 +75,26 @@ final class Store {
         }
     }
 
-    /// Writes the profile atomically with a fresh `updatedAt` and puts it into `profiles`.
-    func save(_ profile: Profile) {
+    /// Writes the profile atomically with a fresh `updatedAt` and puts it into `profiles`. False when writing failed.
+    @discardableResult
+    func save(_ profile: Profile) -> Bool {
         var saved = profile
         saved.updatedAt = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down))
-        write(saved)
+        return write(saved)
     }
 
-    /// Changes the stored profile with this id and saves it. Does nothing for an unknown id or a profile that is
-    /// locked because it expired: only `unlock(_:until:)` changes those.
-    func update(_ id: UUID, _ change: (inout Profile) -> Void) {
-        guard var copy = profile(id), !isLocked(copy, today: isoDay(.now)) else { return }
+    /// Changes the stored profile with this id and saves it. True when it was saved. Does nothing and returns false
+    /// for an unknown id, and for a profile that is locked because it expired, which also sets `error`:
+    /// only `unlock(_:until:)` changes those.
+    @discardableResult
+    func update(_ id: UUID, _ change: (inout Profile) -> Void) -> Bool {
+        guard var copy = profile(id) else { return false }
+        guard !isLocked(copy, today: isoDay(.now)) else {
+            error = tr("This profile ended on \(longDayName(copy.expires ?? "")). Unlock it to make changes.")
+            return false
+        }
         change(&copy)
-        save(copy)
+        return save(copy)
     }
 
     /// Sets a new expiry day of a profile, nil keeps it open for good. Works on locked profiles too.
@@ -98,10 +105,14 @@ final class Store {
     }
 
     /// Merges profiles from a backup: new ones are added, newer ones replace the stored ones, everything else stays.
-    /// Imported profiles keep their `updatedAt`.
+    /// Imported profiles keep their `updatedAt`. A profile whose file is on disk but could not be read is skipped,
+    /// so its file is never overwritten.
     @discardableResult
     func restore(_ incoming: [Profile]) -> MergeSummary {
-        let summary = merge(profiles, incoming)
+        var summary = merge(profiles, incoming)
+        let broken = summary.added.filter { FileManager.default.fileExists(atPath: file($0.id).path(percentEncoded: false)) }
+        summary.added.removeAll { item in broken.contains { $0.id == item.id } }
+        summary.skipped = broken.count
         for profile in summary.added + summary.updated {
             write(profile)
         }
@@ -135,17 +146,19 @@ final class Store {
         return self.profile(profile.id) ?? profile
     }
 
-    private func write(_ profile: Profile) {
+    @discardableResult
+    private func write(_ profile: Profile) -> Bool {
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try encodeProfile(profile).write(to: file(profile.id), options: [.atomic, .completeFileProtection])
         } catch {
             self.error = error.localizedDescription
-            return
+            return false
         }
         var list = profiles.filter { $0.id != profile.id }
         list.append(profile)
         profiles = sortedProfiles(list)
+        return true
     }
 
     private func file(_ id: UUID) -> URL {

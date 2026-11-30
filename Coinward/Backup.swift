@@ -7,12 +7,14 @@ struct Backup: Codable {
     var profiles: [Profile] = []
 }
 
-/// What an import changed: profiles that were new, profiles that replaced older ones, and how many stayed
-/// because the iPhone already had the same or a newer version.
+/// What an import changed: profiles that were new, profiles that replaced older ones, how many stayed
+/// because the iPhone already had the same or a newer version, and how many were skipped because their file
+/// on the iPhone could not be read.
 struct MergeSummary: Equatable {
     var added: [Profile] = []
     var updated: [Profile] = []
     var unchanged = 0
+    var skipped = 0
 }
 
 /// The backup as pretty JSON with ISO 8601 dates and sorted keys.

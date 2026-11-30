@@ -11,6 +11,11 @@ struct RingTotals: Equatable {
     var left: Int {
         income + carryIn - overspendIn - spent - saved
     }
+
+    /// How much more was used than was available, as a positive amount. Zero when something is left.
+    var overspent: Int {
+        max(-left, 0)
+    }
 }
 
 extension RingTotals {
@@ -96,7 +101,7 @@ func ringSummary(_ totals: RingTotals, currency: String) -> String {
         parts.append(tr("overspend carried in \(formatCents(totals.overspendIn, currency: currency))"))
     }
     if totals.left < 0 {
-        parts.append(tr("overspent by \(formatCents(-totals.left, currency: currency))"))
+        parts.append(tr("overspent by \(formatCents(totals.overspent, currency: currency))"))
     } else {
         parts.append(tr("left \(formatCents(totals.left, currency: currency))"))
     }

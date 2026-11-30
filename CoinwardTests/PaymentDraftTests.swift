@@ -116,4 +116,13 @@ final class PaymentDraftTests: XCTestCase {
         XCTAssertTrue(planRange(plan).contains(monthName("2026-06")))
         XCTAssertFalse(planRange(Plan(name: "Open", startMonth: "2026-01")).contains(monthName("2026-06")))
     }
+
+    func testIsUntouched() {
+        XCTAssertTrue(PaymentDraft().isUntouched)
+        XCTAssertTrue(PaymentDraft(date: Date(timeIntervalSince1970: 0), memberId: UUID()).isUntouched)
+        XCTAssertFalse(PaymentDraft(amount: "5").isUntouched)
+        XCTAssertFalse(PaymentDraft(name: "Coffee").isUntouched)
+        XCTAssertFalse(PaymentDraft(category: "Food").isUntouched)
+        XCTAssertFalse(PaymentDraft(repeats: true).isUntouched)
+    }
 }

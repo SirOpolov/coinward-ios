@@ -305,6 +305,7 @@
 "%lld transfers settle everything." = "%lld Überweisungen gleichen alles aus.";
 "%@ has no payment methods yet. Add one, or pay another way and mark it as paid." = "%@ hat noch keine Zahlungsmethoden. Füge eine hinzu oder zahle anders und markiere es als bezahlt.";
 "%lld added, %lld updated, %lld already up to date." = "%lld hinzugefügt, %lld aktualisiert, %lld schon aktuell.";
+"%lld added, %lld updated, %lld already up to date, %lld skipped because their file on this iPhone could not be read." = "%lld hinzugefügt, %lld aktualisiert, %lld schon aktuell, %lld übersprungen, weil ihre Datei auf diesem iPhone nicht gelesen werden konnte.";
 "gets back" = "bekommt zurück";
 "owes" = "schuldet";
 "settled" = "ausgeglichen";

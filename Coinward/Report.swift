@@ -137,7 +137,7 @@ struct ReportRing: View {
                 ReportLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
                 Divider()
                 if totals.left < 0 {
-                    ReportLine(title: tr("Overspent"), amount: totals.left, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
+                    ReportLine(title: tr("Overspent"), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
                 } else {
                     ReportLine(title: ringName(.left), amount: totals.left, currency: currency, color: .leftOver, bold: true)
                 }

@@ -5,6 +5,7 @@ import SwiftUI
 struct ExpenseView: View {
     let profile: Profile
     @Environment(Store.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
     @FocusState private var focused: Bool
     @State private var draft = PaymentDraft()
     @State private var last: Payment?
@@ -73,25 +74,38 @@ struct ExpenseView: View {
             }
             .sensoryFeedback(.success, trigger: added)
             .onAppear {
-                if draft.memberId == nil {
-                    draft.memberId = defaultMember(profile)?.id
-                }
+                refresh()
                 focused = !readOnly
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    refresh()
+                }
             }
         }
     }
 
+    /// Points the payer at a current member and, while nothing was typed, the date at today.
+    private func refresh() {
+        draft.memberId = memberOrDefault(draft.memberId, profile)
+        if draft.isUntouched {
+            draft.date = .now
+        }
+    }
+
     private func add() {
+        draft.memberId = memberOrDefault(draft.memberId, profile)
         guard errors.isEmpty, !isReadOnly(profile) else { return }
         let payment = draft.payment
-        store.update(profile.id) { $0.payments.append(payment) }
+        guard store.update(profile.id, { $0.payments.append(payment) }) else { return }
         last = payment
         draft = PaymentDraft(memberId: draft.memberId)
         added += 1
     }
 
     private func undo(_ payment: Payment) {
-        store.update(profile.id) { $0.payments.removeAll { $0.id == payment.id } }
-        last = nil
+        if store.update(profile.id, { $0.payments.removeAll { $0.id == payment.id } }) {
+            last = nil
+        }
     }
 }

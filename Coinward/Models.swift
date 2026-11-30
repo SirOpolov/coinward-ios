@@ -205,6 +205,11 @@ func isInSplits(_ id: UUID, _ profile: Profile) -> Bool {
         || profile.settlements.contains { $0.from == id || $0.to == id }
 }
 
+/// True when the profile has split costs or settlements, so balances exist and members in them cannot be removed.
+func hasSplits(_ profile: Profile) -> Bool {
+    !profile.costs.isEmpty || !profile.settlements.isEmpty
+}
+
 /// Removes a member unless it is the last one or part of split costs. Payments paid by the member keep their amount
 /// but lose the payer.
 func removeMember(_ id: UUID, from profile: inout Profile) {
@@ -218,6 +223,11 @@ func removeMember(_ id: UUID, from profile: inout Profile) {
 /// The member marked as you, or the first member when nobody is marked.
 func defaultMember(_ profile: Profile) -> Member? {
     profile.members.first { $0.isYou == true } ?? profile.members.first
+}
+
+/// The id when it belongs to a member of the profile, otherwise the id of `defaultMember`.
+func memberOrDefault(_ id: UUID?, _ profile: Profile) -> UUID? {
+    profile.members.contains { $0.id == id } ? id : defaultMember(profile)?.id
 }
 
 /// The monthly income of a member: the net income plus every named income.

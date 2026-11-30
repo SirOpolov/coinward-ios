@@ -85,8 +85,9 @@ struct ProfileDetailView: View {
                             Button {
                                 var you = item
                                 you.isYou = true
-                                store.update(profile.id) { saveMember(you, in: &$0) }
-                                changed += 1
+                                if store.update(profile.id, { saveMember(you, in: &$0) }) {
+                                    changed += 1
+                                }
                             } label: {
                                 Label("This is me", systemImage: "person.crop.circle.badge.checkmark")
                             }
@@ -109,7 +110,7 @@ struct ProfileDetailView: View {
             } header: {
                 Text("Members")
             } footer: {
-                if !profile.costs.isEmpty {
+                if hasSplits(profile) {
                     Text("Members who share costs stay until their costs are deleted.")
                 } else if income > 0 {
                     Text("Together \(formatCents(income, currency: profile.currency)) per month. Incomes count in every month.")
@@ -136,24 +137,28 @@ struct ProfileDetailView: View {
         }
         .sheet(item: $member) { item in
             MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
-                store.update(profile.id) { saveMember(saved, in: &$0) }
-                changed += 1
+                if store.update(profile.id, { saveMember(saved, in: &$0) }) {
+                    changed += 1
+                }
             }
         }
         .sheet(isPresented: $editing) {
             ProfileForm(profile: profile) { saved in
-                store.update(profile.id) { copy in
+                let done = store.update(profile.id) { copy in
                     copy.name = saved.name
                     copy.currency = saved.currency
                     copy.expires = saved.expires
                 }
-                changed += 1
+                if done {
+                    changed += 1
+                }
             }
         }
         .confirmationDialog("Remove this member?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { item in
             Button("Remove \(item.name)", role: .destructive) {
-                store.update(profile.id) { removeMember(item.id, from: &$0) }
-                changed += 1
+                if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
+                    changed += 1
+                }
             }
         } message: { _ in
             Text("Payments of this member stay in the profile without a payer.")
