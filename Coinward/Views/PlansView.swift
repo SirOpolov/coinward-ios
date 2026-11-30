@@ -321,7 +321,7 @@ struct PlanForm: View {
                     if shown.contains(.noEntries) {
                         ErrorText(errors: [.noEntries])
                     } else if !plan.entries.isEmpty {
-                        Text("Income \(formatCents(planTotal(plan, .income), currency: profile.currency)), spending \(formatCents(planTotal(plan, .spending), currency: profile.currency)), saving \(formatCents(planTotal(plan, .saving), currency: profile.currency)) per month.")
+                        Text("Income \(formatCents(planTotal(plan, .income), currency: profile.currency)), fixed costs \(formatCents(planTotal(plan, .spending), currency: profile.currency)), saving \(formatCents(planTotal(plan, .saving), currency: profile.currency)) per month.")
                     }
                 }
             }

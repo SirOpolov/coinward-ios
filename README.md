@@ -18,12 +18,13 @@ A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no t
 
 - **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
 - **Members.** Everyone in a profile with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
-- **Monthly plans.** Income, spending and saving entries with categories, from a start month to an optional end month.
+- **Monthly plans.** Income, fixed cost and saving entries with categories, from a start month to an optional end month.
 - **Quick expense.** The amount field opens with the keypad, type and tap Add. Undo right after if you made a typo.
 - **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime.
+- **Fixed costs.** Fixed costs of a plan are deducted in every month the plan runs, expenses count on top.
 - **Carry and overspend.** What is left at the end of a month carries into the next one, overspending carries as red.
-- **Overview.** A year ring of income, spending, saving and what is left, tiles with savings this year and all time, and a 12 month grid that marks overspent and carried months.
-- **Month detail.** Each month with its own ring, planned against actual spending, and a timeline of payments by day.
+- **Overview.** A year ring of income, fixed costs, spending, saving and what is left, tiles with savings this year and all time, and a 12 month grid that marks overspent and carried months.
+- **Month detail.** Each month with its own ring, fixed costs, and a timeline of payments by day.
 - **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up.
 - **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
 - **Temporary profiles.** Give a trip an end date. After it the profile is read-only until you unlock it.
