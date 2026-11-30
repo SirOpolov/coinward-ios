@@ -1,0 +1,225 @@
+import SwiftUI
+
+/// A payment while it is being typed: the amount as text, the date as a `Date`, the repeat options as switches.
+struct PaymentDraft: Equatable {
+    var id = UUID()
+    var name = ""
+    var amount = ""
+    var date = Date.now
+    var memberId: UUID?
+    var category = ""
+    var repeats = false
+    var every = 1
+    var hasEnd = false
+    var end = isoMonth(.now)
+}
+
+extension PaymentDraft {
+    /// The draft of a stored payment.
+    init(_ payment: Payment) {
+        let date = parseDay(payment.date) ?? .now
+        self.init(
+            id: payment.id,
+            name: payment.name,
+            amount: payment.amount == 0 ? "" : centsText(payment.amount),
+            date: date,
+            memberId: payment.memberId,
+            category: payment.category ?? "",
+            repeats: payment.every != nil,
+            every: max(payment.every ?? 1, 1),
+            hasEnd: payment.end != nil,
+            end: payment.end ?? isoMonth(date)
+        )
+    }
+
+    /// The payment the draft describes. Without a name it is named after its category, or "Expense".
+    /// Text that is no amount gives 0 cents, which `paymentErrors` rejects.
+    var payment: Payment {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanCategory = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Payment(
+            id: id,
+            name: cleanName.isEmpty ? (cleanCategory.isEmpty ? String(localized: "Expense") : cleanCategory) : cleanName,
+            amount: parseCents(amount) ?? 0,
+            date: isoDay(date),
+            every: repeats ? every : nil,
+            end: repeats && hasEnd ? end : nil,
+            memberId: memberId,
+            category: cleanCategory.isEmpty ? nil : cleanCategory
+        )
+    }
+}
+
+/// "Every month" or "Every 3 months".
+func intervalText(_ every: Int) -> String {
+    every == 1 ? String(localized: "Every month") : String(localized: "Every \(every) months")
+}
+
+/// The form sections of a payment: a big amount, name and category, payer, date and repeat options.
+struct PaymentFields: View {
+    @Binding var draft: PaymentDraft
+    let profile: Profile
+    var amountFocus: FocusState<Bool>.Binding
+    let errors: [FormError]
+
+    var body: some View {
+        Section {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                TextField("Amount", text: $draft.amount, prompt: Text(verbatim: "0"))
+                    .keyboardType(.decimalPad)
+                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+                    .focused(amountFocus)
+                Text(verbatim: currencySymbol(profile.currency))
+                    .font(.system(.title, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+        } footer: {
+            ErrorText(errors: errors.filter { $0 == .noAmount })
+        }
+        Section {
+            TextField("What for?", text: $draft.name)
+                .textInputAutocapitalization(.sentences)
+            CategoryField(text: $draft.category, suggestions: categories(profile))
+            if profile.members.count > 1 {
+                Picker("Paid by", selection: $draft.memberId) {
+                    ForEach(profile.members) { member in
+                        Label {
+                            Text(verbatim: member.name)
+                        } icon: {
+                            Image(systemName: "circle.fill")
+                                .foregroundStyle(memberColor(member.color))
+                        }
+                        .tag(Optional(member.id))
+                    }
+                    Text("Nobody").tag(UUID?.none)
+                }
+            }
+        }
+        Section {
+            DatePicker(selection: $draft.date, displayedComponents: .date) {
+                draft.repeats ? Text("First payment") : Text("Date")
+            }
+            Toggle("Repeats", isOn: $draft.repeats.animation())
+            if draft.repeats {
+                Stepper(value: $draft.every, in: 1...120) {
+                    Text(verbatim: intervalText(draft.every))
+                }
+                Toggle("Ends", isOn: $draft.hasEnd.animation())
+                if draft.hasEnd {
+                    MonthField(title: "Last month", value: $draft.end)
+                }
+            }
+        } footer: {
+            let problems = errors.filter { $0 != .noAmount }
+            if !problems.isEmpty {
+                ErrorText(errors: problems)
+            } else if draft.repeats {
+                Text("Counts in every month it is due, on the same day of the month.")
+            }
+        }
+        .onChange(of: draft.hasEnd) { _, hasEnd in
+            let start = isoMonth(draft.date)
+            if hasEnd && monthIndex(draft.end) < monthIndex(start) {
+                draft.end = addMonths(start, 11)
+            }
+        }
+    }
+}
+
+/// A sheet to add or edit a payment, with delete for stored payments.
+struct PaymentForm: View {
+    let profile: Profile
+    let isNew: Bool
+    let onSave: (Payment) -> Void
+    let onDelete: (() -> Void)?
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focused: Bool
+    @State private var draft: PaymentDraft
+    @State private var original: PaymentDraft
+    @State private var deleting = false
+
+    init(payment: Payment, profile: Profile, isNew: Bool, onSave: @escaping (Payment) -> Void, onDelete: (() -> Void)? = nil) {
+        self.profile = profile
+        self.isNew = isNew
+        self.onSave = onSave
+        self.onDelete = onDelete
+        var draft = PaymentDraft(payment)
+        if isNew && draft.memberId == nil {
+            draft.memberId = defaultMember(profile)?.id
+        }
+        _draft = State(initialValue: draft)
+        _original = State(initialValue: draft)
+    }
+
+    private var errors: [FormError] {
+        paymentErrors(draft.payment)
+    }
+
+    private var shown: [FormError] {
+        draft.amount.isEmpty && isNew ? errors.filter { $0 != .noAmount } : errors
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: shown)
+                if !isNew, onDelete != nil {
+                    Section {
+                        Button(role: .destructive) {
+                            deleting = true
+                        } label: {
+                            Label("Delete Payment", systemImage: "trash")
+                        }
+                    } footer: {
+                        if draft.repeats {
+                            Text("Changes apply to every month the payment is due.")
+                        }
+                    }
+                }
+            }
+            .navigationTitle(isNew ? Text("New Payment") : Text("Edit Payment"))
+            .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
+            .interactiveDismissDisabled(draft != original)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(draft.payment)
+                        dismiss()
+                    }
+                    .disabled(!errors.isEmpty)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focused = false
+                    }
+                }
+            }
+            .confirmationDialog("Delete this payment?", isPresented: $deleting, titleVisibility: .visible) {
+                Button("Delete Payment", role: .destructive) {
+                    onDelete?()
+                    dismiss()
+                }
+            } message: {
+                if draft.repeats {
+                    Text("It is removed from every month it is due in.")
+                }
+            }
+            .onAppear {
+                if isNew {
+                    focused = true
+                }
+            }
+        }
+    }
+}

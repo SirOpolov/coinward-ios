@@ -1,0 +1,90 @@
+import XCTest
+@testable import Coinward
+
+final class FormatTests: XCTestCase {
+    func testParseCents() {
+        XCTAssertEqual(parseCents("12.50"), 1250)
+        XCTAssertEqual(parseCents("12,50"), 1250)
+        XCTAssertEqual(parseCents("12,5"), 1250)
+        XCTAssertEqual(parseCents("100"), 10000)
+        XCTAssertEqual(parseCents("0.99"), 99)
+        XCTAssertEqual(parseCents("0,29"), 29)
+        XCTAssertEqual(parseCents(".5"), 50)
+        XCTAssertEqual(parseCents("12,"), 1200)
+        XCTAssertEqual(parseCents("0"), 0)
+        XCTAssertEqual(parseCents(" 7 "), 700)
+    }
+
+    func testParseCentsWithGrouping() {
+        XCTAssertEqual(parseCents("1.234,56"), 123456)
+        XCTAssertEqual(parseCents("1,234.56"), 123456)
+        XCTAssertEqual(parseCents("1.234.567"), 123456700)
+        XCTAssertEqual(parseCents("1,234,567.89"), 123456789)
+        XCTAssertEqual(parseCents("1 000"), 100000)
+        XCTAssertEqual(parseCents("1\u{00A0}000,50"), 100050)
+        XCTAssertEqual(parseCents("1'000.50"), 100050)
+    }
+
+    func testParseCentsRejects() {
+        XCTAssertNil(parseCents(""))
+        XCTAssertNil(parseCents("   "))
+        XCTAssertNil(parseCents("abc"))
+        XCTAssertNil(parseCents("-5"))
+        XCTAssertNil(parseCents("5€"))
+        XCTAssertNil(parseCents(","))
+        XCTAssertNil(parseCents("1,234"))
+        XCTAssertNil(parseCents("1.005"))
+        XCTAssertNil(parseCents("1e5"))
+        XCTAssertNil(parseCents("inf"))
+        XCTAssertNil(parseCents("1234567890123"))
+        XCTAssertNil(parseCents("١٢"))
+    }
+
+    func testParseCentsLargestAmount() {
+        XCTAssertEqual(parseCents("999999999999,99"), 99_999_999_999_999)
+    }
+
+    func testCentsText() {
+        XCTAssertEqual(centsText(1250), "12.50")
+        XCTAssertEqual(centsText(10000), "100")
+        XCTAssertEqual(centsText(99), "0.99")
+        XCTAssertEqual(centsText(5), "0.05")
+        XCTAssertEqual(centsText(0), "0")
+        XCTAssertEqual(centsText(-1250), "-12.50")
+    }
+
+    func testCentsTextRoundTrip() {
+        for cents in [0, 1, 10, 99, 100, 101, 123_456, 99_999_999_999_999] {
+            XCTAssertEqual(parseCents(centsText(cents)), cents)
+        }
+    }
+
+    func testFormatCents() {
+        XCTAssertTrue(formatCents(1250, currency: "EUR").contains("12"))
+        XCTAssertTrue(formatCents(1250, currency: "USD").contains("12"))
+        XCTAssertTrue(formatCents(-500, currency: "EUR").contains("5"))
+    }
+
+    func testMonthNames() {
+        XCTAssertFalse(monthName("2026-01").isEmpty)
+        XCTAssertTrue(monthName("2026-01").contains("2026"))
+        XCTAssertEqual(monthName("broken"), "broken")
+        XCTAssertFalse(shortMonthName(1).isEmpty)
+        XCTAssertFalse(shortMonthName(12).isEmpty)
+        XCTAssertEqual(shortMonthName(13), "13")
+        XCTAssertEqual(shortMonthName(0), "0")
+    }
+
+    func testInitials() {
+        XCTAssertEqual(initials("anna berg"), "AB")
+        XCTAssertEqual(initials("Calm Otter Three"), "CO")
+        XCTAssertEqual(initials("Ben"), "B")
+        XCTAssertEqual(initials("  "), "")
+        XCTAssertEqual(initials(""), "")
+    }
+
+    func testCurrencySymbol() {
+        XCTAssertEqual(currencySymbol("USD"), "$")
+        XCTAssertEqual(currencySymbol("EUR"), "€")
+    }
+}

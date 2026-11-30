@@ -1,0 +1,108 @@
+import XCTest
+@testable import Coinward
+
+final class ProfileTests: XCTestCase {
+    private let anna = Member(name: "Anna", color: "blue", income: 200_000, isYou: true)
+    private let ben = Member(name: "Ben", color: "green", income: 100_000)
+
+    func testUpsertAppendsAndReplaces() {
+        var list = [Entry(name: "Rent", amount: 1)]
+        let added = Entry(name: "Food", amount: 2)
+        upsert(added, in: &list)
+        XCTAssertEqual(list.map(\.name), ["Rent", "Food"])
+        var changed = list[0]
+        changed.amount = 5
+        upsert(changed, in: &list)
+        XCTAssertEqual(list.map(\.name), ["Rent", "Food"])
+        XCTAssertEqual(list[0].amount, 5)
+    }
+
+    func testSaveMemberAddsAMember() {
+        var profile = Profile(name: "Home", members: [anna])
+        saveMember(ben, in: &profile)
+        XCTAssertEqual(profile.members.map(\.name), ["Anna", "Ben"])
+        XCTAssertEqual(profile.members[0].isYou, true)
+    }
+
+    func testOnlyOneMemberIsYou() {
+        var profile = Profile(name: "Home", members: [anna, ben])
+        var you = ben
+        you.isYou = true
+        saveMember(you, in: &profile)
+        XCTAssertNil(profile.members[0].isYou)
+        XCTAssertEqual(profile.members[1].isYou, true)
+        XCTAssertEqual(profileErrors(profile), [])
+
+        var newYou = Member(name: "Cleo", isYou: true)
+        newYou.color = nextColor(profile.members.map(\.color))
+        saveMember(newYou, in: &profile)
+        XCTAssertEqual(profile.members.filter { $0.isYou == true }.map(\.name), ["Cleo"])
+        XCTAssertEqual(profile.members[2].color, "orange")
+    }
+
+    func testSavingYouAgainKeepsTheMarker() {
+        var profile = Profile(name: "Home", members: [anna, ben])
+        var renamed = anna
+        renamed.name = "Anna Berg"
+        saveMember(renamed, in: &profile)
+        XCTAssertEqual(profile.members[0].name, "Anna Berg")
+        XCTAssertEqual(profile.members[0].isYou, true)
+    }
+
+    func testRemoveMemberClearsThePayer() {
+        let coffee = Payment(name: "Coffee", amount: 350, date: "2026-03-02", memberId: ben.id)
+        let rent = Payment(name: "Rent", amount: 90_000, date: "2026-03-01", memberId: anna.id)
+        var profile = Profile(name: "Home", members: [anna, ben], payments: [coffee, rent])
+        removeMember(ben.id, from: &profile)
+        XCTAssertEqual(profile.members.map(\.id), [anna.id])
+        XCTAssertEqual(profile.payments.count, 2)
+        XCTAssertNil(profile.payments[0].memberId)
+        XCTAssertEqual(profile.payments[0].amount, 350)
+        XCTAssertEqual(profile.payments[1].memberId, anna.id)
+    }
+
+    func testRemoveMemberKeepsTheLastOne() {
+        var profile = Profile(name: "Solo", members: [anna])
+        removeMember(anna.id, from: &profile)
+        XCTAssertEqual(profile.members, [anna])
+    }
+
+    func testRemoveUnknownMemberChangesNothing() {
+        var profile = Profile(name: "Home", members: [anna, ben])
+        removeMember(UUID(), from: &profile)
+        XCTAssertEqual(profile.members, [anna, ben])
+    }
+
+    func testDefaultMember() {
+        XCTAssertNil(defaultMember(Profile(name: "Empty")))
+        XCTAssertEqual(defaultMember(Profile(name: "Home", members: [ben, anna]))?.id, anna.id)
+        XCTAssertEqual(defaultMember(Profile(name: "Trip", members: [ben, Member(name: "Cleo")]))?.id, ben.id)
+    }
+
+    func testTotalIncome() {
+        XCTAssertEqual(totalIncome(Member(name: "Trip friend")), 0)
+        XCTAssertEqual(totalIncome(anna), 200_000)
+        let busy = Member(name: "Dora", income: 150_000, incomes: [NamedIncome(name: "Side job", amount: 30_000), NamedIncome(name: "Benefit", amount: 25_000)])
+        XCTAssertEqual(totalIncome(busy), 205_000)
+        XCTAssertEqual(month(Profile(name: "Home", members: [busy]), "2026-01").income, totalIncome(busy))
+    }
+
+    func testCategories() {
+        let profile = Profile(
+            name: "Home",
+            plans: [Plan(name: "Budget", startMonth: "2026-01", entries: [
+                Entry(name: "Rent", category: "Home", amount: 1),
+                Entry(name: "Food", category: " food ", amount: 1),
+                Entry(name: "Misc", amount: 1),
+            ])],
+            payments: [
+                Payment(name: "Lunch", amount: 1, date: "2026-01-02", category: "Food"),
+                Payment(name: "Bus", amount: 1, date: "2026-01-02", category: "Transport"),
+                Payment(name: "Blank", amount: 1, date: "2026-01-02", category: "   "),
+                Payment(name: "Sofa", amount: 1, date: "2026-01-02", category: "home"),
+            ]
+        )
+        XCTAssertEqual(categories(profile), ["food", "Home", "Transport"])
+        XCTAssertEqual(categories(Profile(name: "Empty")), [])
+    }
+}

@@ -1,12 +1,14 @@
 import SwiftUI
-import SwiftData
 
 @main
 struct CoinwardApp: App {
+    @State private var store = Store()
+
     var body: some Scene {
+        let model = store
         WindowGroup {
             ContentView()
+                .environment(model)
         }
-        .modelContainer(for: [Profile.self, Member.self, Plan.self, Entry.self, Payment.self])
     }
 }

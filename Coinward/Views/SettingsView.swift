@@ -1,18 +1,24 @@
 import SwiftUI
 
 struct SettingsView: View {
+    private var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    }
+
     var body: some View {
         NavigationStack {
-            List {
+            Form {
                 Section {
-                    LabeledContent("Version",
-                                   value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                }
-
-                Section {
-                    Link(destination: URL(string: "https://github.com/SirOpolov/coinward")!) {
-                        Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                    LabeledContent("Version") {
+                        Text(verbatim: version)
                     }
+                    if let url = URL(string: "https://github.com/SirOpolov/coinward-ios") {
+                        Link(destination: url) {
+                            Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                        }
+                    }
+                } footer: {
+                    Text("All data stays on this iPhone. No account, no cloud.")
                 }
             }
             .navigationTitle("Settings")

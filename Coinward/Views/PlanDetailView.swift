@@ -1,167 +1,304 @@
 import SwiftUI
 
+/// One plan: its months, what it adds up to per month, and its entries by kind.
 struct PlanDetailView: View {
-    let plan: Plan
-    let currency: String
-    @Environment(\.modelContext) private var context
-    @State private var showingAddEntry = false
-    @State private var editingEntry: Entry?
+    let profileId: UUID
+    let planId: UUID
+    @Environment(Store.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var entry: Entry?
+    @State private var editing = false
+    @State private var deleting = false
+    @State private var changed = 0
 
-    var groupedEntries: [(String, [Entry])] {
-        let kinds = ["income", "spending", "saving"]
-        return kinds.compactMap { kind in
-            let entries = plan.entries.filter { $0.kind == kind }
-            return entries.isEmpty ? nil : (kind, entries)
+    var body: some View {
+        if let profile = store.profile(profileId), let plan = profile.plans.first(where: { $0.id == planId }) {
+            content(profile, plan)
+        } else {
+            ContentUnavailableView("Plan not found", systemImage: "list.clipboard")
         }
     }
 
-    var body: some View {
-        List {
-            ForEach(groupedEntries, id: \.0) { kind, entries in
-                Section(kind.capitalized) {
-                    ForEach(entries, id: \.id) { entry in
-                        Button {
-                            editingEntry = entry
-                        } label: {
-                            HStack {
-                                Text(entry.name)
-                                if let cat = entry.category {
-                                    Text(cat)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text(Format.cents(entry.amount, currency: currency))
-                                    .foregroundStyle(colorForKind(kind))
-                            }
+    private func content(_ profile: Profile, _ plan: Plan) -> some View {
+        let net = planTotal(plan, .income) - planTotal(plan, .spending) - planTotal(plan, .saving)
+        return List {
+            Section {
+                LabeledContent("Months") {
+                    Text(verbatim: planRange(plan))
+                }
+                ForEach(Entry.Kind.allCases, id: \.self) { kind in
+                    LabeledContent {
+                        Text(verbatim: formatCents(planTotal(plan, kind), currency: profile.currency))
+                            .foregroundStyle(kindColor(kind))
+                            .monospacedDigit()
+                    } label: {
+                        Label {
+                            Text(verbatim: kind.title)
+                        } icon: {
+                            Image(systemName: kindIcon(kind))
+                                .foregroundStyle(kindColor(kind))
                         }
-                        .tint(.primary)
                     }
-                    .onDelete { offsets in
-                        let filtered = plan.entries.filter { $0.kind == kind }
-                        for index in offsets {
-                            context.delete(filtered[index])
+                }
+                LabeledContent {
+                    Text(verbatim: formatCents(net, currency: profile.currency))
+                        .foregroundStyle(net < 0 ? Color.overspendText : Color.primary)
+                        .monospacedDigit()
+                        .bold()
+                } label: {
+                    Label("Left per month", systemImage: "equal.circle")
+                }
+            } header: {
+                Text("Per month")
+            }
+            ForEach(Entry.Kind.allCases, id: \.self) { kind in
+                let entries = plan.entries.filter { $0.kind == kind }
+                if !entries.isEmpty {
+                    Section(kind.title) {
+                        ForEach(entries) { item in
+                            Button {
+                                entry = item
+                            } label: {
+                                EntryRow(entry: item, currency: profile.currency)
+                            }
+                            .tint(Color.primary)
+                            .swipeActions {
+                                if plan.entries.count > 1 {
+                                    Button {
+                                        change(profile) { $0.entries.removeAll { $0.id == item.id } }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                    .tint(Color.red)
+                                }
+                            }
+                            .contextMenu {
+                                Button {
+                                    entry = item
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                if plan.entries.count > 1 {
+                                    Button(role: .destructive) {
+                                        change(profile) { $0.entries.removeAll { $0.id == item.id } }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
-
             Section {
-                HStack {
-                    Text("Total Income")
-                    Spacer()
-                    Text(Format.cents(totalForKind("income"), currency: currency))
-                        .foregroundStyle(Theme.incomeText)
+                Button(role: .destructive) {
+                    deleting = true
+                } label: {
+                    Label("Delete Plan", systemImage: "trash")
                 }
-                HStack {
-                    Text("Total Spending")
-                    Spacer()
-                    Text(Format.cents(totalForKind("spending"), currency: currency))
-                        .foregroundStyle(Theme.spendingText)
-                }
-                HStack {
-                    Text("Total Saving")
-                    Spacer()
-                    Text(Format.cents(totalForKind("saving"), currency: currency))
-                        .foregroundStyle(.purple)
+            } footer: {
+                if plan.entries.count == 1 {
+                    Text("A plan keeps at least one entry. Edit the plan to replace it.")
                 }
             }
         }
         .navigationTitle(plan.name)
         .toolbar {
-            Button { showingAddEntry = true } label: {
-                Image(systemName: "plus")
+            ToolbarItem(placement: .primaryAction) {
+                Button("New Entry", systemImage: "plus") {
+                    entry = Entry()
+                }
             }
-        }
-        .sheet(isPresented: $showingAddEntry) {
-            EntryFormView(plan: plan, currency: currency)
-        }
-        .sheet(item: $editingEntry) { entry in
-            EntryFormView(plan: plan, currency: currency, editing: entry)
+            ToolbarItem(placement: .secondaryAction) {
+                Button("Edit Plan", systemImage: "pencil") {
+                    editing = true
+                }
+            }
         }
         .overlay {
             if plan.entries.isEmpty {
-                ContentUnavailableView("No Entries", systemImage: "rectangle.stack",
-                                       description: Text("Add income, spending or saving entries"))
+                ContentUnavailableView {
+                    Label("No Entries", systemImage: "rectangle.stack")
+                } description: {
+                    Text("Add income, spending or saving entries")
+                } actions: {
+                    Button("New Entry") {
+                        entry = Entry()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
             }
         }
-    }
-
-    private func totalForKind(_ kind: String) -> Int {
-        plan.entries.filter { $0.kind == kind }.reduce(0) { $0 + $1.amount }
-    }
-
-    private func colorForKind(_ kind: String) -> Color {
-        switch kind {
-        case "income": return Theme.incomeText
-        case "spending": return Theme.spendingText
-        case "saving": return .purple
-        default: return .primary
+        .sheet(item: $entry) { item in
+            EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: categories(profile)) { saved in
+                change(profile) { upsert(saved, in: &$0.entries) }
+            }
         }
+        .sheet(isPresented: $editing) {
+            PlanForm(plan: plan, isNew: false, profile: profile) { saved in
+                change(profile) { $0 = saved }
+            }
+        }
+        .confirmationDialog("Delete this plan?", isPresented: $deleting, titleVisibility: .visible) {
+            Button("Delete Plan", role: .destructive) {
+                store.update(profile.id) { $0.plans.removeAll { $0.id == planId } }
+                dismiss()
+            }
+        } message: {
+            Text("All entries of the plan are deleted too.")
+        }
+        .sensoryFeedback(.success, trigger: changed)
+    }
+
+    private func change(_ profile: Profile, _ edit: (inout Plan) -> Void) {
+        store.update(profile.id) { copy in
+            guard let index = copy.plans.firstIndex(where: { $0.id == planId }) else { return }
+            edit(&copy.plans[index])
+        }
+        changed += 1
     }
 }
 
-struct EntryFormView: View {
-    let plan: Plan
+/// The text colour of an entry kind.
+func kindColor(_ kind: Entry.Kind) -> Color {
+    switch kind {
+    case .income: .incomeText
+    case .spending: .spendingText
+    case .saving: .savingText
+    }
+}
+
+/// The symbol of an entry kind.
+func kindIcon(_ kind: Entry.Kind) -> String {
+    switch kind {
+    case .income: "arrow.down.circle"
+    case .spending: "cart"
+    case .saving: "banknote"
+    }
+}
+
+/// An entry in a list: name, category and its monthly amount in the colour of its kind.
+struct EntryRow: View {
+    let entry: Entry
     let currency: String
-    var editing: Entry?
+    var showsKind = false
 
-    @Environment(\.modelContext) private var context
+    var body: some View {
+        HStack(spacing: 12) {
+            if showsKind {
+                Image(systemName: kindIcon(entry.kind))
+                    .foregroundStyle(kindColor(entry.kind))
+                    .accessibilityLabel(Text(verbatim: entry.kind.title))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: entry.name)
+                if let category = entry.category {
+                    Text(verbatim: category)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            Text(verbatim: formatCents(entry.amount, currency: currency))
+                .foregroundStyle(kindColor(entry.kind))
+                .monospacedDigit()
+        }
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Kind, name, monthly amount and category of a plan entry. Saving needs a name and an amount above zero.
+struct EntryForm: View {
+    let isNew: Bool
+    let currency: String
+    let suggestions: [String]
+    let onSave: (Entry) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var name: String
-    @State private var kind: String
-    @State private var amountText: String
+    @FocusState private var focused: Bool
+    @State private var entry: Entry
+    @State private var amount: String
     @State private var category: String
+    @State private var touched = false
 
-    init(plan: Plan, currency: String, editing: Entry? = nil) {
-        self.plan = plan
+    init(entry: Entry, isNew: Bool, currency: String, suggestions: [String], onSave: @escaping (Entry) -> Void) {
+        self.isNew = isNew
         self.currency = currency
-        self.editing = editing
-        _name = State(initialValue: editing?.name ?? "")
-        _kind = State(initialValue: editing?.kind ?? "spending")
-        _amountText = State(initialValue: editing.map { Format.centsToText($0.amount) } ?? "")
-        _category = State(initialValue: editing?.category ?? "")
+        self.suggestions = suggestions
+        self.onSave = onSave
+        _entry = State(initialValue: entry)
+        _amount = State(initialValue: entry.amount == 0 ? "" : centsText(entry.amount))
+        _category = State(initialValue: entry.category ?? "")
+    }
+
+    private var result: Entry {
+        var saved = entry
+        saved.name = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let clean = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.category = clean.isEmpty ? nil : clean
+        saved.amount = parseCents(amount) ?? 0
+        return saved
+    }
+
+    private var errors: [FormError] {
+        entryErrors(result)
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Name", text: $name)
-
-                Picker("Type", selection: $kind) {
-                    Text("Income").tag("income")
-                    Text("Spending").tag("spending")
-                    Text("Saving").tag("saving")
+                Section {
+                    Picker("Type", selection: $entry.kind) {
+                        ForEach(Entry.Kind.allCases, id: \.self) { kind in
+                            Text(verbatim: kind.title).tag(kind)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
-
-                TextField("Amount", text: $amountText)
-                    .keyboardType(.decimalPad)
-
-                TextField("Category (optional)", text: $category)
+                Section {
+                    TextField("Name", text: $entry.name)
+                        .textInputAutocapitalization(.sentences)
+                    HStack {
+                        TextField("Amount per month", text: $amount)
+                            .keyboardType(.decimalPad)
+                            .focused($focused)
+                        Text(verbatim: currencySymbol(currency))
+                            .foregroundStyle(.secondary)
+                    }
+                    CategoryField(text: $category, suggestions: suggestions)
+                } footer: {
+                    ErrorText(errors: touched || !isNew ? errors : [])
+                }
             }
-            .navigationTitle(editing == nil ? "New Entry" : "Edit Entry")
+            .navigationTitle(isNew ? Text("New Entry") : Text("Edit Entry"))
+            .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(touched)
+            .onChange(of: entry) {
+                touched = true
+            }
+            .onChange(of: amount) {
+                touched = true
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        guard let cents = Format.parseCents(amountText) else { return }
-
-                        if let entry = editing {
-                            entry.name = name
-                            entry.kind = kind
-                            entry.amount = cents
-                            entry.category = category.isEmpty ? nil : category
-                        } else {
-                            let entry = Entry(name: name, kind: kind, amount: cents,
-                                              category: category.isEmpty ? nil : category)
-                            entry.plan = plan
-                            context.insert(entry)
-                        }
+                        onSave(result)
                         dismiss()
                     }
-                    .disabled(name.isEmpty || Format.parseCents(amountText) == nil)
+                    .disabled(!errors.isEmpty)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        focused = false
+                    }
                 }
             }
         }
