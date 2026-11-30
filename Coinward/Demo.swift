@@ -1,0 +1,52 @@
+import Foundation
+
+/// True when the app was started with `-demo YES`, as the screenshot tests do.
+func isDemo() -> Bool {
+    UserDefaults.standard.bool(forKey: "demo")
+}
+
+/// The store of the app. In demo mode it lives in a fresh temporary folder with its own defaults and holds
+/// one demo profile, so real data is never read or written.
+@MainActor
+func launchStore() -> Store {
+    guard isDemo() else { return Store() }
+    let directory = FileManager.default.temporaryDirectory.appending(path: "demo-\(UUID().uuidString)")
+    let defaults = UserDefaults(suiteName: "coinward-demo") ?? .standard
+    defaults.removeObject(forKey: "activeProfile")
+    let store = Store(directory: directory, defaults: defaults)
+    let profile = demoProfile(today: .now)
+    store.save(profile)
+    store.activeId = profile.id
+    return store
+}
+
+/// A household with two members, a plan, expenses in the last months and shared costs, relative to `today`.
+func demoProfile(today: Date) -> Profile {
+    let month = isoMonth(today)
+    let previous = addMonths(month, -1)
+    let start = addMonths(month, -5)
+    func day(_ value: String, _ number: Int) -> String {
+        "\(value)-" + String(format: "%02d", number)
+    }
+    let you = Member(name: "You", color: "blue", income: 240_000, isYou: true)
+    let alex = Member(name: "Alex", color: "orange", income: 0)
+    let plan = Plan(name: "Living costs", startMonth: start, entries: [
+        Entry(name: "Rent", kind: .spending, category: "Home", amount: 90_000),
+        Entry(name: "Groceries", kind: .spending, category: "Food", amount: 30_000),
+        Entry(name: "Insurance", kind: .spending, category: "Home", amount: 8_000),
+        Entry(name: "ETF", kind: .saving, amount: 20_000),
+    ])
+    let payments = [
+        Payment(name: "Gym", amount: 3_000, date: day(start, 1), every: 1, memberId: you.id, category: "Sport"),
+        Payment(name: "Beer", amount: 1_200, date: day(month, 1), memberId: you.id, category: "Going out"),
+        Payment(name: "Fuel", amount: 6_500, date: day(month, 2), memberId: you.id, category: "Car"),
+        Payment(name: "Concert", amount: 8_900, date: day(previous, 12), memberId: you.id, category: "Going out"),
+        Payment(name: "New phone", amount: 79_900, date: day(previous, 20), memberId: you.id, category: "Tech"),
+        Payment(name: "Dinner", amount: 4_800, date: day(addMonths(month, -2), 8), memberId: you.id, category: "Going out"),
+    ]
+    let costs = [
+        Cost(name: "Holiday flat", amount: 64_000, date: day(previous, 3), paidBy: you.id, between: [you.id, alex.id]),
+        Cost(name: "Train tickets", amount: 12_800, date: day(previous, 4), paidBy: alex.id, between: [you.id, alex.id]),
+    ]
+    return Profile(name: "Household", currency: "EUR", members: [you, alex], plans: [plan], payments: payments, costs: costs)
+}
