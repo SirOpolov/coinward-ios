@@ -138,7 +138,6 @@
 "Incomes count in every month. Trip friends who only share costs need none." = "Incomes count in every month. Trip friends who only share costs need none.";
 "It is removed from every month it is due in." = "It is removed from every month it is due in.";
 "Left per month" = "Left per month";
-"Money carried in, left %@" = "Money carried in, left %@";
 "Overspent, left %@" = "Overspent, left %@";
 "Monthly extras like a side job or child benefit." = "Monthly extras like a side job or child benefit.";
 "Months" = "Months";
@@ -308,3 +307,6 @@
 "gets back" = "gets back";
 "owes" = "owes";
 "settled" = "settled";
+"Earlier Months" = "Earlier Months";
+"Left with earlier months" = "Left with earlier months";
+"Ring and tiles show this month on its own." = "Ring and tiles show this month on its own.";

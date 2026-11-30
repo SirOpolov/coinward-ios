@@ -199,17 +199,18 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", fixed: 400)), .overspent)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, fixed: 400)), .covered)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 1001)), .overspent)
-        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 900, carryIn: 50)), .carried)
-        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 100, spent: 900, carryIn: 50)), .overspent)
-        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, overspendIn: 1200)), .overspent)
-        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, overspendIn: 200)), .covered)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 900, carryIn: 50)), .covered)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 900, spent: 950, carryIn: 500)), .overspent)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, overspendIn: 1200)), .covered)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", carryIn: 300)), .empty)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", overspendIn: 300)), .empty)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 1000)), .covered)
     }
 
     func testMonthStatesThroughAYear() {
         let profile = Profile(name: "Test", members: [Member(name: "Anna", income: 1000)], payments: [Payment(name: "Car", amount: 2500, date: "2026-03-10")])
         let states = year(profile, 2026).months.map(monthState)
-        XCTAssertEqual(Array(states.prefix(6)), [.covered, .covered, .overspent, .overspent, .covered, .carried])
+        XCTAssertEqual(Array(states.prefix(6)), [.covered, .covered, .overspent, .covered, .covered, .covered])
     }
 
     func testOverspentIsPositive() {

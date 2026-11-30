@@ -138,7 +138,6 @@
 "Incomes count in every month. Trip friends who only share costs need none." = "Einkommen zählen in jedem Monat. Reisebegleitung, die nur Kosten teilt, braucht keins.";
 "It is removed from every month it is due in." = "Sie wird aus jedem Monat entfernt, in dem sie fällig ist.";
 "Left per month" = "Übrig pro Monat";
-"Money carried in, left %@" = "Mit Übertrag, übrig %@";
 "Overspent, left %@" = "Überzogen, übrig %@";
 "Monthly extras like a side job or child benefit." = "Monatliche Extras wie ein Nebenjob oder Kindergeld.";
 "Months" = "Monate";
@@ -308,3 +307,6 @@
 "gets back" = "bekommt zurück";
 "owes" = "schuldet";
 "settled" = "ausgeglichen";
+"Earlier Months" = "Vormonate";
+"Left with earlier months" = "Übrig mit Vormonaten";
+"Ring and tiles show this month on its own." = "Ring und Kacheln zeigen nur diesen Monat.";
