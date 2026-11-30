@@ -1,60 +1,115 @@
-# coinward
+<h1 align="center">coinward</h1>
 
-A personal finance planner for iPhone. Track income, spending and savings with monthly budget plans. All data stays on your phone.
+<p align="center">
+  <em>A personal finance planner for iPhone. Plan the month, track what you spend, keep what is left.</em>
+</p>
 
-Built with SwiftUI and SwiftData. No accounts, no cloud, no third-party libraries.
+<p align="center">
+  <a href="https://github.com/SirOpolov/coinward-ios/releases/latest"><img src="https://img.shields.io/badge/download-latest-111111?style=flat-square" alt="Download"></a>
+  <a href="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml"><img src="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/platform-iOS%2026-111111?style=flat-square" alt="iOS 26">
+  <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
+  <a href="https://pay.msero.de"><img src="https://img.shields.io/badge/donate-PayPal-111111?style=flat-square&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
+</p>
 
-## Features
+---
 
-- Multiple profiles (personal, couple, trip)
-- Monthly budget plans with income, spending and saving entries
-- Quick expense tracking
-- Recurring payments
-- Year and month overview with donut chart
-- EUR and USD, amounts in cents
-- English and German
-- Light and dark mode
+A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no third-party libraries. Your numbers stay on your phone.
+
+- **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
+- **Members.** Everyone in a profile with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
+- **Monthly plans.** Income, spending and saving entries with categories, from a start month to an optional end month.
+- **Quick expense.** The amount field opens with the keypad, type and tap Add. Undo right after if you made a typo.
+- **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime.
+- **Carry and overspend.** What is left at the end of a month carries into the next one, overspending carries as red.
+- **Overview.** A year ring of income, spending, saving and what is left, tiles with savings this year and all time, and a 12 month grid that marks overspent and carried months.
+- **Month detail.** Each month with its own ring, planned against actual spending, and a timeline of payments by day.
+- **Euro and dollar.** Amounts are typed by hand, no conversion.
+- **English and German.** Light and dark mode.
 
 ## Install
 
-The app is built unsigned. You sign it during install.
+Apple only runs signed apps. GitHub builds the app unsigned (`Coinward.ipa`), you sign it with an Apple ID while installing.
 
-### Sideloadly (Windows, macOS)
+### 1. Download
 
-1. Download the IPA from [Releases](https://github.com/SirOpolov/coinward/releases)
-2. Open [Sideloadly](https://sideloadly.io), connect your iPhone
-3. Drag the IPA into Sideloadly, sign in with your Apple ID
-4. On your iPhone: Settings > General > VPN & Device Management, trust the developer
+1. Open the [latest release](https://github.com/SirOpolov/coinward-ios/releases/latest) (GitHub login required).
+2. Download `Coinward.ipa`.
 
-### Linux
+Messengers sometimes block `.ipa` files. Zip it before sending.
 
-Use [iloader](https://github.com/nicemicro/iloader) or similar.
+### 2. Sign and install
 
-A free Apple ID signs for 7 days. A paid developer account signs for 1 year.
+| | Free Apple ID | Paid developer account (99 €/year) |
+|---|---|---|
+| Lasts | 7 days | 1 year |
+| iPhone must be connected to the computer | Yes | No, only the file goes back and forth |
+| You need | iPhone and `.ipa` | `.ipa` and the iPhone's UDID |
 
-### Updates
+**Sideloadly (Windows, macOS)**
 
-Always use the same Apple ID. Install over the existing app, never delete it first, or your data is lost.
+1. Install [Sideloadly](https://sideloadly.io). On Windows also install iTunes and iCloud directly from Apple, not from the Microsoft Store.
+2. Connect the iPhone by cable, unlock it, tap **Trust**.
+3. Drag `Coinward.ipa` into the window, enter your Apple ID, **Start**.
+4. Enter password and verification code, wait for **Done**.
+
+**Developer account:** Add the iPhone's UDID at [developer.apple.com/account](https://developer.apple.com/account) → **Devices**, sign the `.ipa` with a profile that contains this iPhone and install the signed file with Sideloadly. Sideloadly shows the UDID in the device info, or iTunes does when you click **Serial Number** a few times in the summary.
+
+**iloader (Linux)**
+
+```sh
+sudo pacman -S usbmuxd && sudo systemctl start usbmuxd
+```
+
+Then start [iloader](https://github.com/nab138/iloader) as an AppImage, sign in with your Apple ID and choose `Coinward.ipa` as a custom IPA. Use Sideloadly when in doubt.
+
+### 3. Unlock once
+
+1. **Settings → General → VPN & Device Management** → tap the developer app → **Trust**.
+2. **Settings → Privacy & Security → Developer Mode** on. The switch only appears after installing. The iPhone restarts, then tap **Turn On**.
+
+## Updates
+
+> [!IMPORTANT]
+> 1. **Never delete the app.** Profiles, plans and payments are gone with it.
+> 2. **Always sign with the same Apple ID.** Another one installs a second app without your data.
+> 3. **Install over the existing app.** Repeat steps 1 and 2, your data stays.
+
+When the signature expires (7 days or 1 year) the app no longer opens, but your data is still there. Repeat step 2 with the same `.ipa` and the same Apple ID. A fixed weekly slot helps.
+
+<details>
+<summary>When something goes wrong</summary>
+
+| Problem | Fix |
+|---|---|
+| App opens briefly and closes | Signature expired → repeat step 2. Or Developer Mode is off → step 3. |
+| "Untrusted Developer" | Step 3, trust the developer. |
+| "Developer Mode" switch missing | Install the app first, then look again. |
+| Sideloadly does not see the iPhone | Unlock, tap **Trust**, try another cable, on Windows install iTunes from Apple. |
+| Error about too many apps | A free Apple ID may only have 3 self-signed apps at the same time. Delete one. |
+| Error about too many App IDs | Free Apple IDs may only register a few new apps per week. Wait a few days. |
+| Data gone after reinstall | The app was deleted or signed with another Apple ID. Always install over it, always the same Apple ID. |
+
+</details>
 
 ## Develop
 
-XcodeGen generates the Xcode project:
+GitHub Actions generates the project with [XcodeGen](https://github.com/yonaskolb/XcodeGen), runs the tests and builds an unsigned `Coinward.ipa` on every push to `main`. A `v*` tag publishes it as a release.
 
-```
-brew install xcodegen
-xcodegen generate
-open Coinward.xcodeproj
+```sh
+git tag -a v1.0.0 -m "First release" && git push origin main v1.0.0
 ```
 
-CI runs tests and builds an unsigned IPA on each push to main. A `v*` tag publishes a GitHub release.
+Texts are written in English in the code, German translations live in `Coinward/de.lproj/Localizable.strings`.
 
-```
-git tag -a v1.0.0 -m "Initial release"
-git push origin main v1.0.0
-```
+## Support
 
-German strings: `Coinward/de.lproj/Localizable.strings`
+Buy me a coffee:
+
+<p align="center">
+  <a href="https://pay.msero.de"><img src="https://img.shields.io/badge/Donate-PayPal-111111?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
+</p>
 
 ## License
 
-MIT
+[MIT](LICENSE)
