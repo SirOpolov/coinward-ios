@@ -132,7 +132,7 @@ struct StatGrid: View {
                 }
             }
             if over {
-                StatTile(title: "Overspent", systemImage: "exclamationmark.triangle", amount: totals.left, currency: currency, color: .overspend, textColor: .overspendText)
+                StatTile(title: "Overspent", systemImage: "exclamationmark.triangle", amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText)
             } else {
                 StatTile(title: "Left", systemImage: "equal.circle", amount: totals.left, currency: currency, color: .leftOver, textColor: .primary)
             }

@@ -84,7 +84,11 @@ struct SettingsView: View {
             .alert("Backup Imported", isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil } }), presenting: summary) { _ in
                 Button("OK", role: .cancel) {}
             } message: { result in
-                Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date.")
+                if result.skipped > 0 {
+                    Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date, \(result.skipped) skipped because their file on this iPhone could not be read.")
+                } else {
+                    Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date.")
+                }
             }
             .alert("Import Failed", isPresented: $failed) {
                 Button("OK", role: .cancel) {}

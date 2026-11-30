@@ -38,14 +38,25 @@ func singleLine(_ text: String) -> String {
 }
 
 /// A username for PayPal.Me, Revolut or Wise: letters, digits, dots, dashes and underscores, at most 64.
-/// Accepts a leading "@" and a pasted profile link like "https://paypal.me/anna", and keeps only the name.
-/// Nil when nothing valid is left.
+/// Accepts a leading "@" and a pasted profile link like "https://paypal.me/anna/20EUR" or
+/// "wise.com/pay/me/anna", and keeps only the name after the host. Nil when nothing valid is left.
 func handle(_ value: String) -> String? {
     var text = value.trimmingCharacters(in: .whitespacesAndNewlines)
     if let query = text.firstIndex(where: { $0 == "?" || $0 == "#" }) {
         text = String(text[..<query])
     }
-    text = text.split(separator: "/").last.map(String.init) ?? ""
+    let parts = text.split(separator: "/").map(String.init)
+    let hosts = parts.map { part -> String in
+        let lower = part.lowercased()
+        return lower.hasPrefix("www.") ? String(lower.dropFirst(4)) : lower
+    }
+    if let index = hosts.firstIndex(where: { $0 == "paypal.me" || $0 == "revolut.me" }) {
+        text = index + 1 < parts.count ? parts[index + 1] : ""
+    } else if let index = hosts.firstIndex(of: "wise.com") {
+        text = index + 3 < parts.count && hosts[index + 1] == "pay" && hosts[index + 2] == "me" ? parts[index + 3] : ""
+    } else {
+        text = parts.last ?? ""
+    }
     if text.hasPrefix("@") {
         text.removeFirst()
     }
@@ -99,10 +110,10 @@ func decimalAmount(_ cents: Int) -> String {
     String(cents / 100) + "." + String(format: "%02d", cents % 100)
 }
 
-/// A web link that starts with https:// or http:// and has a host. Nil for anything else.
+/// A web link that starts with https:// and has a host. Nil for anything else, also for http://.
 func webURL(_ value: String) -> URL? {
     guard let url = URL(string: value.trimmingCharacters(in: .whitespacesAndNewlines)),
-          let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+          url.scheme?.lowercased() == "https",
           let host = url.host(), !host.isEmpty else { return nil }
     return url
 }

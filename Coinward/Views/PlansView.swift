@@ -132,14 +132,16 @@ struct PlansView: View {
             }
             .sheet(item: $form) { plan in
                 PlanForm(plan: plan, isNew: !profile.plans.contains(where: { $0.id == plan.id }), profile: profile) { saved in
-                    store.update(profile.id) { upsert(saved, in: &$0.plans) }
-                    changed += 1
+                    if store.update(profile.id, { upsert(saved, in: &$0.plans) }) {
+                        changed += 1
+                    }
                 }
             }
             .sheet(item: $payment) { item in
                 PaymentForm(payment: item, profile: profile, isNew: !profile.payments.contains(where: { $0.id == item.id })) { saved in
-                    store.update(profile.id) { upsert(saved, in: &$0.payments) }
-                    changed += 1
+                    if store.update(profile.id, { upsert(saved, in: &$0.payments) }) {
+                        changed += 1
+                    }
                 } onDelete: {
                     store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
                 }
@@ -171,8 +173,9 @@ struct PlansView: View {
             fresh.id = UUID()
             return fresh
         }
-        store.update(profile.id) { $0.plans.append(copy) }
-        changed += 1
+        if store.update(profile.id, { $0.plans.append(copy) }) {
+            changed += 1
+        }
     }
 }
 

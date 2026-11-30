@@ -177,4 +177,34 @@ final class BackupTests: XCTestCase {
         trip.expires = nil
         XCTAssertFalse(isLocked(trip, today: "2099-12-31"))
     }
+
+    func testRestoreSkipsProfilesWhoseFileCannotBeRead() throws {
+        let id = UUID()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let broken = directory.appending(path: "profile-\(id.uuidString).json")
+        let content = Data("{\"name\": \"broken\"".utf8)
+        try content.write(to: broken)
+
+        let store = makeStore()
+        let summary = store.restore([profile("Backup", at: 1, id: id), profile("Trip", at: 1)])
+        XCTAssertEqual(summary.added.map(\.name), ["Trip"])
+        XCTAssertEqual(summary.skipped, 1)
+        XCTAssertEqual(try Data(contentsOf: broken), content)
+        XCTAssertNil(store.profile(id))
+        XCTAssertEqual(makeStore().profiles.map(\.name), ["Trip"])
+    }
+
+    func testUpdateReportsWhetherItSaved() throws {
+        let store = makeStore()
+        let created = store.create(name: "Trip", currency: "EUR")
+        XCTAssertTrue(store.update(created.id) { $0.name = "Open" })
+        XCTAssertNil(store.error)
+        XCTAssertFalse(store.update(UUID()) { $0.name = "Nobody" })
+        XCTAssertNil(store.error)
+
+        store.unlock(created.id, until: "2000-01-01")
+        XCTAssertFalse(store.update(created.id) { $0.name = "Changed" })
+        XCTAssertNotNil(store.error)
+        XCTAssertEqual(store.profile(created.id)?.name, "Open")
+    }
 }

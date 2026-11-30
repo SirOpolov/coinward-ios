@@ -32,6 +32,11 @@ extension PaymentDraft {
         )
     }
 
+    /// True while nothing was typed: no name, amount or category and no repeat.
+    var isUntouched: Bool {
+        name.isEmpty && amount.isEmpty && category.isEmpty && !repeats
+    }
+
     /// The payment the draft describes. Without a name it is named after its category, or "Expense".
     /// Text that is no amount gives 0 cents, which `paymentErrors` rejects.
     var payment: Payment {

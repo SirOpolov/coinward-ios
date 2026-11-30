@@ -196,4 +196,10 @@ final class RingTests: XCTestCase {
         let states = year(profile, 2026).months.map(monthState)
         XCTAssertEqual(Array(states.prefix(6)), [.covered, .covered, .overspent, .overspent, .covered, .carried])
     }
+
+    func testOverspentIsPositive() {
+        XCTAssertEqual(RingTotals(income: 1000, overspendIn: 100, spent: 1500).overspent, 600)
+        XCTAssertEqual(RingTotals(income: 1000, spent: 1000).overspent, 0)
+        XCTAssertEqual(RingTotals(income: 1000, spent: 300).overspent, 0)
+    }
 }

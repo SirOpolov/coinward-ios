@@ -139,8 +139,9 @@ struct MonthView: View {
         }
         .sheet(item: $form) { payment in
             PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in
-                store.update(profile.id) { upsert(saved, in: &$0.payments) }
-                changed += 1
+                if store.update(profile.id, { upsert(saved, in: &$0.payments) }) {
+                    changed += 1
+                }
             } onDelete: {
                 remove(payment, from: profile)
             }
@@ -163,8 +164,9 @@ struct MonthView: View {
     }
 
     private func remove(_ payment: Payment, from profile: Profile) {
-        store.update(profile.id) { $0.payments.removeAll { $0.id == payment.id } }
-        changed += 1
+        if store.update(profile.id, { $0.payments.removeAll { $0.id == payment.id } }) {
+            changed += 1
+        }
     }
 }
 

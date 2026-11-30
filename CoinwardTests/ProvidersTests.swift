@@ -55,7 +55,7 @@ final class ProvidersTests: XCTestCase {
 
     func testCustomLink() {
         XCTAssertEqual(link(payMethod(.link, " https://example.com/pay?x=1 "), cents: 100, currency: "EUR", note: "")?.absoluteString, "https://example.com/pay?x=1")
-        XCTAssertEqual(link(payMethod(.link, "http://example.com"), cents: 100, currency: "EUR", note: "")?.absoluteString, "http://example.com")
+        XCTAssertNil(link(payMethod(.link, "http://example.com"), cents: 100, currency: "EUR", note: ""))
         XCTAssertNotNil(link(payMethod(.link, "HTTPS://EXAMPLE.COM"), cents: 100, currency: "EUR", note: ""))
         XCTAssertNil(link(payMethod(.link, "example.com"), cents: 100, currency: "EUR", note: ""))
         XCTAssertNil(link(payMethod(.link, "javascript:alert(1)"), cents: 100, currency: "EUR", note: ""))
@@ -269,5 +269,24 @@ final class ProvidersTests: XCTestCase {
         let stored = try XCTUnwrap(profile.members.first?.methods?.first)
         XCTAssertEqual(stored.kind, .sepa)
         XCTAssertNil(stored.bic)
+    }
+
+    func testHandleTakesTheNameAfterTheHost() {
+        XCTAssertEqual(handle("paypal.me/anna/20EUR"), "anna")
+        XCTAssertEqual(handle("https://www.paypal.me/anna/12.34EUR?locale=de"), "anna")
+        XCTAssertEqual(handle("https://revolut.me/anna/extra"), "anna")
+        XCTAssertEqual(handle("https://revolut.me/@anna"), "anna")
+        XCTAssertEqual(handle("https://wise.com/pay/me/annab/more"), "annab")
+        XCTAssertEqual(handle("WISE.COM/pay/me/annab"), "annab")
+        XCTAssertNil(handle("https://paypal.me/"))
+        XCTAssertNil(handle("https://wise.com/pay/"))
+        XCTAssertNil(handle("https://wise.com/other/annab"))
+    }
+
+    func testPaymentLinksNeedHTTPS() {
+        XCTAssertNil(webURL("http://example.com"))
+        XCTAssertNil(link(payMethod(.link, "http://example.com/pay"), cents: 100, currency: "EUR", note: ""))
+        XCTAssertEqual(methodErrors(payMethod(.link, "http://example.com")), [.badLink])
+        XCTAssertEqual(webURL("https://example.com/pay")?.absoluteString, "https://example.com/pay")
     }
 }

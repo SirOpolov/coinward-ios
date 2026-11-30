@@ -155,8 +155,9 @@ struct PlanDetailView: View {
         }
         .confirmationDialog("Delete this plan?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete Plan", role: .destructive) {
-                store.update(profile.id) { $0.plans.removeAll { $0.id == planId } }
-                dismiss()
+                if store.update(profile.id, { $0.plans.removeAll { $0.id == planId } }) {
+                    dismiss()
+                }
             }
         } message: {
             Text("All entries of the plan are deleted too.")
@@ -165,11 +166,13 @@ struct PlanDetailView: View {
     }
 
     private func change(_ profile: Profile, _ edit: (inout Plan) -> Void) {
-        store.update(profile.id) { copy in
+        let saved = store.update(profile.id) { copy in
             guard let index = copy.plans.firstIndex(where: { $0.id == planId }) else { return }
             edit(&copy.plans[index])
         }
-        changed += 1
+        if saved {
+            changed += 1
+        }
     }
 }
 

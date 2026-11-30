@@ -126,4 +126,22 @@ final class ModelsTests: XCTestCase {
         let names = sortedProfiles([Profile(name: "trip"), Profile(name: "Home"), Profile(name: "anna")]).map(\.name)
         XCTAssertEqual(names, ["anna", "Home", "trip"])
     }
+
+    func testHasSplits() {
+        var profile = Profile(name: "Trip", members: [Member(id: you, name: "Anna"), Member(id: friend, name: "Ben")])
+        XCTAssertFalse(hasSplits(profile))
+        profile.settlements = [Settlement(from: friend, to: you, amount: 500, date: "2026-05-02")]
+        XCTAssertTrue(hasSplits(profile))
+        profile.settlements = []
+        profile.costs = [Cost(amount: 1000, date: "2026-05-01", paidBy: you, between: [you, friend])]
+        XCTAssertTrue(hasSplits(profile))
+    }
+
+    func testMemberOrDefault() {
+        let profile = Profile(name: "Home", members: [Member(id: friend, name: "Ben"), Member(id: you, name: "Anna", isYou: true)])
+        XCTAssertEqual(memberOrDefault(friend, profile), friend)
+        XCTAssertEqual(memberOrDefault(UUID(), profile), you)
+        XCTAssertEqual(memberOrDefault(nil, profile), you)
+        XCTAssertNil(memberOrDefault(UUID(), Profile(name: "Empty")))
+    }
 }

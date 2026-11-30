@@ -33,7 +33,7 @@ struct CostsView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
-                if !profile.costs.isEmpty {
+                if hasSplits(profile) {
                     Section {
                         ForEach(profile.members) { item in
                             BalanceRow(member: item, balance: owed[item.id] ?? 0, currency: profile.currency)
@@ -58,6 +58,8 @@ struct CostsView: View {
                             Text("\(open.count) transfers settle everything.")
                         }
                     }
+                }
+                if !profile.costs.isEmpty {
                     Section {
                         ForEach(costs) { cost in
                             Button {
@@ -109,8 +111,9 @@ struct CostsView: View {
                                 .swipeActions {
                                     if !readOnly {
                                         Button {
-                                            store.update(profile.id) { $0.settlements.removeAll { $0.id == item.id } }
-                                            changed += 1
+                                            if store.update(profile.id, { $0.settlements.removeAll { $0.id == item.id } }) {
+                                                changed += 1
+                                            }
                                         } label: {
                                             Label("Undo", systemImage: "arrow.uturn.backward")
                                         }
@@ -165,16 +168,18 @@ struct CostsView: View {
             }
             .sheet(item: $form) { cost in
                 CostForm(cost: cost, profile: profile, isNew: !profile.costs.contains(where: { $0.id == cost.id })) { saved in
-                    store.update(profile.id) { upsert(saved, in: &$0.costs) }
-                    changed += 1
+                    if store.update(profile.id, { upsert(saved, in: &$0.costs) }) {
+                        changed += 1
+                    }
                 } onDelete: {
                     remove(cost)
                 }
             }
             .sheet(item: $member) { item in
                 MemberForm(member: item, isNew: true, currency: profile.currency) { saved in
-                    store.update(profile.id) { saveMember(saved, in: &$0) }
-                    changed += 1
+                    if store.update(profile.id, { saveMember(saved, in: &$0) }) {
+                        changed += 1
+                    }
                 }
             }
             .sheet(isPresented: $settling) {
@@ -197,8 +202,9 @@ struct CostsView: View {
     }
 
     private func remove(_ cost: Cost) {
-        store.update(profile.id) { $0.costs.removeAll { $0.id == cost.id } }
-        changed += 1
+        if store.update(profile.id, { $0.costs.removeAll { $0.id == cost.id } }) {
+            changed += 1
+        }
     }
 }
 
