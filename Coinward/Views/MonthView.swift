@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One month in detail: its ring and numbers on their own, what earlier months carried in, and a timeline of its payments grouped by day.
+/// The payments of one month: the fixed costs of the plans and every expense and money in, grouped by day.
 struct MonthView: View {
     let profileId: UUID
     let value: String
@@ -19,9 +19,8 @@ struct MonthView: View {
     }
 
     private func content(_ profile: Profile) -> some View {
-        let totals = month(profile, value)
-        let ring = RingTotals(totals.withoutCarry)
         let days = timeline(profile.payments, value)
+        let fixed = fixedEntries(profile, value)
         let readOnly = isReadOnly(profile)
         return List {
             if readOnly {
@@ -31,33 +30,21 @@ struct MonthView: View {
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }
-            Section {
-                VStack(spacing: 12) {
-                    RingView(totals: ring, currency: profile.currency, title: monthName(value))
-                    RingLegend(geometry: ringGeometry(ring))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-            }
-            .listRowBackground(Color.clear)
-            Section {
-                StatGrid(totals: ring, currency: profile.currency)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-            if totals.carryIn > 0 || totals.overspendIn > 0 {
+            if !fixed.isEmpty {
                 Section {
-                    if totals.carryIn > 0 {
-                        AmountRow(title: "Carried in", systemImage: "arrow.turn.down.right", amount: totals.carryIn, currency: profile.currency, color: .carryText)
+                    ForEach(fixed) { entry in
+                        EntryRow(entry: entry, currency: profile.currency, showsKind: false)
                     }
-                    if totals.overspendIn > 0 {
-                        AmountRow(title: "Overspend carried in", systemImage: "exclamationmark.triangle", amount: totals.overspendIn, currency: profile.currency, color: .overspendText)
-                    }
-                    AmountRow(title: "Left with earlier months", systemImage: "sum", amount: totals.left, currency: profile.currency, color: totals.left < 0 ? Color.overspendText : Color.primary)
                 } header: {
-                    Text("Earlier Months")
+                    HStack {
+                        Text("Fixed costs")
+                        Spacer()
+                        Text(verbatim: formatCents(-fixed.reduce(0) { $0 + $1.amount }, currency: profile.currency))
+                            .monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
                 } footer: {
-                    Text("Ring and tiles show this month on its own.")
+                    Text("From your plans, they count every month. Change them in Plans.")
                 }
             }
             if days.isEmpty {
@@ -114,14 +101,14 @@ struct MonthView: View {
                     HStack {
                         Text(verbatim: dayName(day.day))
                         Spacer()
-                        Text(verbatim: formatCents(day.total, currency: profile.currency))
+                        Text(verbatim: signedCents(day.total, currency: profile.currency))
                             .monospacedDigit()
                     }
                     .accessibilityElement(children: .combine)
                 }
             }
         }
-        .navigationTitle(monthName(value))
+        .navigationTitle(tr("Payments of \(monthName(value))"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -172,7 +159,7 @@ struct MonthView: View {
     }
 }
 
-/// A payment in a list: payer avatar, name, category, repeat marker and amount.
+/// A payment in a list: payer avatar, name, category, repeat marker and the amount with its sign, money in in green.
 struct PaymentRow: View {
     let payment: Payment
     let member: Member?
@@ -200,8 +187,8 @@ struct PaymentRow: View {
                     .foregroundStyle(.secondary)
                     .accessibilityLabel(Text("Recurring"))
             }
-            Text(verbatim: formatCents(payment.amount, currency: currency))
-                .foregroundStyle(Color.spendingText)
+            Text(verbatim: signedCents(payment.signedAmount, currency: currency))
+                .foregroundStyle(payment.isIncoming == true ? Color.incomeText : Color.spendingText)
                 .monospacedDigit()
         }
         .contentShape(.rect)

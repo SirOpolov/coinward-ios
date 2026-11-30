@@ -117,7 +117,7 @@ struct CostsView: View {
                                         } label: {
                                             Label("Undo", systemImage: "arrow.uturn.backward")
                                         }
-                                        .tint(Color.orange)
+                                        .tint(Color.warning)
                                     }
                                 }
                         }
@@ -395,6 +395,7 @@ struct CostForm: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: draft.between)
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -407,12 +408,6 @@ struct CostForm: View {
                         dismiss()
                     }
                     .disabled(!errors.isEmpty)
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        focused = false
-                    }
                 }
             }
             .confirmationDialog("Delete this cost?", isPresented: $deleting, titleVisibility: .visible) {

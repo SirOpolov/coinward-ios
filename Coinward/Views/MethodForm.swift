@@ -76,6 +76,7 @@ struct MethodForm: View {
             .navigationTitle(isNew ? Text("New Payment Method") : Text("Edit Payment Method"))
             .navigationBarTitleDisplayMode(.inline)
             .interactiveDismissDisabled(touched)
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

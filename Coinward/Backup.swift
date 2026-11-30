@@ -1,10 +1,11 @@
 import Foundation
 
-/// All profiles in one JSON file. `version` grows when the file format changes, new fields stay optional.
+/// All profiles and the account in one JSON file. `version` grows when the file format changes, new fields stay optional.
 struct Backup: Codable {
     var version = 1
     var exportedAt = Date.now
     var profiles: [Profile] = []
+    var account: Account?
 }
 
 /// What an import changed: profiles that were new, profiles that replaced older ones, how many stayed
@@ -66,9 +67,23 @@ func merge(_ local: [Profile], _ incoming: [Profile]) -> MergeSummary {
     return summary
 }
 
-/// Writes all profiles as "Coinward Backup YYYY-MM-DD.json" into the temporary folder for sharing and returns its URL.
-func writeBackup(_ profiles: [Profile]) throws -> URL {
+/// The account of a backup file, nil for backups without one, single profile files and anything else.
+func decodeBackupAccount(_ data: Data) -> Account? {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    return (try? decoder.decode(Backup.self, from: data))?.account
+}
+
+/// The account to keep after an import: the imported one only when the iPhone has none yet.
+func mergeAccount(_ local: Account, _ incoming: Account?) -> Account {
+    guard let incoming, local.isEmpty, !incoming.isEmpty else { return local }
+    return incoming
+}
+
+/// Writes all profiles and the account as "Coinward Backup YYYY-MM-DD.json" into the temporary folder for sharing
+/// and returns its URL. An empty account is left out.
+func writeBackup(_ profiles: [Profile], account: Account = Account()) throws -> URL {
     let url = URL.temporaryDirectory.appending(path: "Coinward Backup \(isoDay(.now)).json")
-    try encodeBackup(Backup(profiles: profiles)).write(to: url, options: [.atomic, .completeFileProtection])
+    try encodeBackup(Backup(profiles: profiles, account: account.isEmpty ? nil : account)).write(to: url, options: [.atomic, .completeFileProtection])
     return url
 }

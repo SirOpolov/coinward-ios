@@ -118,8 +118,9 @@ struct Entry: Codable, Identifiable, Hashable {
     }
 }
 
-/// Money actually spent. One-time on `date` ("YYYY-MM-DD") when `every` is nil,
+/// Money actually spent, or received when `isIncoming` is true. One-time on `date` ("YYYY-MM-DD") when `every` is nil,
 /// otherwise every `every` months from the month of `date` until the optional `end` month ("YYYY-MM").
+/// `isIncoming` is nil for money out, so files of older versions keep their meaning.
 struct Payment: Codable, Identifiable, Hashable {
     var id = UUID()
     var name = ""
@@ -129,6 +130,12 @@ struct Payment: Codable, Identifiable, Hashable {
     var end: String?
     var memberId: UUID?
     var category: String?
+    var isIncoming: Bool?
+
+    /// The amount as it changes what is left: negative for money out, positive for money in.
+    var signedAmount: Int {
+        isIncoming == true ? amount : -amount
+    }
 }
 
 /// A cost paid by one member and shared. `split` holds custom shares in cents by member id,
@@ -247,4 +254,63 @@ func categories(_ profile: Profile) -> [String] {
         }
     }
     return result.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+}
+
+/// Every category of the profile, most used first, then by name. Spellings that differ only in case count as one,
+/// with the first spelling found.
+func rankedCategories(_ profile: Profile) -> [String] {
+    let all = profile.plans.flatMap { $0.entries.compactMap(\.category) } + profile.payments.compactMap(\.category)
+    var names: [String] = []
+    var counts: [String: Int] = [:]
+    for category in all {
+        let clean = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { continue }
+        let key = clean.lowercased()
+        if counts[key] == nil {
+            names.append(clean)
+        }
+        counts[key, default: 0] += 1
+    }
+    return names.sorted { first, second in
+        let a = counts[first.lowercased()] ?? 0
+        let b = counts[second.lowercased()] ?? 0
+        return a != b ? a > b : first.localizedStandardCompare(second) == .orderedAscending
+    }
+}
+
+/// The categories matching the typed text: those starting with it first, then those containing it, each in the given
+/// order. All of them for empty text. A category equal to the text is left out, it is already chosen.
+func matchingCategories(_ text: String, _ categories: [String]) -> [String] {
+    let clean = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    guard !clean.isEmpty else { return categories }
+    let others = categories.filter { $0.lowercased() != clean }
+    let starts = others.filter { $0.lowercased().hasPrefix(clean) }
+    let contains = others.filter { !$0.lowercased().hasPrefix(clean) && $0.lowercased().contains(clean) }
+    return starts + contains
+}
+
+/// The category last used with this name, looking at payments from the newest added, then at plan entries.
+/// Nil when the name was never used with a category. Names compare without case and surrounding spaces.
+func categoryFor(_ name: String, _ profile: Profile) -> String? {
+    let clean = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    guard !clean.isEmpty else { return nil }
+    let fromPayments = profile.payments.reversed().first { $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == clean && !($0.category ?? "").isEmpty }?.category
+    let fromEntries = profile.plans.flatMap(\.entries).first { $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == clean && !($0.category ?? "").isEmpty }?.category
+    return fromPayments ?? fromEntries
+}
+
+/// The person using the app, once for the whole app and not per profile. Every field is optional. `photo` is a small
+/// JPEG, `stats` the keys of the statistics shown on the showcase card in their order.
+struct Account: Codable, Hashable {
+    var name: String?
+    var username: String?
+    var email: String?
+    var phone: String?
+    var photo: Data?
+    var stats: [String]?
+
+    /// True when nothing was entered yet.
+    var isEmpty: Bool {
+        [name, username, email, phone].allSatisfy { ($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } && photo == nil
+    }
 }

@@ -17,6 +17,7 @@ func launchStore() -> Store {
     let profile = demoProfile(today: .now)
     store.save(profile)
     store.activeId = profile.id
+    store.saveAccount(Account(name: "Sam Carter", username: "samcarter", stats: ["saved", "plusMonths", "streak", "yearLeft"]))
     return store
 }
 

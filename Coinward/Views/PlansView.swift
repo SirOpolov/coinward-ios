@@ -239,7 +239,27 @@ struct PlanRow: View {
     }
 }
 
-/// A plan with its name, months and entries. Saving needs a name, at least one entry and an end that is not before the start.
+/// The section title of an entry kind in plan forms and plan details.
+func kindSection(_ kind: Entry.Kind) -> String {
+    switch kind {
+    case .income: tr("Income")
+    case .spending: tr("Fixed costs")
+    case .saving: tr("Savings")
+    }
+}
+
+/// The button title that adds an entry of a kind.
+func kindAddTitle(_ kind: Entry.Kind) -> String {
+    switch kind {
+    case .income: tr("Add Income")
+    case .spending: tr("Add Fixed Cost")
+    case .saving: tr("Add Saving")
+    }
+}
+
+/// A plan with its name, months and entries grouped by income, fixed costs and savings, each with its own add button.
+/// Saving needs a name, at least one entry and an end that is not before the start. Cancel always leaves, and asks first
+/// when something was changed.
 struct PlanForm: View {
     let isNew: Bool
     let profile: Profile
@@ -250,6 +270,7 @@ struct PlanForm: View {
     @State private var end: String
     @State private var entry: Entry?
     @State private var touched = false
+    @State private var discarding = false
 
     init(plan: Plan, isNew: Bool, profile: Profile, onSave: @escaping (Plan) -> Void) {
         self.isNew = isNew
@@ -279,10 +300,14 @@ struct PlanForm: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $plan.name, prompt: Text("Budget"))
+                    TextField("Name", text: $plan.name, prompt: Text("Living costs"))
                         .textInputAutocapitalization(.words)
                 } footer: {
-                    ErrorText(errors: shown.filter { $0 == .noName })
+                    if shown.contains(.noName) {
+                        ErrorText(errors: [.noName])
+                    } else {
+                        Text("Income, fixed costs and savings here count in every month the plan runs.")
+                    }
                 }
                 Section {
                     MonthField(title: "Start", value: $plan.startMonth)
@@ -298,30 +323,39 @@ struct PlanForm: View {
                         ErrorText(errors: problems)
                     }
                 }
-                Section {
-                    ForEach(plan.entries) { item in
-                        Button {
-                            entry = item
-                        } label: {
-                            EntryRow(entry: item, currency: profile.currency, showsKind: true)
+                ForEach(Entry.Kind.allCases, id: \.self) { kind in
+                    let entries = plan.entries.filter { $0.kind == kind }
+                    Section {
+                        ForEach(entries) { item in
+                            Button {
+                                entry = item
+                            } label: {
+                                EntryRow(entry: item, currency: profile.currency)
+                            }
+                            .tint(Color.primary)
                         }
-                        .tint(Color.primary)
-                    }
-                    .onDelete { offsets in
-                        plan.entries.remove(atOffsets: offsets)
-                    }
-                    Button {
-                        entry = Entry()
-                    } label: {
-                        Label("Add Entry", systemImage: "plus.circle.fill")
-                    }
-                } header: {
-                    Text("Entries")
-                } footer: {
-                    if shown.contains(.noEntries) {
-                        ErrorText(errors: [.noEntries])
-                    } else if !plan.entries.isEmpty {
-                        Text("Income \(formatCents(planTotal(plan, .income), currency: profile.currency)), fixed costs \(formatCents(planTotal(plan, .spending), currency: profile.currency)), saving \(formatCents(planTotal(plan, .saving), currency: profile.currency)) per month.")
+                        .onDelete { offsets in
+                            let ids = offsets.map { entries[$0].id }
+                            plan.entries.removeAll { ids.contains($0.id) }
+                        }
+                        Button {
+                            entry = Entry(kind: kind)
+                        } label: {
+                            Label(kindAddTitle(kind), systemImage: "plus.circle.fill")
+                        }
+                    } header: {
+                        HStack {
+                            Text(verbatim: kindSection(kind))
+                            Spacer()
+                            if !entries.isEmpty {
+                                Text(verbatim: tr("\(formatCents(planTotal(plan, kind), currency: profile.currency)) per month"))
+                                    .monospacedDigit()
+                            }
+                        }
+                    } footer: {
+                        if kind == .saving && shown.contains(.noEntries) {
+                            ErrorText(errors: [.noEntries])
+                        }
                     }
                 }
             }
@@ -334,10 +368,15 @@ struct PlanForm: View {
             .onChange(of: hasEnd) {
                 touched = true
             }
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
-                        dismiss()
+                        if touched {
+                            discarding = true
+                        } else {
+                            dismiss()
+                        }
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -350,8 +389,14 @@ struct PlanForm: View {
                     .disabled(!errors.isEmpty)
                 }
             }
+            .confirmationDialog("Discard this plan?", isPresented: $discarding, titleVisibility: .visible) {
+                Button("Discard Changes", role: .destructive) {
+                    dismiss()
+                }
+                Button("Keep Editing", role: .cancel) {}
+            }
             .sheet(item: $entry) { item in
-                EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: categories(profile)) { saved in
+                EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
                     upsert(saved, in: &plan.entries)
                 }
             }

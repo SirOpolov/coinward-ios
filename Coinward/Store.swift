@@ -16,17 +16,30 @@ func decodeProfile(_ data: Data) throws -> Profile {
     return try decoder.decode(Profile.self, from: data)
 }
 
+/// The account as JSON with sorted keys.
+func encodeAccount(_ account: Account) throws -> Data {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys]
+    return try encoder.encode(account)
+}
+
+/// An account from JSON written by `encodeAccount`.
+func decodeAccount(_ data: Data) throws -> Account {
+    try JSONDecoder().decode(Account.self, from: data)
+}
+
 /// Profiles sorted by name, ignoring case.
 func sortedProfiles(_ profiles: [Profile]) -> [Profile] {
     profiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 }
 
-/// App state. One JSON file per profile in Application Support, the active profile in `UserDefaults`.
-/// Only `load()`, `save(_:)` and `delete(_:)` touch the disk.
+/// App state. One JSON file per profile in Application Support, the account in `account.json` next to them,
+/// the active profile in `UserDefaults`. Only `load()`, `save(_:)`, `saveAccount(_:)` and `delete(_:)` touch the disk.
 @MainActor
 @Observable
 final class Store {
     var profiles: [Profile] = []
+    var account = Account()
     var error: String?
     var activeId: UUID? {
         didSet {
@@ -70,6 +83,14 @@ final class Store {
             }
         }
         profiles = sortedProfiles(loaded)
+        let accountURL = directory.appending(path: "account.json")
+        if let data = try? Data(contentsOf: accountURL) {
+            if let decoded = try? decodeAccount(data) {
+                account = decoded
+            } else {
+                broken.append(accountURL.lastPathComponent)
+            }
+        }
         if !broken.isEmpty {
             error = tr("Could not read \(broken.joined(separator: ", ")). The file was left unchanged.")
         }
@@ -117,6 +138,26 @@ final class Store {
             write(profile)
         }
         return summary
+    }
+
+    /// Writes the account atomically and keeps it. False when writing failed. An account file that could not be read
+    /// is never overwritten.
+    @discardableResult
+    func saveAccount(_ updated: Account) -> Bool {
+        let url = directory.appending(path: "account.json")
+        if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)), (try? decodeAccount(Data(contentsOf: url))) == nil {
+            error = tr("Could not read \(url.lastPathComponent). The file was left unchanged.")
+            return false
+        }
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try encodeAccount(updated).write(to: url, options: [.atomic, .completeFileProtection])
+        } catch {
+            self.error = error.localizedDescription
+            return false
+        }
+        account = updated
+        return true
     }
 
     /// Removes the profile file and selects another profile when it was the active one.

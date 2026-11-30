@@ -87,4 +87,10 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(currencySymbol("USD"), "$")
         XCTAssertEqual(currencySymbol("EUR"), "€")
     }
+
+    func testSignedCents() {
+        XCTAssertEqual(signedCents(1250, currency: "EUR"), "+" + formatCents(1250, currency: "EUR"))
+        XCTAssertEqual(signedCents(-1250, currency: "EUR"), formatCents(-1250, currency: "EUR"))
+        XCTAssertEqual(signedCents(0, currency: "EUR"), formatCents(0, currency: "EUR"))
+    }
 }

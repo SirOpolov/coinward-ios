@@ -351,6 +351,7 @@ struct MemberForm: View {
                     member.methods = list
                 }
             }
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {

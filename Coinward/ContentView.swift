@@ -2,14 +2,24 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(Store.self) private var store
+    @AppStorage("tourSeen") private var tourSeen = false
 
     var body: some View {
         Group {
             if let profile = store.active {
                 MainTabView(profile: profile)
                     .id(profile.id)
+            } else if shouldShowTour(seen: tourSeen, hasProfiles: false) {
+                TourView {
+                    tourSeen = true
+                }
             } else {
                 WelcomeView()
+            }
+        }
+        .onAppear {
+            if !store.profiles.isEmpty {
+                tourSeen = true
             }
         }
         .alert("Something went wrong", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
@@ -33,7 +43,7 @@ struct MainTabView: View {
             Tab("Plans", systemImage: "list.clipboard", value: "plans") {
                 PlansView(profile: profile)
             }
-            Tab("Expense", systemImage: "plus.circle", value: "expense") {
+            Tab("Expense", systemImage: "creditcard", value: "expense") {
                 ExpenseView(profile: profile)
             }
             Tab("Costs", systemImage: "person.2", value: "costs") {
@@ -65,6 +75,7 @@ struct WelcomeView: View {
                 }
             }
             .navigationTitle("Coinward")
+            .keyboardDismiss()
         }
     }
 }

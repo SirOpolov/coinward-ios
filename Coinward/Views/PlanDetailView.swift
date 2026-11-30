@@ -41,7 +41,7 @@ struct PlanDetailView: View {
                             .monospacedDigit()
                     } label: {
                         Label {
-                            Text(verbatim: kind.title)
+                            Text(verbatim: kindSection(kind))
                         } icon: {
                             Image(systemName: kindIcon(kind))
                                 .foregroundStyle(kindColor(kind))
@@ -61,44 +61,51 @@ struct PlanDetailView: View {
             }
             ForEach(Entry.Kind.allCases, id: \.self) { kind in
                 let entries = plan.entries.filter { $0.kind == kind }
-                if !entries.isEmpty {
-                    Section(kind.title) {
-                        ForEach(entries) { item in
-                            Button {
-                                entry = item
-                            } label: {
-                                EntryRow(entry: item, currency: profile.currency)
+                Section {
+                    ForEach(entries) { item in
+                        Button {
+                            entry = item
+                        } label: {
+                            EntryRow(entry: item, currency: profile.currency)
+                        }
+                        .tint(Color.primary)
+                        .disabled(readOnly)
+                        .swipeActions {
+                            if plan.entries.count > 1 && !readOnly {
+                                Button {
+                                    change(profile) { $0.entries.removeAll { $0.id == item.id } }
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
                             }
-                            .tint(Color.primary)
-                            .disabled(readOnly)
-                            .swipeActions {
-                                if plan.entries.count > 1 && !readOnly {
-                                    Button {
-                                        change(profile) { $0.entries.removeAll { $0.id == item.id } }
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                    .tint(Color.red)
+                        }
+                        .contextMenu {
+                            if !readOnly {
+                                Button {
+                                    entry = item
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
                                 }
                             }
-                            .contextMenu {
-                                if !readOnly {
-                                    Button {
-                                        entry = item
-                                    } label: {
-                                        Label("Edit", systemImage: "pencil")
-                                    }
-                                }
-                                if plan.entries.count > 1 && !readOnly {
-                                    Button(role: .destructive) {
-                                        change(profile) { $0.entries.removeAll { $0.id == item.id } }
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
+                            if plan.entries.count > 1 && !readOnly {
+                                Button(role: .destructive) {
+                                    change(profile) { $0.entries.removeAll { $0.id == item.id } }
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
                                 }
                             }
                         }
                     }
+                    if !readOnly {
+                        Button {
+                            entry = Entry(kind: kind)
+                        } label: {
+                            Label(kindAddTitle(kind), systemImage: "plus.circle.fill")
+                        }
+                    }
+                } header: {
+                    Text(verbatim: kindSection(kind))
                 }
             }
             Section {
@@ -144,7 +151,7 @@ struct PlanDetailView: View {
             }
         }
         .sheet(item: $entry) { item in
-            EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: categories(profile)) { saved in
+            EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
                 change(profile) { upsert(saved, in: &$0.entries) }
             }
         }
@@ -180,7 +187,7 @@ struct PlanDetailView: View {
 func kindColor(_ kind: Entry.Kind) -> Color {
     switch kind {
     case .income: .incomeText
-    case .spending: .fixedCostText
+    case .spending: .spendingText
     case .saving: .savingText
     }
 }
@@ -298,6 +305,7 @@ struct EntryForm: View {
             .onChange(of: amount) {
                 touched = true
             }
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -310,12 +318,6 @@ struct EntryForm: View {
                         dismiss()
                     }
                     .disabled(!errors.isEmpty)
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        focused = false
-                    }
                 }
             }
         }

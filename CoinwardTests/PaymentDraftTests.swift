@@ -18,6 +18,23 @@ final class PaymentDraftTests: XCTestCase {
         XCTAssertEqual(draft.payment, payment)
     }
 
+    func testRoundTripMoneyIn() {
+        let payment = Payment(name: "Refund", amount: 5_000, date: "2026-03-02", isIncoming: true)
+        let draft = PaymentDraft(payment)
+        XCTAssertTrue(draft.incoming)
+        XCTAssertEqual(draft.payment, payment)
+        var out = draft
+        out.incoming = false
+        XCTAssertNil(out.payment.isIncoming)
+    }
+
+    func testUnnamedMoneyIn() {
+        var draft = PaymentDraft()
+        draft.amount = "5"
+        draft.incoming = true
+        XCTAssertEqual(draft.payment.name, tr("Money in"))
+    }
+
     func testRoundTripLeapDay() {
         let payment = Payment(name: "Leap", amount: 1, date: "2028-02-29", every: 12)
         XCTAssertEqual(PaymentDraft(payment).payment, payment)

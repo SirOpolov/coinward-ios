@@ -1,60 +1,113 @@
 import SwiftUI
 
-/// The year at a glance: the year ring, stat tiles and a grid of the twelve months, each opening its month detail.
+/// The money of one month or one year: a single ring, four tiles, the details that apply and the twelve months.
+/// Opens on the current month. Tapping a month selects it in place. Scope and month survive tab switches.
 struct OverviewView: View {
     let profile: Profile
     @Environment(Store.self) private var store
-    @State private var selectedYear: Int
+    @SceneStorage("overviewScope") private var scope = "month"
+    @SceneStorage("overviewMonth") private var storedMonth = ""
     @State private var exporting = false
 
-    init(profile: Profile) {
-        self.profile = profile
-        _selectedYear = State(initialValue: yearMonth(isoMonth(.now))?.year ?? 2026)
+    private var selected: String {
+        overviewMonth(storedMonth, today: isoMonth(.now))
     }
 
-    private var currentYear: Int {
-        yearMonth(isoMonth(.now))?.year ?? selectedYear
+    private var selectedYear: Int {
+        yearMonth(selected)?.year ?? 2026
+    }
+
+    private var isYear: Bool {
+        scope == "year"
     }
 
     var body: some View {
-        let totals = year(profile, selectedYear)
-        let ring = RingTotals(totals)
+        let yearTotals = year(profile, selectedYear)
+        let monthTotals = yearTotals.months.first { $0.month == selected } ?? month(profile, selected)
+        let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals.withoutCarry)
         let geometry = ringGeometry(ring)
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    if isReadOnly(profile) {
+            List {
+                if isReadOnly(profile) {
+                    Section {
                         LockedBanner(profile: profile)
                     }
-                    yearPicker
-                    if geometry.isEmpty {
-                        ContentUnavailableView("No data yet", systemImage: "chart.pie", description: Text("Add an income, a plan or an expense to see your year."))
-                    } else {
-                        VStack(spacing: 12) {
-                            RingView(totals: ring, currency: profile.currency, title: String(selectedYear))
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                Section {
+                    VStack(spacing: 14) {
+                        Picker("Scope", selection: $scope.animation()) {
+                            Text("Month").tag("month")
+                            Text("Year").tag("year")
+                        }
+                        .pickerStyle(.segmented)
+                        periodStepper
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                Section {
+                    VStack(spacing: 14) {
+                        RingView(totals: ring, currency: profile.currency, title: isYear ? String(selectedYear) : monthName(selected))
+                        if geometry.isEmpty {
+                            Text("Add an income, a plan or an expense to fill the ring.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        } else {
                             RingLegend(geometry: geometry)
                         }
                     }
-                    StatGrid(totals: ring, currency: profile.currency, savedAllTime: savedTotal(profile, upTo: savedUntil))
-                    if totals.carryIn > 0 {
-                        AmountRow(title: "Carried in from last December", systemImage: "arrow.turn.down.right", amount: totals.carryIn, currency: profile.currency, color: .carryText)
-                            .padding(.horizontal, 4)
-                    }
-                    if totals.overspendIn > 0 {
-                        AmountRow(title: "Overspend carried in from last December", systemImage: "exclamationmark.triangle", amount: totals.overspendIn, currency: profile.currency, color: .overspendText)
-                            .padding(.horizontal, 4)
-                    }
-                    MonthGrid(totals: totals, currency: profile.currency)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
                 }
-                .padding()
+                Section {
+                    StatGrid(totals: ring, currency: profile.currency)
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                Section {
+                    if isYear {
+                        AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(profile, upTo: savedUntil), currency: profile.currency, color: .savingText)
+                        if yearTotals.carryIn > 0 {
+                            AmountRow(title: "Carried in from last December", systemImage: "arrow.turn.down.right", amount: yearTotals.carryIn, currency: profile.currency, color: .carryText)
+                        }
+                        if yearTotals.overspendIn > 0 {
+                            AmountRow(title: "Overspend carried in from last December", systemImage: "exclamationmark.triangle", amount: yearTotals.overspendIn, currency: profile.currency, color: .overspendText)
+                        }
+                    } else {
+                        NavigationLink(value: selected) {
+                            Label(tr("Payments of \(monthName(selected))"), systemImage: "list.bullet.rectangle")
+                        }
+                        .accessibilityIdentifier("Payments of the month")
+                        if monthTotals.carryIn > 0 || monthTotals.overspendIn > 0 {
+                            AmountRow(title: "Earlier months", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn - monthTotals.overspendIn, currency: profile.currency, color: monthTotals.carryIn > 0 ? Color.carryText : Color.overspendText, signed: true)
+                            AmountRow(title: "Left with earlier months", systemImage: "sum", amount: monthTotals.left, currency: profile.currency, color: monthTotals.left < 0 ? Color.overspendText : Color.primary)
+                        }
+                    }
+                }
+                Section {
+                    MonthGrid(totals: yearTotals, currency: profile.currency, selected: isYear ? nil : selected) { value in
+                        withAnimation {
+                            storedMonth = value
+                            scope = "month"
+                        }
+                    }
+                } header: {
+                    Text(verbatim: String(selectedYear))
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
+            .listSectionSpacing(16)
             .navigationTitle(profile.name)
             .navigationDestination(for: String.self) { value in
                 MonthView(profileId: profile.id, value: value)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Export Year", systemImage: "square.and.arrow.up") {
+                    Button(isYear ? LocalizedStringKey("Export Year") : LocalizedStringKey("Export Month"), systemImage: "square.and.arrow.up") {
                         exporting = true
                     }
                 }
@@ -63,15 +116,61 @@ struct OverviewView: View {
                 }
             }
             .sheet(isPresented: $exporting) {
-                ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
+                if isYear {
+                    ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
+                } else {
+                    ExportSheet(name: "\(profile.name) \(selected)", report: MonthReport(profile: profile, value: selected))
+                }
             }
-            .sensoryFeedback(.selection, trigger: selectedYear)
+            .sensoryFeedback(.selection, trigger: selected)
+            .sensoryFeedback(.selection, trigger: scope)
         }
     }
 
     /// All time savings run to December of the shown year when it is this year or later, otherwise to this month.
     private var savedUntil: String {
-        selectedYear >= currentYear ? ym(year: selectedYear, month: 12) : isoMonth(.now)
+        let now = isoMonth(.now)
+        return selectedYear >= (yearMonth(now)?.year ?? selectedYear) ? ym(year: selectedYear, month: 12) : now
+    }
+
+    private var periodStepper: some View {
+        let current = isYear ? selectedYear == yearMonth(isoMonth(.now))?.year : selected == isoMonth(.now)
+        return HStack {
+            Button(isYear ? LocalizedStringKey("Previous Year") : LocalizedStringKey("Previous Month"), systemImage: "chevron.left") {
+                move(-1)
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: 44, minHeight: 44)
+            Spacer()
+            VStack(spacing: 2) {
+                Text(verbatim: isYear ? String(selectedYear) : monthName(selected))
+                    .font(.title3.bold())
+                    .monospacedDigit()
+                    .accessibilityAddTraits(.isHeader)
+                if !current {
+                    Button(isYear ? LocalizedStringKey("This Year") : LocalizedStringKey("This Month")) {
+                        withAnimation {
+                            storedMonth = isoMonth(.now)
+                        }
+                    }
+                    .font(.footnote)
+                }
+            }
+            Spacer()
+            Button(isYear ? LocalizedStringKey("Next Year") : LocalizedStringKey("Next Month"), systemImage: "chevron.right") {
+                move(1)
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: 44, minHeight: 44)
+        }
+        .font(.title3)
+        .buttonStyle(.borderless)
+    }
+
+    private func move(_ step: Int) {
+        withAnimation {
+            storedMonth = addMonths(selected, isYear ? step * 12 : step)
+        }
     }
 
     private var profileMenu: some View {
@@ -85,66 +184,30 @@ struct OverviewView: View {
             Label("Switch Profile", systemImage: "person.crop.circle")
         }
     }
-
-    private var yearPicker: some View {
-        HStack(spacing: 16) {
-            Button("Previous Year", systemImage: "chevron.left") {
-                selectedYear -= 1
-            }
-            .labelStyle(.iconOnly)
-            Text(verbatim: String(selectedYear))
-                .font(.title2.bold())
-                .monospacedDigit()
-                .accessibilityAddTraits(.isHeader)
-            Button("Next Year", systemImage: "chevron.right") {
-                selectedYear += 1
-            }
-            .labelStyle(.iconOnly)
-            if selectedYear != currentYear {
-                Button("This Year") {
-                    selectedYear = currentYear
-                }
-                .font(.subheadline)
-            }
-        }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-    }
 }
 
-/// Income, spent, saved and left as tiles, with all time savings when they are given and fixed costs when there are any.
+/// Always four tiles in two columns: income, spending, saved, and left or overspent. One column at accessibility sizes.
 struct StatGrid: View {
     let totals: RingTotals
     let currency: String
-    var savedAllTime: Int?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
-        let over = totals.left < 0
-        VStack(spacing: 12) {
-            LazyVGrid(columns: columns, spacing: 12) {
-                StatTile(title: "Income", systemImage: "arrow.down.circle", amount: totals.income, currency: currency, color: .income, textColor: .incomeText)
-                StatTile(title: "Spent", systemImage: "cart", amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
-                StatTile(title: "Saved", systemImage: "banknote", amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
-                if let savedAllTime {
-                    StatTile(title: "Saved all time", systemImage: "building.columns", amount: savedAllTime, currency: currency, color: .saving, textColor: .savingText)
-                }
-            }
-            if over {
-                StatTile(title: "Overspent", systemImage: "exclamationmark.triangle", amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText)
+        LazyVGrid(columns: columns, spacing: 12) {
+            StatTile(title: "Income", systemImage: "arrow.down.circle.fill", amount: totals.income, currency: currency, color: .income, textColor: .incomeText)
+            StatTile(title: "Spending", systemImage: "cart.fill", amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
+            StatTile(title: "Saved", systemImage: "banknote.fill", amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
+            if totals.left < 0 {
+                StatTile(title: "Overspent", systemImage: "exclamationmark.triangle.fill", amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText)
             } else {
-                StatTile(title: "Left", systemImage: "equal.circle", amount: totals.left, currency: currency, color: .leftOver, textColor: .primary)
-            }
-            if totals.fixed > 0 {
-                AmountRow(title: "Fixed costs", systemImage: kindIcon(.spending), amount: totals.fixed, currency: currency, color: kindColor(.spending))
-                    .padding(.horizontal, 4)
+                StatTile(title: "Left", systemImage: "equal.circle.fill", amount: totals.left, currency: currency, color: .leftOver, textColor: .primary)
             }
         }
     }
 }
 
-/// One number in a card with a tinted background.
+/// One number on a card with its coloured symbol.
 struct StatTile: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -154,58 +217,73 @@ struct StatTile: View {
     let textColor: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Label(title, systemImage: systemImage)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            Label {
+                Text(title)
+                    .foregroundStyle(.secondary)
+            } icon: {
+                Image(systemName: systemImage)
+                    .foregroundStyle(color)
+            }
+            .font(.subheadline)
             Text(verbatim: formatCents(amount, currency: currency))
                 .font(.title3.bold())
                 .foregroundStyle(textColor)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(color.opacity(0.12), in: .rect(cornerRadius: 16))
+        .padding(14)
+        .background(Color.card, in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// A label and an amount in one line.
+/// A label and an amount in one list row. `signed` shows a plus for positive amounts.
 struct AmountRow: View {
     let title: LocalizedStringKey
     let systemImage: String
     let amount: Int
     let currency: String
     let color: Color
+    var signed = false
 
     var body: some View {
-        HStack {
-            Label(title, systemImage: systemImage)
+        LabeledContent {
+            Text(verbatim: signed ? signedCents(amount, currency: currency) : formatCents(amount, currency: currency))
                 .foregroundStyle(color)
-            Spacer()
-            Text(verbatim: formatCents(amount, currency: currency))
                 .monospacedDigit()
+        } label: {
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: systemImage)
+                    .foregroundStyle(color)
+            }
         }
-        .font(.subheadline)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// The twelve months of a year as small rings, each month on its own without carry. Overspent months get a red marker.
+/// The twelve months of a year as small rings, each month on its own without carry. Tapping one selects it.
+/// The selected month gets the accent and a bold name, the current month a dot under its name, overspent months a red warning symbol.
 struct MonthGrid: View {
     let totals: YearTotals
     let currency: String
+    let selected: String?
+    let onSelect: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 2 : 3)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4)
         let current = isoMonth(.now)
-        LazyVGrid(columns: columns, spacing: 10) {
+        LazyVGrid(columns: columns, spacing: 8) {
             ForEach(totals.months, id: \.month) { item in
-                NavigationLink(value: item.month) {
-                    MonthCell(totals: item, currency: currency, isCurrent: item.month == current)
+                Button {
+                    onSelect(item.month)
+                } label: {
+                    MonthCell(totals: item, currency: currency, isCurrent: item.month == current, isSelected: item.month == selected)
                 }
                 .buttonStyle(.plain)
             }
@@ -213,61 +291,60 @@ struct MonthGrid: View {
     }
 }
 
-/// One month of the grid on its own: name, state marker, small ring and what the month left.
+/// One month of the grid on its own: name, small ring and what the month left.
 struct MonthCell: View {
     let totals: MonthTotals
     let currency: String
     let isCurrent: Bool
-    @ScaledMetric(relativeTo: .caption) private var ringSize: CGFloat = 44
+    let isSelected: Bool
+    @ScaledMetric(relativeTo: .caption) private var ringSize: CGFloat = 34
 
     var body: some View {
         let own = totals.withoutCarry
         let state = monthState(own)
-        VStack(spacing: 6) {
-            HStack(spacing: 4) {
+        VStack(spacing: 5) {
+            HStack(spacing: 3) {
                 Text(verbatim: shortMonthName(yearMonth(totals.month)?.month ?? 1))
-                    .font(.subheadline.bold())
-                if let marker = markerColor(state) {
-                    Circle()
-                        .fill(marker)
-                        .frame(width: 7, height: 7)
+                    .font(.footnote.weight(isSelected ? .bold : .medium))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(TintShapeStyle.tint) : AnyShapeStyle(HierarchicalShapeStyle.primary))
+                if state == .overspent {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.caption2)
+                        .foregroundStyle(Color.overspendText)
                 }
             }
-            RingArcs(geometry: ringGeometry(RingTotals(own)), lineWidth: ringSize * 0.16)
+            RingArcs(geometry: ringGeometry(RingTotals(own)), lineWidth: ringSize * 0.18)
                 .frame(width: ringSize, height: ringSize)
             Text(verbatim: state == .empty ? " " : formatCents(own.left, currency: currency))
                 .font(.caption2)
                 .monospacedDigit()
                 .foregroundStyle(own.left < 0 ? Color.overspendText : Color.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.8)
+            Circle()
+                .fill(isCurrent ? AnyShapeStyle(TintShapeStyle.tint) : AnyShapeStyle(Color.clear))
+                .frame(width: 5, height: 5)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 6)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
-        .background(Color(uiColor: .secondarySystemBackground), in: .rect(cornerRadius: 16))
+        .background(isSelected ? AnyShapeStyle(TintShapeStyle.tint.opacity(0.14)) : AnyShapeStyle(Color.card), in: .rect(cornerRadius: 14))
         .overlay {
-            if isCurrent {
-                RoundedRectangle(cornerRadius: 16)
+            if isSelected {
+                RoundedRectangle(cornerRadius: 14)
                     .strokeBorder(.tint, lineWidth: 2)
             }
         }
-        .contentShape(.rect(cornerRadius: 16))
+        .contentShape(.rect(cornerRadius: 14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: monthName(totals.month)))
-        .accessibilityValue(Text(verbatim: accessibilityText(state)))
-        .accessibilityHint(Text("Opens the month"))
+        .accessibilityValue(Text(verbatim: accessibilityText(state, own.left)))
+        .accessibilityHint(Text("Shows this month above"))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func markerColor(_ state: MonthState) -> Color? {
-        switch state {
-        case .overspent: Color.overspend
-        case .covered, .empty: nil
-        }
-    }
-
-    private func accessibilityText(_ state: MonthState) -> String {
-        let amount = formatCents(totals.withoutCarry.left, currency: currency)
+    private func accessibilityText(_ state: MonthState, _ left: Int) -> String {
+        let amount = formatCents(left, currency: currency)
         switch state {
         case .empty: return tr("No data")
         case .overspent: return tr("Overspent, left \(amount)")

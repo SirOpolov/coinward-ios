@@ -12,6 +12,7 @@ struct PaymentDraft: Equatable {
     var every = 1
     var hasEnd = false
     var end = isoMonth(.now)
+    var incoming = false
 }
 
 extension PaymentDraft {
@@ -28,7 +29,8 @@ extension PaymentDraft {
             repeats: payment.every != nil,
             every: max(payment.every ?? 1, 1),
             hasEnd: payment.end != nil,
-            end: payment.end ?? isoMonth(date)
+            end: payment.end ?? isoMonth(date),
+            incoming: payment.isIncoming == true
         )
     }
 
@@ -37,20 +39,21 @@ extension PaymentDraft {
         name.isEmpty && amount.isEmpty && category.isEmpty && !repeats
     }
 
-    /// The payment the draft describes. Without a name it is named after its category, or "Expense".
+    /// The payment the draft describes. Without a name it is named after its category, or "Expense" or "Money in".
     /// Text that is no amount gives 0 cents, which `paymentErrors` rejects.
     var payment: Payment {
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanCategory = category.trimmingCharacters(in: .whitespacesAndNewlines)
         return Payment(
             id: id,
-            name: cleanName.isEmpty ? (cleanCategory.isEmpty ? tr("Expense") : cleanCategory) : cleanName,
+            name: cleanName.isEmpty ? (cleanCategory.isEmpty ? (incoming ? tr("Money in") : tr("Expense")) : cleanCategory) : cleanName,
             amount: parseCents(amount) ?? 0,
             date: isoDay(date),
             every: repeats ? every : nil,
             end: repeats && hasEnd ? end : nil,
             memberId: memberId,
-            category: cleanCategory.isEmpty ? nil : cleanCategory
+            category: cleanCategory.isEmpty ? nil : cleanCategory,
+            isIncoming: incoming ? true : nil
         )
     }
 }
@@ -60,19 +63,26 @@ func intervalText(_ every: Int) -> String {
     every == 1 ? tr("Every month") : tr("Every \(every) months")
 }
 
-/// The form sections of a payment: a big amount, name and category, payer, date and repeat options.
+/// The form sections of a payment: money out or in, a big amount, name and category, payer, date and repeat options.
 struct PaymentFields: View {
     @Binding var draft: PaymentDraft
     let profile: Profile
     var amountFocus: FocusState<Bool>.Binding
     let errors: [FormError]
+    var allowsRepeat = true
 
     var body: some View {
         Section {
+            Picker("Direction", selection: $draft.incoming) {
+                Text("Money out").tag(false)
+                Text("Money in").tag(true)
+            }
+            .pickerStyle(.segmented)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 TextField("Amount", text: $draft.amount, prompt: Text(verbatim: "0"))
                     .keyboardType(.decimalPad)
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    .foregroundStyle(draft.incoming ? Color.incomeText : Color.primary)
                     .monospacedDigit()
                     .multilineTextAlignment(.trailing)
                     .focused(amountFocus)
@@ -88,9 +98,9 @@ struct PaymentFields: View {
         Section {
             TextField("What for?", text: $draft.name)
                 .textInputAutocapitalization(.sentences)
-            CategoryField(text: $draft.category, suggestions: categories(profile))
+            CategoryField(text: $draft.category, suggestions: rankedCategories(profile))
             if profile.members.count > 1 {
-                Picker("Paid by", selection: $draft.memberId) {
+                Picker(draft.incoming ? LocalizedStringKey("Received by") : LocalizedStringKey("Paid by"), selection: $draft.memberId) {
                     ForEach(profile.members) { member in
                         Label {
                             Text(verbatim: member.name)
@@ -108,7 +118,9 @@ struct PaymentFields: View {
             DatePicker(selection: $draft.date, displayedComponents: .date) {
                 draft.repeats ? Text("First payment") : Text("Date")
             }
-            Toggle("Repeats", isOn: $draft.repeats.animation())
+            if allowsRepeat {
+                Toggle("Repeats", isOn: $draft.repeats.animation())
+            }
             if draft.repeats {
                 Stepper(value: $draft.every, in: 1...120) {
                     Text(verbatim: intervalText(draft.every))
@@ -124,6 +136,11 @@ struct PaymentFields: View {
                 ErrorText(errors: problems)
             } else if draft.repeats {
                 Text("Counts in every month it is due, on the same day of the month.")
+            }
+        }
+        .onChange(of: draft.name) { _, name in
+            if draft.category.isEmpty, let category = categoryFor(name, profile) {
+                draft.category = category
             }
         }
         .onChange(of: draft.hasEnd) { _, hasEnd in
@@ -190,6 +207,7 @@ struct PaymentForm: View {
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .interactiveDismissDisabled(draft != original)
+            .keyboardDismiss()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
@@ -202,12 +220,6 @@ struct PaymentForm: View {
                         dismiss()
                     }
                     .disabled(!errors.isEmpty)
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        focused = false
-                    }
                 }
             }
             .confirmationDialog("Delete this payment?", isPresented: $deleting, titleVisibility: .visible) {
