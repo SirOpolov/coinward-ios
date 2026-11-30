@@ -135,6 +135,14 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(lengths[.left] ?? 0, Double(totals.left) / 5000, accuracy: 1e-9)
     }
 
+    func testFixedCostsComeBeforeSpent() {
+        let geometry = ringGeometry(RingTotals(income: 1000, fixed: 300, spent: 200, saved: 100))
+        assertSegments(geometry.segments, [(.fixed, 0, 0.3), (.spent, 0.3, 0.5), (.saved, 0.5, 0.6), (.left, 0.6, 1)])
+        let over = ringGeometry(RingTotals(income: 1000, fixed: 800, spent: 700))
+        assertSegments(over.segments, [(.fixed, 0, 800.0 / 1500), (.spent, 800.0 / 1500, 1)])
+        XCTAssertEqual(RingTotals(income: 1000, fixed: 800, spent: 700).overspent, 500)
+    }
+
     func testTinyAmountNextToHugeIncome() {
         let geometry = ringGeometry(RingTotals(income: 99_999_999_999_999, spent: 1))
         XCTAssertEqual(geometry.segments.map(\.kind), [.spent, .left])
@@ -143,9 +151,9 @@ final class RingTests: XCTestCase {
     }
 
     func testRingTotalsFromMonthAndYear() {
-        let month = MonthTotals(month: "2026-03", income: 1000, planned: 400, saving: 100, spent: 300, carryIn: 50, overspendIn: 20)
+        let month = MonthTotals(month: "2026-03", income: 1000, fixed: 400, saving: 100, spent: 300, carryIn: 50, overspendIn: 20)
         let ring = RingTotals(month)
-        XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, spent: 300, saved: 100))
+        XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, fixed: 400, spent: 300, saved: 100))
         XCTAssertEqual(ring.left, month.left)
 
         let profile = Profile(name: "Test", members: [Member(name: "Anna", income: 1000)], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
@@ -165,6 +173,12 @@ final class RingTests: XCTestCase {
         XCTAssertTrue(plain.contains(formatCents(300, currency: "EUR")))
         XCTAssertTrue(plain.contains(formatCents(500, currency: "EUR")))
         XCTAssertFalse(plain.contains("carried"))
+        XCTAssertFalse(plain.contains("fixed costs"))
+
+        let fixed = ringSummary(RingTotals(income: 1000, fixed: 400, spent: 300), currency: "EUR")
+        XCTAssertTrue(fixed.contains("fixed costs"))
+        XCTAssertTrue(fixed.contains(formatCents(400, currency: "EUR")))
+        XCTAssertTrue(fixed.contains(formatCents(300, currency: "EUR")))
 
         let carried = ringSummary(RingTotals(income: 1000, carryIn: 70, overspendIn: 30, spent: 2000), currency: "USD")
         XCTAssertTrue(carried.contains("carried in"))
@@ -182,7 +196,8 @@ final class RingTests: XCTestCase {
     func testMonthState() {
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01")), .empty)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 400)), .covered)
-        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", planned: 400)), .covered)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", fixed: 400)), .overspent)
+        XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, fixed: 400)), .covered)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 1001)), .overspent)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 1000, spent: 900, carryIn: 50)), .carried)
         XCTAssertEqual(monthState(MonthTotals(month: "2026-01", income: 100, spent: 900, carryIn: 50)), .overspent)

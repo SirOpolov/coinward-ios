@@ -53,6 +53,7 @@ extension Color {
     static let leftOver = Color.gray
     static let overspend = Color.red
     static let carry = Color.blue
+    static let fixedCost = Color.orange
     /// Income as text: darker than the ring green in light mode, lighter in dark mode, so it stays readable.
     static let incomeText = adaptiveColor(light: UIColor(red: 0.13, green: 0.5, blue: 0.2, alpha: 1), dark: UIColor(red: 0.45, green: 0.85, blue: 0.52, alpha: 1))
     /// Spending as text: darker than the ring yellow in light mode, lighter in dark mode, so it stays readable.
@@ -61,6 +62,8 @@ extension Color {
     static let savingText = adaptiveColor(light: UIColor(red: 0.5, green: 0.25, blue: 0.7, alpha: 1), dark: UIColor(red: 0.78, green: 0.62, blue: 1.0, alpha: 1))
     /// Overspend as text, readable in both modes.
     static let overspendText = adaptiveColor(light: UIColor(red: 0.75, green: 0.12, blue: 0.12, alpha: 1), dark: UIColor(red: 1.0, green: 0.45, blue: 0.42, alpha: 1))
+    /// Fixed costs as text, readable in both modes.
+    static let fixedCostText = adaptiveColor(light: UIColor(red: 0.7, green: 0.3, blue: 0.0, alpha: 1), dark: UIColor(red: 1.0, green: 0.65, blue: 0.35, alpha: 1))
     /// Carry as text, readable in both modes.
     static let carryText = adaptiveColor(light: UIColor(red: 0.0, green: 0.38, blue: 0.8, alpha: 1), dark: UIColor(red: 0.45, green: 0.7, blue: 1.0, alpha: 1))
 }

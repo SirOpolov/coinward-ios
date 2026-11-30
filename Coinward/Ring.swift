@@ -5,11 +5,12 @@ struct RingTotals: Equatable {
     var income = 0
     var carryIn = 0
     var overspendIn = 0
+    var fixed = 0
     var spent = 0
     var saved = 0
 
     var left: Int {
-        income + carryIn - overspendIn - spent - saved
+        income + carryIn - overspendIn - fixed - spent - saved
     }
 
     /// How much more was used than was available, as a positive amount. Zero when something is left.
@@ -21,19 +22,19 @@ struct RingTotals: Equatable {
 extension RingTotals {
     /// The ring of one month.
     init(_ totals: MonthTotals) {
-        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, spent: totals.spent, saved: totals.saving)
+        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, fixed: totals.fixed, spent: totals.spent, saved: totals.saving)
     }
 
     /// The ring of one year, carried in from December of the year before.
     init(_ totals: YearTotals) {
-        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, spent: totals.spent, saved: totals.saving)
+        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, fixed: totals.fixed, spent: totals.spent, saved: totals.saving)
     }
 }
 
 /// One arc of a ring from `start` to `end`, both fractions of the full circle from 0 to 1.
 struct RingSegment: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
-        case income, carry, overspend, spent, saved, left
+        case income, carry, overspend, fixed, spent, saved, left
     }
 
     var kind: Kind
@@ -44,7 +45,7 @@ struct RingSegment: Identifiable, Equatable {
 }
 
 /// A ring in two layers. `track` is the money that came in: green income, then blue carry in.
-/// `segments` is where it went: red overspend carried in, yellow spent, purple saved, then grey for what is left.
+/// `segments` is where it went: red overspend carried in, orange fixed costs, yellow spent, purple saved, then grey for what is left.
 struct RingGeometry: Equatable {
     var track: [RingSegment] = []
     var segments: [RingSegment] = []
@@ -55,17 +56,18 @@ struct RingGeometry: Equatable {
 }
 
 /// The arcs of a ring. The full circle is the larger of the money available (income plus carry in) and the money used
-/// (overspend carried in, spent and saved), so nothing ever runs past the circle: when more was used than available,
+/// (overspend carried in, fixed costs, spent and saved), so nothing ever runs past the circle: when more was used than available,
 /// the track stays short and the uses fill the circle without a grey part. Negative amounts count as zero,
 /// zero amounts get no segment, and a ring without any money has no segments at all.
 func ringGeometry(_ totals: RingTotals) -> RingGeometry {
     let income = max(totals.income, 0)
     let carry = max(totals.carryIn, 0)
     let overspend = max(totals.overspendIn, 0)
+    let fixed = max(totals.fixed, 0)
     let spent = max(totals.spent, 0)
     let saved = max(totals.saved, 0)
     let available = income + carry
-    let used = overspend + spent + saved
+    let used = overspend + fixed + spent + saved
     let whole = max(available, used)
     guard whole > 0 else { return RingGeometry() }
 
@@ -82,18 +84,19 @@ func ringGeometry(_ totals: RingTotals) -> RingGeometry {
 
     return RingGeometry(
         track: lay([(.income, income), (.carry, carry)]),
-        segments: lay([(.overspend, overspend), (.spent, spent), (.saved, saved), (.left, max(available - used, 0))])
+        segments: lay([(.overspend, overspend), (.fixed, fixed), (.spent, spent), (.saved, saved), (.left, max(available - used, 0))])
     )
 }
 
 /// What a ring shows as one sentence for VoiceOver, like "Income 2.000,00 €, spent 800,00 €, saved 200,00 €, left 1.000,00 €".
-/// Carry and overspend carried in are only read when they are not zero.
+/// Fixed costs, carry and overspend carried in are only read when they are not zero.
 func ringSummary(_ totals: RingTotals, currency: String) -> String {
-    var parts = [
-        tr("Income \(formatCents(totals.income, currency: currency))"),
-        tr("spent \(formatCents(totals.spent, currency: currency))"),
-        tr("saved \(formatCents(totals.saved, currency: currency))"),
-    ]
+    var parts = [tr("Income \(formatCents(totals.income, currency: currency))")]
+    if totals.fixed > 0 {
+        parts.append(tr("fixed costs \(formatCents(totals.fixed, currency: currency))"))
+    }
+    parts.append(tr("spent \(formatCents(totals.spent, currency: currency))"))
+    parts.append(tr("saved \(formatCents(totals.saved, currency: currency))"))
     if totals.carryIn > 0 {
         parts.append(tr("carried in \(formatCents(totals.carryIn, currency: currency))"))
     }
@@ -114,6 +117,7 @@ func ringColor(_ kind: RingSegment.Kind) -> Color {
     case .income: .income
     case .carry: .carry
     case .overspend: .overspend
+    case .fixed: .fixedCost
     case .spent: .spending
     case .saved: .saving
     case .left: .leftOver
@@ -126,6 +130,7 @@ func ringName(_ kind: RingSegment.Kind) -> String {
     case .income: tr("Income")
     case .carry: tr("Carried in")
     case .overspend: tr("Overspend carried in")
+    case .fixed: tr("Fixed costs")
     case .spent: tr("Spent")
     case .saved: tr("Saved")
     case .left: tr("Left")

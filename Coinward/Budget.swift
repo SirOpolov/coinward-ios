@@ -3,12 +3,12 @@ import Foundation
 /// The numbers of one month in cents.
 ///
 /// Income rule: every member's monthly `income` and named `incomes` count in every month,
-/// plan income entries active that month add to it. `planned` is the planned spending of the active plans,
-/// `spent` the payments due that month. `left` subtracts what was spent and saved, not what was planned.
+/// plan income entries active that month add to it. `fixed` is the spending of the active plans, deducted in every
+/// month a plan runs, `spent` the payments due that month. `left` subtracts fixed costs, spending and saving.
 struct MonthTotals: Equatable {
     var month = ""
     var income = 0
-    var planned = 0
+    var fixed = 0
     var saving = 0
     var spent = 0
     /// Positive leftover of the previous month.
@@ -17,7 +17,7 @@ struct MonthTotals: Equatable {
     var overspendIn = 0
 
     var left: Int {
-        income + carryIn - overspendIn - spent - saving
+        income + carryIn - overspendIn - fixed - spent - saving
     }
 }
 
@@ -27,14 +27,14 @@ struct YearTotals: Equatable {
     var months: [MonthTotals] = []
 
     var income: Int { months.reduce(0) { $0 + $1.income } }
-    var planned: Int { months.reduce(0) { $0 + $1.planned } }
+    var fixed: Int { months.reduce(0) { $0 + $1.fixed } }
     var saving: Int { months.reduce(0) { $0 + $1.saving } }
     var spent: Int { months.reduce(0) { $0 + $1.spent } }
     var carryIn: Int { months.first?.carryIn ?? 0 }
     var overspendIn: Int { months.first?.overspendIn ?? 0 }
 
     var left: Int {
-        income + carryIn - overspendIn - spent - saving
+        income + carryIn - overspendIn - fixed - spent - saving
     }
 }
 
@@ -145,7 +145,7 @@ func totals(_ profile: Profile, _ value: String, previous: Int) -> MonthTotals {
         for entry in plan.entries {
             switch entry.kind {
             case .income: result.income += entry.amount
-            case .spending: result.planned += entry.amount
+            case .spending: result.fixed += entry.amount
             case .saving: result.saving += entry.amount
             }
         }
@@ -260,7 +260,7 @@ func timeline(_ payments: [Payment], _ value: String) -> [TimelineDay] {
 enum MonthState: Equatable {
     /// Nothing planned, earned or spent.
     case empty
-    /// More spent and saved than came in, the gap carries into the next month as red.
+    /// More fixed costs, spending and saving than came in, the gap carries into the next month as red.
     case overspent
     /// Money left over from the month before carried in and the month did not overspend.
     case carried
@@ -270,7 +270,7 @@ enum MonthState: Equatable {
 
 /// The state of a month: overspent wins over carried, carried over covered.
 func monthState(_ totals: MonthTotals) -> MonthState {
-    if totals.income == 0 && totals.spent == 0 && totals.saving == 0 && totals.planned == 0 && totals.carryIn == 0 && totals.overspendIn == 0 {
+    if totals.income == 0 && totals.spent == 0 && totals.saving == 0 && totals.fixed == 0 && totals.carryIn == 0 && totals.overspendIn == 0 {
         return .empty
     }
     if totals.left < 0 {

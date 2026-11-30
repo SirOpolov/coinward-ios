@@ -21,7 +21,7 @@
 "Done" = "Fertig";
 "You" = "Du";
 "Income" = "Einkommen";
-"Spending" = "Ausgaben";
+"Fixed cost" = "Fixkosten";
 "Saving" = "Sparen";
 "Spent" = "Ausgegeben";
 "Saved" = "Gespart";
@@ -34,7 +34,7 @@
 "Add an income, a plan or an expense to see your year." = "Füge ein Einkommen, einen Plan oder eine Ausgabe hinzu, um dein Jahr zu sehen.";
 "Carried in" = "Übertrag";
 "Overspend carried in" = "Übertragene Überziehung";
-"Planned spending" = "Geplante Ausgaben";
+"Fixed costs" = "Fixkosten";
 "Delete Payment" = "Zahlung löschen";
 "Recurring" = "Wiederkehrend";
 "Quick Expense" = "Schnellausgabe";
@@ -67,7 +67,7 @@
 "New Entry" = "Neuer Eintrag";
 "Edit Entry" = "Eintrag bearbeiten";
 "No Entries" = "Keine Einträge";
-"Add income, spending or saving entries" = "Füge Einnahmen, Ausgaben oder Sparbeträge hinzu";
+"Add income, fixed cost or saving entries" = "Füge Einnahmen, Fixkosten oder Sparbeträge hinzu";
 "Type" = "Art";
 "Amount per month" = "Betrag pro Monat";
 "1 member, %@" = "1 Mitglied, %@";
@@ -127,7 +127,7 @@
 "Entries" = "Einträge";
 "Every income needs a name and an amount." = "Jedes Einkommen braucht einen Namen und einen Betrag.";
 "Every member needs a name." = "Jedes Mitglied braucht einen Namen.";
-"Income %@, spending %@, saving %@ per month." = "Einnahmen %@, Ausgaben %@, Sparen %@ pro Monat.";
+"Income %@, fixed costs %@, saving %@ per month." = "Einnahmen %@, Fixkosten %@, Sparen %@ pro Monat.";
 "Income %@" = "Einkommen %@";
 "spent %@" = "ausgegeben %@";
 "saved %@" = "gespart %@";
@@ -168,8 +168,7 @@
 "Your own member is marked as You." = "Dein eigenes Mitglied ist als Du markiert.";
 "%@ from %@" = "%@ ab %@";
 "%@ from %@ to %@" = "%@ von %@ bis %@";
-"%@ of the plan left" = "%@ vom Plan übrig";
-"%@ over plan" = "%@ über dem Plan";
+"fixed costs %@" = "Fixkosten %@";
 "%@ copy" = "%@ Kopie";
 "Costs" = "Kosten";
 "Account holder" = "Kontoinhaber";
