@@ -1,101 +1,192 @@
 import SwiftUI
-import SwiftData
 
+/// Every profile on this iPhone, with switching, creating and deleting.
 struct ProfilesView: View {
-    @AppStorage("activeProfileId") private var activeProfileId: String = ""
-    @Environment(\.modelContext) private var context
-    @Query private var profiles: [Profile]
-    @State private var showingAdd = false
+    @Environment(Store.self) private var store
+    @State private var adding = false
+    @State private var deleting: Profile?
+    @State private var switched = 0
 
     var body: some View {
         NavigationStack {
             List {
-                ForEach(profiles, id: \.id) { profile in
-                    NavigationLink(value: profile) {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(profile.name)
-                                    .font(.headline)
-                                Text("\(profile.members.count) member\(profile.members.count == 1 ? "" : "s") - \(profile.currency)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                ForEach(store.profiles) { profile in
+                    let active = profile.id == store.active?.id
+                    NavigationLink(value: profile.id) {
+                        ProfileRow(profile: profile, isActive: active)
+                    }
+                    .swipeActions(edge: .leading) {
+                        if !active {
+                            Button {
+                                use(profile)
+                            } label: {
+                                Label("Use", systemImage: "checkmark")
                             }
-                            Spacer()
-                            if profile.id.uuidString == activeProfileId {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.accentColor)
-                            }
+                            .tint(Color.accentColor)
                         }
                     }
-                    .swipeActions {
-                        if profile.id.uuidString != activeProfileId {
-                            Button(role: .destructive) {
-                                context.delete(profile)
+                    .swipeActions(edge: .trailing) {
+                        Button {
+                            deleting = profile
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                        .tint(Color.red)
+                    }
+                    .contextMenu {
+                        if !active {
+                            Button {
+                                use(profile)
                             } label: {
-                                Label("Delete", systemImage: "trash")
+                                Label("Use", systemImage: "checkmark")
                             }
                         }
-                        Button {
-                            activeProfileId = profile.id.uuidString
+                        Button(role: .destructive) {
+                            deleting = profile
                         } label: {
-                            Label("Activate", systemImage: "checkmark")
+                            Label("Delete", systemImage: "trash")
                         }
-                        .tint(.accentColor)
                     }
                 }
             }
             .navigationTitle("Profiles")
-            .navigationDestination(for: Profile.self) { profile in
-                ProfileDetailView(profile: profile)
+            .navigationDestination(for: UUID.self) { id in
+                ProfileDetailView(profileId: id)
             }
             .toolbar {
-                Button { showingAdd = true } label: {
-                    Image(systemName: "plus")
+                ToolbarItem(placement: .primaryAction) {
+                    Button("New Profile", systemImage: "plus") {
+                        adding = true
+                    }
                 }
             }
-            .sheet(isPresented: $showingAdd) {
+            .sheet(isPresented: $adding) {
                 AddProfileView()
+            }
+            .confirmationDialog("Delete this profile?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
+                Button("Delete \(profile.name)", role: .destructive) {
+                    store.delete(profile.id)
+                }
+            } message: { _ in
+                Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
+            }
+            .sensoryFeedback(.selection, trigger: switched)
+        }
+    }
+
+    private func use(_ profile: Profile) {
+        store.activeId = profile.id
+        switched += 1
+    }
+}
+
+/// A profile in the list: member avatars, name, member count and currency, a checkmark when it is in use.
+struct ProfileRow: View {
+    let profile: Profile
+    let isActive: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AvatarStack(members: profile.members)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: profile.name)
+                    .font(.headline)
+                (profile.members.count == 1 ? Text("1 member, \(profile.currency)") : Text("\(profile.members.count) members, \(profile.currency)"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if isActive {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityLabel(Text("Active"))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A sheet that creates a profile with you as its first member and switches to it.
+struct AddProfileView: View {
+    @Environment(Store.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var currency = defaultCurrency()
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                ProfileFields(name: $name, currency: $currency)
+            }
+            .navigationTitle("New Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Create") {
+                        store.create(name: profileName(name), currency: currency)
+                        dismiss()
+                    }
+                }
             }
         }
     }
 }
 
-struct AddProfileView: View {
-    @Environment(\.modelContext) private var context
+/// A sheet to rename a profile and change its currency.
+struct ProfileForm: View {
+    let onSave: (Profile) -> Void
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("activeProfileId") private var activeProfileId: String = ""
-    @State private var name = ""
-    @State private var currency = "EUR"
-    @State private var memberName = ""
+    @State private var profile: Profile
+
+    init(profile: Profile, onSave: @escaping (Profile) -> Void) {
+        self.onSave = onSave
+        _profile = State(initialValue: profile)
+    }
+
+    private var result: Profile {
+        var saved = profile
+        saved.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return saved
+    }
 
     var body: some View {
+        let errors = profileErrors(result)
         NavigationStack {
             Form {
-                Section("Profile") {
-                    TextField("Name", text: $name)
-                    Picker("Currency", selection: $currency) {
-                        Text("EUR").tag("EUR")
-                        Text("USD").tag("USD")
-                    }
+                Section {
+                    TextField("Name", text: $profile.name, prompt: Text("Personal"))
+                        .textInputAutocapitalization(.words)
+                } footer: {
+                    ErrorText(errors: errors)
                 }
-                Section("Your Name") {
-                    TextField("Name", text: $memberName)
+                Section {
+                    Picker("Currency", selection: $profile.currency) {
+                        Text(verbatim: "EUR").tag("EUR")
+                        Text(verbatim: "USD").tag("USD")
+                    }
+                } footer: {
+                    Text("Amounts stay as they are, nothing is converted.")
                 }
             }
-            .navigationTitle("New Profile")
+            .navigationTitle("Edit Profile")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        let profile = Profile(name: name.isEmpty ? "Personal" : name, currency: currency)
-                        let member = Member(name: memberName.isEmpty ? "You" : memberName, color: "blue")
-                        profile.members.append(member)
-                        context.insert(profile)
-                        activeProfileId = profile.id.uuidString
+                    Button("Cancel") {
                         dismiss()
                     }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(result)
+                        dismiss()
+                    }
+                    .disabled(!errors.isEmpty)
                 }
             }
         }

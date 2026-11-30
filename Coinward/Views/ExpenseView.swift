@@ -1,56 +1,87 @@
 import SwiftUI
 
+/// The quickest way to log what was paid: the amount field is focused with the decimal pad open,
+/// the date is today and the payer is you, so typing the amount and tapping Add is enough.
 struct ExpenseView: View {
     let profile: Profile
-    @Environment(\.modelContext) private var context
-    @State private var name = ""
-    @State private var amountText = ""
-    @State private var selectedMemberId: UUID?
+    @Environment(Store.self) private var store
+    @FocusState private var focused: Bool
+    @State private var draft = PaymentDraft()
+    @State private var last: Payment?
+    @State private var added = 0
+
+    private var errors: [FormError] {
+        paymentErrors(draft.payment)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("What did you pay for?", text: $name)
-                    TextField("Amount", text: $amountText)
-                        .keyboardType(.decimalPad)
-                }
-
-                if profile.members.count > 1 {
-                    Section("Paid by") {
-                        Picker("Member", selection: $selectedMemberId) {
-                            ForEach(profile.members, id: \.id) { member in
-                                HStack {
-                                    Circle()
-                                        .fill(Theme.color(for: member.color))
-                                        .frame(width: 12, height: 12)
-                                    Text(member.name)
-                                }
-                                .tag(Optional(member.id))
+                if let last {
+                    Section {
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(Color.incomeText)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Added \(last.name)")
+                                Text(verbatim: formatCents(last.amount, currency: profile.currency))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
                             }
+                            Spacer()
+                            Button("Undo") {
+                                undo(last)
+                            }
+                            .buttonStyle(.bordered)
                         }
                     }
                 }
-
+                PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors)
                 Section {
-                    Button("Add Expense") {
-                        guard let cents = Format.parseCents(amountText) else { return }
-                        let payment = Payment(name: name, amount: cents,
-                                              memberId: selectedMemberId ?? profile.members.first?.id)
-                        payment.profile = profile
-                        context.insert(payment)
-                        name = ""
-                        amountText = ""
+                    Button(action: add) {
+                        Label("Add Expense", systemImage: "plus.circle.fill")
+                            .frame(maxWidth: .infinity)
+                            .bold()
                     }
-                    .disabled(name.isEmpty || Format.parseCents(amountText) == nil)
+                    .disabled(!errors.isEmpty)
                 }
             }
             .navigationTitle("Quick Expense")
-            .onAppear {
-                if selectedMemberId == nil {
-                    selectedMemberId = profile.members.first?.id
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Button("Done") {
+                        focused = false
+                    }
+                    Spacer()
+                    Button("Add", action: add)
+                        .bold()
+                        .disabled(!errors.isEmpty)
                 }
             }
+            .sensoryFeedback(.success, trigger: added)
+            .onAppear {
+                if draft.memberId == nil {
+                    draft.memberId = defaultMember(profile)?.id
+                }
+                focused = true
+            }
         }
+    }
+
+    private func add() {
+        guard errors.isEmpty else { return }
+        let payment = draft.payment
+        store.update(profile.id) { $0.payments.append(payment) }
+        last = payment
+        draft = PaymentDraft(memberId: draft.memberId)
+        added += 1
+    }
+
+    private func undo(_ payment: Payment) {
+        store.update(profile.id) { $0.payments.removeAll { $0.id == payment.id } }
+        last = nil
     }
 }

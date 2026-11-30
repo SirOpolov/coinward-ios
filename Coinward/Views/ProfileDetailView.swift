@@ -1,126 +1,309 @@
 import SwiftUI
 
+/// One profile: name and currency, its members with their incomes, switching to it and deleting it.
 struct ProfileDetailView: View {
-    let profile: Profile
-    @Environment(\.modelContext) private var context
-    @State private var showingAddMember = false
-    @State private var editingMember: Member?
+    let profileId: UUID
+    @Environment(Store.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var member: Member?
+    @State private var editing = false
+    @State private var removing: Member?
+    @State private var deleting = false
+    @State private var changed = 0
 
     var body: some View {
-        List {
-            Section("Profile") {
-                LabeledContent("Name", value: profile.name)
-                LabeledContent("Currency", value: profile.currency)
-            }
+        if let profile = store.profile(profileId) {
+            content(profile)
+        } else {
+            ContentUnavailableView("Profile not found", systemImage: "person.2")
+        }
+    }
 
-            Section("Members") {
-                ForEach(profile.members, id: \.id) { member in
+    private func content(_ profile: Profile) -> some View {
+        let income = profile.members.reduce(0) { $0 + totalIncome($1) }
+        return List {
+            Section {
+                LabeledContent("Name") {
+                    Text(verbatim: profile.name)
+                }
+                LabeledContent("Currency") {
+                    Text(verbatim: profile.currency)
+                }
+                if profile.id != store.active?.id {
                     Button {
-                        editingMember = member
+                        store.activeId = profile.id
+                        changed += 1
                     } label: {
-                        HStack {
-                            Circle()
-                                .fill(Theme.color(for: member.color))
-                                .frame(width: 32, height: 32)
-                                .overlay {
-                                    Text(String(member.name.prefix(1)).uppercased())
-                                        .font(.caption.bold())
-                                        .foregroundStyle(.white)
-                                }
-                            VStack(alignment: .leading) {
-                                Text(member.name)
-                                if member.income > 0 {
-                                    Text(Format.cents(member.income, currency: profile.currency) + "/mo")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
+                        Label("Use this profile", systemImage: "checkmark.circle")
+                    }
+                }
+            } header: {
+                Text("Profile")
+            }
+            Section {
+                ForEach(profile.members) { item in
+                    Button {
+                        member = item
+                    } label: {
+                        MemberRow(member: item, currency: profile.currency)
+                    }
+                    .tint(Color.primary)
+                    .swipeActions {
+                        if profile.members.count > 1 {
+                            Button {
+                                removing = item
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(Color.red)
+                        }
+                    }
+                    .contextMenu {
+                        Button {
+                            member = item
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
+                        }
+                        if item.isYou != true {
+                            Button {
+                                var you = item
+                                you.isYou = true
+                                store.update(profile.id) { saveMember(you, in: &$0) }
+                                changed += 1
+                            } label: {
+                                Label("This is me", systemImage: "person.crop.circle.badge.checkmark")
+                            }
+                        }
+                        if profile.members.count > 1 {
+                            Button(role: .destructive) {
+                                removing = item
+                            } label: {
+                                Label("Delete", systemImage: "trash")
                             }
                         }
                     }
-                    .tint(.primary)
                 }
-                .onDelete { offsets in
-                    for index in offsets {
-                        context.delete(profile.members[index])
-                    }
+                Button {
+                    member = Member(color: nextColor(profile.members.map(\.color)))
+                } label: {
+                    Label("Add Member", systemImage: "person.badge.plus")
+                }
+            } header: {
+                Text("Members")
+            } footer: {
+                if income > 0 {
+                    Text("Together \(formatCents(income, currency: profile.currency)) per month. Incomes count in every month.")
+                } else {
+                    Text("Incomes count in every month. Trip friends who only share costs need none.")
                 }
             }
-
             Section {
-                Button { showingAddMember = true } label: {
-                    Label("Add Member", systemImage: "person.badge.plus")
+                Button(role: .destructive) {
+                    deleting = true
+                } label: {
+                    Label("Delete Profile", systemImage: "trash")
                 }
             }
         }
         .navigationTitle(profile.name)
-        .sheet(isPresented: $showingAddMember) {
-            MemberFormView(profile: profile)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Edit Profile", systemImage: "pencil") {
+                    editing = true
+                }
+            }
         }
-        .sheet(item: $editingMember) { member in
-            MemberFormView(profile: profile, editing: member)
+        .sheet(item: $member) { item in
+            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
+                store.update(profile.id) { saveMember(saved, in: &$0) }
+                changed += 1
+            }
         }
+        .sheet(isPresented: $editing) {
+            ProfileForm(profile: profile) { saved in
+                store.update(profile.id) { copy in
+                    copy.name = saved.name
+                    copy.currency = saved.currency
+                }
+                changed += 1
+            }
+        }
+        .confirmationDialog("Remove this member?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { item in
+            Button("Remove \(item.name)", role: .destructive) {
+                store.update(profile.id) { removeMember(item.id, from: &$0) }
+                changed += 1
+            }
+        } message: { _ in
+            Text("Payments of this member stay in the profile without a payer.")
+        }
+        .confirmationDialog("Delete this profile?", isPresented: $deleting, titleVisibility: .visible) {
+            Button("Delete \(profile.name)", role: .destructive) {
+                dismiss()
+                store.delete(profile.id)
+            }
+        } message: {
+            Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
+        }
+        .sensoryFeedback(.success, trigger: changed)
     }
 }
 
-struct MemberFormView: View {
-    let profile: Profile
-    var editing: Member?
+/// A member in a list: avatar, name, the "You" marker and the monthly income.
+struct MemberRow: View {
+    let member: Member
+    let currency: String
 
-    @Environment(\.modelContext) private var context
+    var body: some View {
+        let income = totalIncome(member)
+        HStack(spacing: 12) {
+            Avatar(member: member)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(verbatim: member.name)
+                    if member.isYou == true {
+                        YouBadge()
+                    }
+                }
+                if income > 0 {
+                    Text("\(formatCents(income, currency: currency)) per month")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            }
+        }
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A named income while it is being typed, the amount as text.
+struct IncomeDraft: Identifiable, Equatable {
+    var id = UUID()
+    var name = ""
+    var amount = ""
+}
+
+/// Name, colour, "You" marker, monthly net income and named extra incomes of a member.
+struct MemberForm: View {
+    let isNew: Bool
+    let currency: String
+    let onSave: (Member) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var name: String
-    @State private var color: String
-    @State private var incomeText: String
+    @State private var member: Member
+    @State private var income: String
+    @State private var incomes: [IncomeDraft]
+    @State private var touched = false
 
-    init(profile: Profile, editing: Member? = nil) {
-        self.profile = profile
-        self.editing = editing
-        _name = State(initialValue: editing?.name ?? "")
-        _color = State(initialValue: editing?.color ?? Theme.nextColor(used: profile.members.map(\.color)))
-        _incomeText = State(initialValue: editing.map { Format.centsToText($0.income) } ?? "")
+    init(member: Member, isNew: Bool, currency: String, onSave: @escaping (Member) -> Void) {
+        self.isNew = isNew
+        self.currency = currency
+        self.onSave = onSave
+        _member = State(initialValue: member)
+        _income = State(initialValue: member.income == 0 ? "" : centsText(member.income))
+        _incomes = State(initialValue: (member.incomes ?? []).map { IncomeDraft(id: $0.id, name: $0.name, amount: centsText($0.amount)) })
+    }
+
+    private var result: Member {
+        var saved = member
+        saved.name = member.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.income = isBlank(income) ? 0 : parseCents(income) ?? -1
+        let list = incomes.map { NamedIncome(id: $0.id, name: $0.name.trimmingCharacters(in: .whitespacesAndNewlines), amount: parseCents($0.amount) ?? 0) }
+        saved.incomes = list.isEmpty ? nil : list
+        return saved
     }
 
     var body: some View {
+        let saved = result
+        let errors = memberErrors(saved)
+        let shown = touched || !isNew ? errors : []
         NavigationStack {
             Form {
-                TextField("Name", text: $name)
-
-                Picker("Color", selection: $color) {
-                    ForEach(Theme.memberColors, id: \.self) { c in
-                        HStack {
-                            Circle().fill(Theme.color(for: c)).frame(width: 16, height: 16)
-                            Text(c.capitalized)
-                        }
-                        .tag(c)
+                Section {
+                    Avatar(member: saved, size: 72)
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                }
+                Section {
+                    TextField("Name", text: $member.name)
+                        .textInputAutocapitalization(.words)
+                    Toggle("This is me", isOn: Binding(get: { member.isYou == true }, set: { member.isYou = $0 ? true : nil }))
+                } footer: {
+                    if shown.contains(.noName) {
+                        ErrorText(errors: [.noName])
+                    } else {
+                        Text("Your own member is marked as You.")
                     }
                 }
-
-                Section("Monthly Net Income") {
-                    TextField("Amount", text: $incomeText)
-                        .keyboardType(.decimalPad)
+                Section("Color") {
+                    ColorPalette(selection: $member.color)
+                }
+                Section {
+                    AmountField(title: "Amount", text: $income, currency: currency)
+                } header: {
+                    Text("Monthly Net Income")
+                } footer: {
+                    if shown.contains(.badAmount) {
+                        ErrorText(errors: [.badAmount])
+                    } else {
+                        Text("Counts as income in every month. Leave it empty for trip friends who only share costs.")
+                    }
+                }
+                Section {
+                    ForEach($incomes) { $draft in
+                        HStack {
+                            TextField("Name", text: $draft.name, prompt: Text("Side job"))
+                                .textInputAutocapitalization(.sentences)
+                            AmountField(title: "Amount", text: $draft.amount, currency: currency)
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: 130)
+                        }
+                    }
+                    .onDelete { offsets in
+                        incomes.remove(atOffsets: offsets)
+                    }
+                    Button {
+                        incomes.append(IncomeDraft())
+                    } label: {
+                        Label("Add Income", systemImage: "plus.circle.fill")
+                    }
+                } header: {
+                    Text("Other Incomes")
+                } footer: {
+                    if shown.contains(.incomeWithoutName) {
+                        ErrorText(errors: [.incomeWithoutName])
+                    } else if totalIncome(saved) > 0 && !incomes.isEmpty {
+                        Text("Together \(formatCents(totalIncome(saved), currency: currency)) per month.")
+                    } else {
+                        Text("Monthly extras like a side job or child benefit.")
+                    }
                 }
             }
-            .navigationTitle(editing == nil ? "New Member" : "Edit Member")
+            .navigationTitle(isNew ? Text("New Member") : Text("Edit Member"))
+            .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
+            .interactiveDismissDisabled(touched)
+            .onChange(of: member) {
+                touched = true
+            }
+            .onChange(of: income) {
+                touched = true
+            }
+            .onChange(of: incomes) {
+                touched = true
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        let income = Format.parseCents(incomeText) ?? 0
-
-                        if let member = editing {
-                            member.name = name
-                            member.color = color
-                            member.income = income
-                        } else {
-                            let member = Member(name: name.isEmpty ? "Member" : name, color: color, income: income)
-                            member.profile = profile
-                            context.insert(member)
-                        }
+                        onSave(saved)
                         dismiss()
                     }
-                    .disabled(name.isEmpty)
+                    .disabled(!errors.isEmpty)
                 }
             }
         }

@@ -1,124 +1,338 @@
 import SwiftUI
 
+/// The plans of the profile and its recurring payments.
 struct PlansView: View {
     let profile: Profile
-    @Environment(\.modelContext) private var context
-    @State private var showingAdd = false
+    @Environment(Store.self) private var store
+    @State private var form: Plan?
+    @State private var deleting: Plan?
+    @State private var payment: Payment?
+    @State private var deletingPayment: Payment?
+    @State private var changed = 0
 
-    var sortedPlans: [Plan] {
-        profile.plans.sorted { $0.startMonth > $1.startMonth }
+    private var plans: [Plan] {
+        profile.plans.sorted { monthIndex($0.startMonth) > monthIndex($1.startMonth) }
+    }
+
+    private var recurring: [Payment] {
+        profile.payments.filter { $0.every != nil }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     var body: some View {
+        let now = isoMonth(.now)
         NavigationStack {
             List {
-                ForEach(sortedPlans, id: \.id) { plan in
-                    NavigationLink(value: plan) {
-                        VStack(alignment: .leading) {
-                            Text(plan.name)
-                                .font(.headline)
-                            Text(planDateRange(plan))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                if !plans.isEmpty {
+                    Section("Plans") {
+                        ForEach(plans) { plan in
+                            NavigationLink(value: plan.id) {
+                                PlanRow(plan: plan, currency: profile.currency, isActive: isActive(plan, now))
+                            }
+                            .swipeActions {
+                                Button {
+                                    deleting = plan
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
+                            }
+                            .contextMenu {
+                                Button {
+                                    form = plan
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                Button {
+                                    duplicate(plan)
+                                } label: {
+                                    Label("Duplicate", systemImage: "plus.square.on.square")
+                                }
+                                Button(role: .destructive) {
+                                    deleting = plan
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
                         }
                     }
                 }
-                .onDelete { offsets in
-                    for index in offsets {
-                        context.delete(sortedPlans[index])
+                if !recurring.isEmpty {
+                    Section("Recurring Payments") {
+                        ForEach(recurring) { item in
+                            Button {
+                                payment = item
+                            } label: {
+                                PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
+                            }
+                            .tint(Color.primary)
+                            .swipeActions {
+                                Button {
+                                    deletingPayment = item
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
+                            }
+                        }
                     }
                 }
             }
             .navigationTitle("Plans")
-            .navigationDestination(for: Plan.self) { plan in
-                PlanDetailView(plan: plan, currency: profile.currency)
+            .navigationDestination(for: UUID.self) { id in
+                PlanDetailView(profileId: profile.id, planId: id)
             }
             .toolbar {
-                Button { showingAdd = true } label: {
-                    Image(systemName: "plus")
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button {
+                            form = Plan(startMonth: now)
+                        } label: {
+                            Label("New Plan", systemImage: "list.clipboard")
+                        }
+                        Button {
+                            payment = Payment(date: isoDay(.now), every: 1)
+                        } label: {
+                            Label("New Recurring Payment", systemImage: "repeat")
+                        }
+                    } label: {
+                        Label("Add", systemImage: "plus")
+                    }
                 }
-            }
-            .sheet(isPresented: $showingAdd) {
-                AddPlanView(profile: profile)
             }
             .overlay {
-                if profile.plans.isEmpty {
-                    ContentUnavailableView("No Plans", systemImage: "list.clipboard",
-                                           description: Text("Create a monthly budget plan"))
+                if plans.isEmpty && recurring.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Plans", systemImage: "list.clipboard")
+                    } description: {
+                        Text("Plan what comes in, what goes out and what you save each month.")
+                    } actions: {
+                        Button("New Plan") {
+                            form = Plan(startMonth: now)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
                 }
             }
+            .sheet(item: $form) { plan in
+                PlanForm(plan: plan, isNew: !profile.plans.contains(where: { $0.id == plan.id }), profile: profile) { saved in
+                    store.update(profile.id) { upsert(saved, in: &$0.plans) }
+                    changed += 1
+                }
+            }
+            .sheet(item: $payment) { item in
+                PaymentForm(payment: item, profile: profile, isNew: !profile.payments.contains(where: { $0.id == item.id })) { saved in
+                    store.update(profile.id) { upsert(saved, in: &$0.payments) }
+                    changed += 1
+                } onDelete: {
+                    store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
+                }
+            }
+            .confirmationDialog("Delete this plan?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { plan in
+                Button("Delete Plan", role: .destructive) {
+                    store.update(profile.id) { $0.plans.removeAll { $0.id == plan.id } }
+                }
+            } message: { _ in
+                Text("All entries of the plan are deleted too.")
+            }
+            .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deletingPayment != nil }, set: { if !$0 { deletingPayment = nil } }), titleVisibility: .visible, presenting: deletingPayment) { item in
+                Button("Delete Payment", role: .destructive) {
+                    store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
+                }
+            } message: { _ in
+                Text("It is removed from every month it is due in.")
+            }
+            .sensoryFeedback(.success, trigger: changed)
         }
     }
 
-    private func planDateRange(_ plan: Plan) -> String {
-        if let end = plan.endMonth {
-            return "\(plan.startMonth) to \(end)"
+    private func duplicate(_ plan: Plan) {
+        var copy = plan
+        copy.id = UUID()
+        copy.name = String(localized: "\(plan.name) copy")
+        copy.entries = plan.entries.map { entry in
+            var fresh = entry
+            fresh.id = UUID()
+            return fresh
         }
-        return "From \(plan.startMonth)"
+        store.update(profile.id) { $0.plans.append(copy) }
+        changed += 1
     }
 }
 
-struct AddPlanView: View {
-    let profile: Profile
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var hasEnd = false
-    @State private var startYear: Int
-    @State private var startMonth: Int
-    @State private var endYear: Int
-    @State private var endMonth: Int
+/// "March 2026 to December 2026" or "From March 2026".
+func planRange(_ plan: Plan) -> String {
+    if let end = plan.endMonth {
+        return String(localized: "\(monthName(plan.startMonth)) to \(monthName(end))")
+    }
+    return String(localized: "From \(monthName(plan.startMonth))")
+}
 
-    init(profile: Profile) {
+/// "Every 3 months from March 2026" or "Every month from March 2026 to December 2026".
+func recurringText(_ payment: Payment) -> String {
+    let start = monthName(String(payment.date.prefix(7)))
+    let every = intervalText(max(payment.every ?? 1, 1))
+    if let end = payment.end {
+        return String(localized: "\(every) from \(start) to \(monthName(end))")
+    }
+    return String(localized: "\(every) from \(start)")
+}
+
+/// The monthly sum of the entries of one kind.
+func planTotal(_ plan: Plan, _ kind: Entry.Kind) -> Int {
+    plan.entries.filter { $0.kind == kind }.reduce(0) { $0 + $1.amount }
+}
+
+/// A plan in the list: name, months, whether it runs this month, and what it leaves per month.
+struct PlanRow: View {
+    let plan: Plan
+    let currency: String
+    let isActive: Bool
+
+    var body: some View {
+        let net = planTotal(plan, .income) - planTotal(plan, .spending) - planTotal(plan, .saving)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(verbatim: plan.name)
+                    .font(.headline)
+                if isActive {
+                    Text("Active")
+                        .font(.caption.bold())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .foregroundStyle(Color.incomeText)
+                        .background(Color.income.opacity(0.15), in: .capsule)
+                }
+            }
+            Text(verbatim: planRange(plan))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                plan.entries.count == 1 ? Text("1 entry") : Text("\(plan.entries.count) entries")
+                Text("\(formatCents(net, currency: currency)) per month")
+                    .foregroundStyle(net < 0 ? Color.overspendText : Color.secondary)
+                    .monospacedDigit()
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A plan with its name, months and entries. Saving needs a name, at least one entry and an end that is not before the start.
+struct PlanForm: View {
+    let isNew: Bool
+    let profile: Profile
+    let onSave: (Plan) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var plan: Plan
+    @State private var hasEnd: Bool
+    @State private var end: String
+    @State private var entry: Entry?
+    @State private var touched = false
+
+    init(plan: Plan, isNew: Bool, profile: Profile, onSave: @escaping (Plan) -> Void) {
+        self.isNew = isNew
         self.profile = profile
-        let (y, m) = Budget.currentYearMonth()
-        _startYear = State(initialValue: y)
-        _startMonth = State(initialValue: m)
-        _endYear = State(initialValue: y)
-        _endMonth = State(initialValue: 12)
+        self.onSave = onSave
+        _plan = State(initialValue: plan)
+        _hasEnd = State(initialValue: plan.endMonth != nil)
+        _end = State(initialValue: plan.endMonth ?? ym(year: yearMonth(plan.startMonth)?.year ?? yearMonth(isoMonth(.now))?.year ?? 2026, month: 12))
+    }
+
+    private var result: Plan {
+        var saved = plan
+        saved.name = plan.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.endMonth = hasEnd ? end : nil
+        return saved
+    }
+
+    private var errors: [FormError] {
+        planErrors(result)
+    }
+
+    private var shown: [FormError] {
+        touched || !isNew ? errors : errors.filter { $0 == .endBeforeStart || $0 == .badMonth }
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Plan name", text: $name)
-
-                Section("Start") {
-                    Picker("Month", selection: $startMonth) {
-                        ForEach(1...12, id: \.self) { Text(Format.shortMonth(month: $0)).tag($0) }
+                Section {
+                    TextField("Name", text: $plan.name, prompt: Text("Budget"))
+                        .textInputAutocapitalization(.words)
+                } footer: {
+                    ErrorText(errors: shown.filter { $0 == .noName })
+                }
+                Section {
+                    MonthField(title: "Start", value: $plan.startMonth)
+                    Toggle("Ends", isOn: $hasEnd.animation())
+                    if hasEnd {
+                        MonthField(title: "End", value: $end)
                     }
-                    Stepper(value: $startYear, in: 2020...2040) {
-                        Text(verbatim: "Year: \(startYear)")
+                } footer: {
+                    let problems = shown.filter { $0 == .endBeforeStart || $0 == .badMonth }
+                    if problems.isEmpty {
+                        Text("Start and end month are included.")
+                    } else {
+                        ErrorText(errors: problems)
                     }
                 }
-
-                Toggle("Has end date", isOn: $hasEnd)
-
-                if hasEnd {
-                    Section("End") {
-                        Picker("Month", selection: $endMonth) {
-                            ForEach(1...12, id: \.self) { Text(Format.shortMonth(month: $0)).tag($0) }
+                Section {
+                    ForEach(plan.entries) { item in
+                        Button {
+                            entry = item
+                        } label: {
+                            EntryRow(entry: item, currency: profile.currency, showsKind: true)
                         }
-                        Stepper(value: $endYear, in: 2020...2040) {
-                            Text(verbatim: "Year: \(endYear)")
-                        }
+                        .tint(Color.primary)
+                    }
+                    .onDelete { offsets in
+                        plan.entries.remove(atOffsets: offsets)
+                    }
+                    Button {
+                        entry = Entry()
+                    } label: {
+                        Label("Add Entry", systemImage: "plus.circle.fill")
+                    }
+                } header: {
+                    Text("Entries")
+                } footer: {
+                    if shown.contains(.noEntries) {
+                        ErrorText(errors: [.noEntries])
+                    } else if !plan.entries.isEmpty {
+                        Text("Income \(formatCents(planTotal(plan, .income), currency: profile.currency)), spending \(formatCents(planTotal(plan, .spending), currency: profile.currency)), saving \(formatCents(planTotal(plan, .saving), currency: profile.currency)) per month.")
                     }
                 }
             }
-            .navigationTitle("New Plan")
+            .navigationTitle(isNew ? Text("New Plan") : Text("Edit Plan"))
+            .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(touched)
+            .onChange(of: plan) {
+                touched = true
+            }
+            .onChange(of: hasEnd) {
+                touched = true
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        let start = Budget.ymString(year: startYear, month: startMonth)
-                        let end = hasEnd ? Budget.ymString(year: endYear, month: endMonth) : nil
-                        let plan = Plan(name: name.isEmpty ? "Budget" : name, startMonth: start, endMonth: end)
-                        plan.profile = profile
-                        context.insert(plan)
+                    Button("Cancel") {
                         dismiss()
                     }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        onSave(result)
+                        dismiss()
+                    } label: {
+                        isNew ? Text("Create") : Text("Save")
+                    }
+                    .disabled(!errors.isEmpty)
+                }
+            }
+            .sheet(item: $entry) { item in
+                EntryForm(entry: item, isNew: !plan.entries.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: categories(profile)) { saved in
+                    upsert(saved, in: &plan.entries)
                 }
             }
         }
