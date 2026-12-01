@@ -25,12 +25,14 @@ struct ProfilesView: View {
                     }
                 }
                 .swipeActions(edge: .trailing) {
-                    Button {
-                        deleting = profile
-                    } label: {
-                        Label("Delete", systemImage: "trash")
+                    if profile.isPersonal != true {
+                        Button {
+                            deleting = profile
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                        .tint(Color.red)
                     }
-                    .tint(Color.red)
                 }
                 .contextMenu {
                     if !active {
@@ -40,10 +42,12 @@ struct ProfilesView: View {
                             Label("Use", systemImage: "checkmark")
                         }
                     }
-                    Button(role: .destructive) {
-                        deleting = profile
-                    } label: {
-                        Label("Delete", systemImage: "trash")
+                    if profile.isPersonal != true {
+                        Button(role: .destructive) {
+                            deleting = profile
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
                     }
                 }
             }
@@ -76,7 +80,8 @@ struct ProfilesView: View {
     }
 }
 
-/// A profile in the list: member avatars, name, member count and currency, a checkmark when it is in use.
+/// A profile in the list: member avatars, name, a badge for the personal space, member count and currency, a
+/// checkmark when it is in use.
 struct ProfileRow: View {
     let profile: Profile
     let isActive: Bool
@@ -85,8 +90,18 @@ struct ProfileRow: View {
         HStack(spacing: 12) {
             AvatarStack(members: profile.members)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: profile.name)
-                    .font(.headline)
+                HStack(spacing: 6) {
+                    Text(verbatim: profile.name)
+                        .font(.headline)
+                    if profile.isPersonal == true {
+                        Text("Personal")
+                            .font(.caption.weight(.medium))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .foregroundStyle(.tint)
+                            .background(TintShapeStyle.tint.opacity(0.12), in: .rect(cornerRadius: 6))
+                    }
+                }
                 (profile.members.count == 1 ? Text("1 member, \(profile.currency)") : Text("\(profile.members.count) members, \(profile.currency)"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -174,13 +189,15 @@ struct ProfileForm: View {
                 } footer: {
                     Text("Amounts stay as they are, nothing is converted.")
                 }
-                Section {
-                    Toggle("Temporary", isOn: $ends.animation())
-                    if ends {
-                        DatePicker("Ends on", selection: $endDate, in: Calendar(identifier: .gregorian).startOfDay(for: .now)..., displayedComponents: .date)
+                if profile.isPersonal != true {
+                    Section {
+                        Toggle("Temporary", isOn: $ends.animation())
+                        if ends {
+                            DatePicker("Ends on", selection: $endDate, in: Calendar(identifier: .gregorian).startOfDay(for: .now)..., displayedComponents: .date)
+                        }
+                    } footer: {
+                        Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime.")
                     }
-                } footer: {
-                    Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime.")
                 }
             }
             .navigationTitle("Edit Space")

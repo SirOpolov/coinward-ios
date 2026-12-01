@@ -105,4 +105,34 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(categories(profile), ["food", "Home", "Transport"])
         XCTAssertEqual(categories(Profile(name: "Empty")), [])
     }
+
+    func testEnsurePersonalMarksThePreferredOpenProfile() {
+        let home = Profile(name: "Home")
+        let trip = Profile(name: "Trip", expires: "2026-05-10")
+        XCTAssertEqual(ensurePersonal([], preferred: nil), [])
+        XCTAssertEqual(ensurePersonal([home, trip], preferred: home.id).map(\.id), [home.id])
+        XCTAssertEqual(ensurePersonal([home, trip], preferred: home.id).first?.isPersonal, true)
+        XCTAssertEqual(ensurePersonal([trip, home], preferred: trip.id).map(\.id), [home.id])
+        let only = ensurePersonal([trip], preferred: trip.id)
+        XCTAssertEqual(only.first?.isPersonal, true)
+        XCTAssertNil(only.first?.expires)
+    }
+
+    func testEnsurePersonalKeepsOneMarkedProfile() {
+        var home = Profile(name: "Home")
+        home.isPersonal = true
+        var other = Profile(name: "Other")
+        other.isPersonal = true
+        XCTAssertEqual(ensurePersonal([home, Profile(name: "Trip")], preferred: nil), [])
+        let changed = ensurePersonal([home, other], preferred: other.id)
+        XCTAssertEqual(changed.map(\.id), [home.id])
+        XCTAssertNil(changed.first?.isPersonal)
+    }
+
+    func testPersonalSurvivesEncoding() throws {
+        var home = Profile(name: "Home")
+        home.isPersonal = true
+        XCTAssertEqual(try decodeProfile(encodeProfile(home)).isPersonal, true)
+        XCTAssertNil(try decodeProfile(encodeProfile(Profile(name: "Trip"))).isPersonal)
+    }
 }

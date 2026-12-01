@@ -50,8 +50,20 @@ struct ProfileDetailView: View {
                         Label("Use this space", systemImage: "checkmark.circle")
                     }
                 }
+                if profile.isPersonal != true {
+                    Button {
+                        store.makePersonal(profile.id)
+                        changed += 1
+                    } label: {
+                        Label("Make Personal", systemImage: "person.crop.circle")
+                    }
+                }
             } header: {
                 Text("Space")
+            } footer: {
+                if profile.isPersonal == true {
+                    Text("Your personal space never ends and can't be deleted.")
+                }
             }
             Section {
                 ForEach(profile.members) { item in
@@ -116,11 +128,13 @@ struct ProfileDetailView: View {
                     Text("Incomes count in every month. Trip friends who only share costs need none.")
                 }
             }
-            Section {
-                Button(role: .destructive) {
-                    deleting = true
-                } label: {
-                    Label("Delete Space", systemImage: "trash")
+            if profile.isPersonal != true {
+                Section {
+                    Button(role: .destructive) {
+                        deleting = true
+                    } label: {
+                        Label("Delete Space", systemImage: "trash")
+                    }
                 }
             }
         }

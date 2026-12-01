@@ -51,12 +51,57 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.profiles.count, 1)
     }
 
-    func testProfilesAreSortedByName() {
+    func testPersonalComesFirstThenByName() {
         let store = makeStore()
+        store.create(name: "Personal", currency: "EUR")
         store.create(name: "Trip", currency: "EUR")
         store.create(name: "home", currency: "EUR")
-        XCTAssertEqual(store.profiles.map(\.name), ["home", "Trip"])
-        XCTAssertEqual(makeStore().profiles.map(\.name), ["home", "Trip"])
+        XCTAssertEqual(store.profiles.map(\.name), ["Personal", "home", "Trip"])
+        XCTAssertEqual(makeStore().profiles.map(\.name), ["Personal", "home", "Trip"])
+    }
+
+    func testFirstProfileIsPersonalAndCannotBeDeleted() throws {
+        let store = makeStore()
+        let first = store.create(name: "Me", currency: "EUR")
+        let trip = store.create(name: "Trip", currency: "EUR")
+        XCTAssertEqual(store.personal?.id, first.id)
+        XCTAssertNil(store.profile(trip.id)?.isPersonal)
+        store.delete(first.id)
+        XCTAssertNotNil(store.profile(first.id))
+        XCTAssertNotNil(store.error)
+        XCTAssertEqual(makeStore().personal?.id, first.id)
+    }
+
+    func testMakePersonalMovesItAndRemovesTheEndDate() {
+        let store = makeStore()
+        let first = store.create(name: "Me", currency: "EUR")
+        let trip = store.create(name: "Trip", currency: "EUR")
+        store.unlock(trip.id, until: "2099-01-01")
+        store.makePersonal(trip.id)
+        XCTAssertEqual(store.personal?.id, trip.id)
+        XCTAssertNil(store.profile(trip.id)?.expires)
+        XCTAssertNil(store.profile(first.id)?.isPersonal)
+        XCTAssertEqual(makeStore().profiles.filter { $0.isPersonal == true }.map(\.id), [trip.id])
+    }
+
+    func testPersonalNeverGetsAnEndDate() {
+        let store = makeStore()
+        let first = store.create(name: "Me", currency: "EUR")
+        store.unlock(first.id, until: "2000-01-01")
+        XCTAssertNil(store.profile(first.id)?.expires)
+    }
+
+    func testLoadMarksTheActiveProfileAsPersonal() throws {
+        let storage = FileStorage(directory: directory)
+        let home = Profile(name: "Home")
+        let trip = Profile(name: "Trip")
+        try storage.save(home)
+        try storage.save(trip)
+        defaults.set(trip.id.uuidString, forKey: "activeProfile")
+        let store = makeStore()
+        XCTAssertEqual(store.personal?.id, trip.id)
+        XCTAssertEqual(store.profiles.filter { $0.isPersonal == true }.count, 1)
+        XCTAssertEqual(makeStore().personal?.id, trip.id)
     }
 
     func testDeleteSelectsAnotherProfile() {
@@ -68,8 +113,6 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(store.profiles.map(\.id), [first.id])
         XCTAssertEqual(store.activeId, first.id)
         XCTAssertEqual(makeStore().profiles.map(\.id), [first.id])
-        store.delete(first.id)
-        XCTAssertNil(store.active)
         XCTAssertNil(store.error)
     }
 

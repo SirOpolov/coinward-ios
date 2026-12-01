@@ -145,10 +145,23 @@ final class BackupTests: XCTestCase {
         let store = makeStore()
         store.restore([profile("Trip", at: 1)])
         XCTAssertEqual(store.active?.name, "Trip")
+        XCTAssertEqual(store.personal?.name, "Trip")
+    }
+
+    func testRestoreKeepsTheLocalPersonalSpace() {
+        let store = makeStore()
+        let local = store.create(name: "Local", currency: "EUR")
+        var other = profile("Other phone", at: 1)
+        other.isPersonal = true
+        store.restore([other])
+        XCTAssertEqual(store.personal?.id, local.id)
+        XCTAssertNil(store.profile(other.id)?.isPersonal)
+        XCTAssertEqual(makeStore().profiles.filter { $0.isPersonal == true }.map(\.id), [local.id])
     }
 
     func testLockedProfilesCannotBeChanged() throws {
         let store = makeStore()
+        store.create(name: "Home", currency: "EUR")
         let created = store.create(name: "Trip", currency: "EUR")
         store.unlock(created.id, until: "2000-01-01")
         XCTAssertTrue(isLocked(try XCTUnwrap(store.profile(created.id)), today: isoDay(.now)))
@@ -160,6 +173,7 @@ final class BackupTests: XCTestCase {
 
     func testUnlockRemovesOrExtendsTheEndDate() throws {
         let store = makeStore()
+        store.create(name: "Home", currency: "EUR")
         let created = store.create(name: "Trip", currency: "EUR")
         store.unlock(created.id, until: "2000-01-01")
 
@@ -178,6 +192,7 @@ final class BackupTests: XCTestCase {
 
     func testProfilesEndingTodayCanStillBeChanged() {
         let store = makeStore()
+        store.create(name: "Home", currency: "EUR")
         let created = store.create(name: "Trip", currency: "EUR")
         store.unlock(created.id, until: isoDay(.now))
         store.update(created.id) { $0.name = "Last day" }
@@ -224,6 +239,7 @@ final class BackupTests: XCTestCase {
 
     func testUpdateReportsWhetherItSaved() throws {
         let store = makeStore()
+        store.create(name: "Home", currency: "EUR")
         let created = store.create(name: "Trip", currency: "EUR")
         XCTAssertTrue(store.update(created.id) { $0.name = "Open" })
         XCTAssertNil(store.error)

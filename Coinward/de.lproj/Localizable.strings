@@ -401,3 +401,6 @@
 "Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run." = "Trage Einkommen, Fixkosten wie Miete und Sparbeträge ein, jeweils mit eigenem Start und Ende. Sie zählen in jedem Monat, in dem sie laufen.";
 "your account" = "dein Account";
 "Payment details in %@ could not be opened on this iPhone and were removed. Enter them again. A copy of the old file was kept." = "Zahlungsdaten in %@ konnten auf diesem iPhone nicht geöffnet werden und wurden entfernt. Trage sie neu ein. Eine Kopie der alten Datei wurde aufbewahrt.";
+"Make Personal" = "Zum persönlichen Space machen";
+"Your personal space can't be deleted." = "Deinen persönlichen Space kannst du nicht löschen.";
+"Your personal space never ends and can't be deleted." = "Dein persönlicher Space endet nie und kann nicht gelöscht werden.";
