@@ -117,11 +117,6 @@ struct ExpenseView: View {
                     remove(payment)
                 }
             }
-            .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { payment in
-                Button("Delete Payment", role: .destructive) {
-                    remove(payment)
-                }
-            }
             .onAppear {
                 refresh()
             }
@@ -194,6 +189,11 @@ struct ExpenseView: View {
             }
             .tint(Color.primary)
             .disabled(readOnly)
+            .confirmationDialog("Delete this payment?", isPresented: isShowing($deleting, payment.id), titleVisibility: .visible) {
+                Button("Delete Payment", role: .destructive) {
+                    remove(payment)
+                }
+            }
             .swipeActions {
                 if !readOnly {
                     Button {
