@@ -40,7 +40,7 @@ struct ExpenseView: View {
                     PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors, allowsRepeat: false)
                     Section {
                         Button(action: add) {
-                            Label(draft.incoming ? LocalizedStringKey("Add Money In") : LocalizedStringKey("Add Expense"), systemImage: "plus.circle.fill")
+                            Text(draft.incoming ? LocalizedStringKey("Add Money In") : LocalizedStringKey("Add Expense"))
                                 .frame(maxWidth: .infinity, minHeight: 32)
                                 .bold()
                         }
