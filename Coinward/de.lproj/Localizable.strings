@@ -421,3 +421,8 @@
 "This month as PDF or PNG." = "Dieser Monat als PDF oder PNG.";
 "Shared" = "Gemeinsam";
 "User" = "Nutzer";
+"Counts in the overview" = "Zählt in der Übersicht";
+"When off, their income, plan entries and payments are left out of the ring and the tiles of this space." = "Wenn aus, zählen Einkommen, Planeinträge und Zahlungen dieser Person nicht im Ring und in den Kacheln dieses Space.";
+"By user" = "Nach Nutzer";
+"Where the money in the ring comes from and goes to. Users switched off in Users are left out." = "Woher das Geld im Ring kommt und wohin es geht. In Nutzer ausgeschaltete Personen fehlen.";
+"Nothing yet" = "Noch nichts";

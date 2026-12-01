@@ -602,4 +602,53 @@ final class BudgetTests: XCTestCase {
         dollars.currency = "USD"
         XCTAssertEqual(countedSpaces(personal, [personal, dollars]), [])
     }
+
+    func testBreakdownAddsUpToTheMonth() {
+        let anna = Member(name: "Anna", income: 2_000, isYou: true)
+        let ben = Member(name: "Ben", income: 1_000)
+        let plan = Plan(name: "Plan", startMonth: "2026-01", entries: [
+            Entry(name: "Rent", kind: .spending, amount: 900),
+            Entry(name: "Gym", kind: .spending, amount: 30, memberId: ben.id),
+            Entry(name: "Fund", kind: .saving, amount: 100, memberId: anna.id),
+        ])
+        let payments = [
+            Payment(name: "Coffee", amount: 5, date: "2026-03-02", memberId: ben.id),
+            Payment(name: "Food", amount: 50, date: "2026-03-03"),
+        ]
+        let profile = Profile(name: "Home", members: [anna, ben], plans: [plan], payments: payments)
+        let lines = memberBreakdown(profile, months: ["2026-03"])
+        XCTAssertEqual(lines, [
+            MemberTotals(memberId: anna.id, income: 2_000, spent: 50, saving: 100),
+            MemberTotals(memberId: ben.id, income: 1_000, fixed: 30, spent: 5),
+            MemberTotals(fixed: 900),
+        ])
+        let totals = month(profile, "2026-03")
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.income }, totals.income)
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.fixed }, totals.fixed)
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.spent }, totals.spent)
+        XCTAssertEqual(lines.reduce(0) { $0 + $1.saving }, totals.saving)
+    }
+
+    func testHiddenMembersAreLeftOutOfTheOverview() {
+        let anna = Member(name: "Anna", income: 2_000, isYou: true)
+        var ben = Member(name: "Ben", income: 1_000)
+        ben.inOverview = false
+        let plan = Plan(name: "Plan", startMonth: "2026-01", entries: [
+            Entry(name: "Rent", kind: .spending, amount: 900),
+            Entry(name: "Gym", kind: .spending, amount: 30, memberId: ben.id),
+        ])
+        let payments = [
+            Payment(name: "Coffee", amount: 5, date: "2026-03-02", memberId: ben.id),
+            Payment(name: "Food", amount: 50, date: "2026-03-03"),
+        ]
+        let profile = Profile(name: "Home", members: [anna, ben], plans: [plan], payments: payments)
+        let shown = overviewProfile(profile, [profile])
+        XCTAssertEqual(shown.members.map(\.id), [anna.id])
+        let totals = month(shown, "2026-03")
+        XCTAssertEqual(totals.income, 2_000)
+        XCTAssertEqual(totals.fixed, 900)
+        XCTAssertEqual(totals.spent, 50)
+        let solo = Profile(name: "Solo", members: [anna])
+        XCTAssertEqual(withoutHiddenMembers(solo), solo)
+    }
 }

@@ -211,6 +211,11 @@ struct MemberForm: View {
                     ColorPalette(selection: $member.color)
                 }
                 Section {
+                    Toggle("Counts in the overview", isOn: Binding(get: { member.inOverview != false }, set: { member.inOverview = $0 ? nil : false }))
+                } footer: {
+                    Text("When off, their income, plan entries and payments are left out of the ring and the tiles of this space.")
+                }
+                Section {
                     AmountField(title: "Amount", text: $income, currency: currency)
                 } header: {
                     Text("Monthly Net Income")

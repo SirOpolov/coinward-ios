@@ -79,9 +79,11 @@ struct Member: Codable, Identifiable, Hashable {
     var methods: [PayMethod]?
     var isYou: Bool?
     var updatedAt: Date?
+    /// False when the member's incomes, plan entries and payments must not count in the overview of the space. Nil counts.
+    var inOverview: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, color, income, incomes, methods, isYou, updatedAt
+        case id, name, color, income, incomes, methods, isYou, updatedAt, inOverview
     }
 }
 
@@ -97,6 +99,7 @@ extension Member {
         methods = try container.decodeIfPresent([PayMethod].self, forKey: .methods)
         isYou = try container.decodeIfPresent(Bool.self, forKey: .isYou)
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
+        inOverview = try container.decodeIfPresent(Bool.self, forKey: .inOverview)
     }
 }
 
