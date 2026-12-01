@@ -312,7 +312,7 @@ struct ExportSheet<Report: View>: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.borderedProminent)
                     }
                 }
                 .padding()

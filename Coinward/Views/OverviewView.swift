@@ -61,9 +61,8 @@ struct OverviewView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
-                    .environment(\.colorScheme, .dark)
                 }
-                .listRowBackground(Color.brandGround)
+                .listRowBackground(Color.card)
                 Section {
                     StatGrid(totals: ring, currency: profile.currency)
                         .padding(4)
@@ -242,14 +241,10 @@ struct StatTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background {
-            RoundedRectangle(cornerRadius: 20)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(Color.card)
                 .overlay {
-                    LinearGradient(colors: [color.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
-                        .clipShape(.rect(cornerRadius: 20))
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 20)
+                    RoundedRectangle(cornerRadius: 16)
                         .strokeBorder(color.opacity(0.25), lineWidth: 1)
                 }
         }
