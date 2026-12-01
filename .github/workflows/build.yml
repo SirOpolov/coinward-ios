@@ -3,7 +3,6 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ['v*']
   workflow_dispatch:
     inputs:
       screenshots:
@@ -15,48 +14,19 @@ permissions:
   contents: write
 
 jobs:
-  gate:
-    runs-on: ubuntu-latest
-    outputs:
-      run: ${{ steps.check.outputs.run }}
+  build:
+    runs-on: macos-26
+    env:
+      RELEASE: ${{ github.event_name == 'push' }}
+      SCREENSHOTS: ${{ inputs.screenshots == true }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: check
-        run: |
-          if [ "$GITHUB_REF_TYPE" = branch ] && git tag --points-at "$GITHUB_SHA" | grep -q '^v'; then
-            echo "Commit is tagged, the tag run covers it"
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
-
-  build:
-    needs: gate
-    if: needs.gate.outputs.run == 'true'
-    runs-on: macos-26
-    env:
-      TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
-      SCREENSHOTS: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots == true }}
-    steps:
-      - uses: actions/checkout@v7
       - name: Generate project
         run: |
           brew install xcodegen
           xcodegen generate
-      - name: Release build
-        if: env.TAG == 'true'
-        run: |
-          xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
-          zip -r Coinward.ipa Payload
-      - name: Release
-        if: env.TAG == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Coinward.ipa --title "Coinward $GITHUB_REF_NAME" --generate-notes
       - name: Pick simulator
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(ids[0] if ids else '')")
@@ -92,3 +62,26 @@ jobs:
         with:
           name: screenshots
           path: screenshots
+      - name: Version
+        if: env.RELEASE == 'true'
+        run: |
+          file=$(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml)
+          last=$(git tag -l 'v*' | sed 's/^v//' | sort -V | tail -1)
+          if [ -z "$last" ] || [ "$(printf '%s\n%s\n' "$last" "$file" | sort -V | tail -1)" != "$last" ]; then
+            ver=$file
+          else
+            ver=$(echo "$last" | awk -F. '{print $1"."$2"."$3+1}')
+          fi
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+      - name: Release build
+        if: env.RELEASE == 'true'
+        run: |
+          xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=$GITHUB_RUN_NUMBER
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
+          zip -r Coinward.ipa Payload
+      - name: Release
+        if: env.RELEASE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" Coinward.ipa --target "$GITHUB_SHA" --title "Coinward v$VERSION" --generate-notes
