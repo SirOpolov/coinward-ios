@@ -146,7 +146,7 @@ struct OverviewView: View {
                 }
                 .buttonStyle(.borderedProminent)
             } footer: {
-                Text(isYear ? "The whole year as PDF or PNG." : "This month as PDF or PNG.")
+                Text(isYear ? LocalizedStringKey("The whole year as PDF or PNG.") : LocalizedStringKey("This month as PDF or PNG."))
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
