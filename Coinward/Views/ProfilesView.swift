@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Every profile on this iPhone, with switching, creating and deleting. Shown inside the navigation stack of Settings.
+/// Every space on this iPhone, with switching, creating and deleting. Opened from the start menu.
 struct ProfilesView: View {
     @Environment(Store.self) private var store
     @State private var adding = false

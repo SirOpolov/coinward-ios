@@ -29,7 +29,7 @@ struct PlansView: View {
                         Button {
                             form = item
                         } label: {
-                            ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now), member: profile.members.count > 1 ? profile.members.first { $0.id == item.entry.memberId } : nil)
+                            ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now), member: profile.members.count > 1 ? profile.members.first(where: { $0.id == item.entry.memberId }) : nil)
                         }
                         .tint(Color.primary)
                         .disabled(readOnly)
