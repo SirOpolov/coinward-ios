@@ -20,14 +20,15 @@
 A small budget planner for iOS 26 built with SwiftUI, without third-party libraries.
 
 - **Welcome tour.** Four short pages on the first start explain plans, expenses, the overview and shared costs. Open it again from Settings.
-- **Spaces.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
-- **Members.** Everyone in a space with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
-- **Monthly plans.** Income, fixed costs and savings as single entries, each with its own start month and optional end month. Tap add, type the amount, Save. They count in every month they run.
-- **Expense tab.** Tap the amount, type it and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries. Recurring payments are listed and added below.
+- **Start menu.** The ring of the current month and one button each for Overview, Plans, Expenses, Split, Spaces, Users and Settings. Every screen has a Back button.
+- **Spaces.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time in Spaces.
+- **Users.** Everyone in a space with a colour avatar, a monthly net income and extra incomes like a side job. Your own user is marked "You" and shows as "Name [username]" once your account has a username. Switch a user off to leave them out of the overview.
+- **Monthly plans.** Income, fixed costs and savings as single entries, each with its own start month and optional end month. Tap add, type the amount, Save. They count in every month they run. With more than one user, each entry belongs to a user or is shared.
+- **Expenses.** Tap the amount, type it and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries. Recurring payments are listed and added below.
 - **Amounts as you write them.** The keypad has a comma: 12 is 12,00, 12,5 is 12,50.
 - **Category suggestions.** The categories you already use show up as you type, most used first. A name you used before fills in its category.
 - **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime, a recurring payment also in a single month only.
-- **Overview.** Opens on the current month. One ring shows fixed costs and expenses in two yellows, saved, the money that is left in green and what was overspent. Six tiles below show income, carried in, fixed costs, expenses, saved and left. Tap a month in the grid to see it at the top, or switch to the whole year. The choice stays when you switch tabs.
+- **Overview.** Opens on the current month. One ring shows fixed costs and expenses in two yellows, saved, the money that is left in green and what was overspent. Six tiles below show income, carried in, fixed costs, expenses, saved and left. Tap a month in the grid to see it at the top, or switch to the whole year. The choice stays when you leave the screen. With two or more users, a list shows what each user and the shared entries bring in and use.
 - **Carry and overspend.** What earlier months left or overspent carries into the next month: it counts in the ring and shows as its own tile below.
 - **Month payments.** Fixed costs from your plans and every expense and money in by day.
 - **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up. Add, edit and remove members right there. Removing a member deletes the costs they paid and their transfers and takes their share out of the rest, after a warning.
@@ -35,7 +36,7 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Personal space.** Every account has one personal space. It never ends, can't be deleted and counts your share of every other space: your part of shared costs and what you paid there show up in its ring and tiles. Switch it off per space.
 - **Temporary spaces.** Give a trip a first and a last day and a spending limit. The overview shows what is left of the limit. After the last day the space is read-only until you unlock it.
 - **Account.** Your name, username, contact and photo, plus a card with statistics you pick, like savings of all time or months in plus, to share as an image.
-- **Export.** Any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
+- **Export.** Export Statistics in the overview saves any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
 - **Backup.** All spaces and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new spaces and merges the others entry by entry: newer changes win and entries deleted in the backup are deleted here too.
 - **Protected data.** Files are encrypted by iOS while the iPhone is locked, payment details, email and phone are encrypted once more inside them.
 - **Face ID lock.** Optional lock with Face ID, Touch ID or the passcode. The app switcher never shows your amounts.
