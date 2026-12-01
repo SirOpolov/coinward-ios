@@ -259,7 +259,7 @@ struct CostsView: View {
         } header: {
             Text("Members")
         } footer: {
-            Text("You stay in the profile. To remove yourself, delete the profile.")
+            Text("You stay in the space. To remove yourself, delete the space.")
         }
     }
 
@@ -279,7 +279,7 @@ struct CostsView: View {
 func removeWarning(_ member: Member, _ profile: Profile) -> String {
     let usage = memberUsage(member.id, profile)
     let count = usage.costs + usage.settlements
-    guard count > 0 else { return tr("Payments of this member stay in the profile without a payer.") }
+    guard count > 0 else { return tr("Payments of this member stay in the space without a payer.") }
     return tr("Costs and transfers with \(member.name): \(count).") + " " + tr("Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone.")
 }
 

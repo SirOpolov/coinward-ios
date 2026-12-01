@@ -40,13 +40,13 @@ struct SettingsView: View {
                         LabeledContent {
                             Text(verbatim: store.active?.name ?? "")
                         } label: {
-                            SettingsLabel(title: "Profiles", systemImage: "person.2.fill", color: accentShades[1].shade.color)
+                            SettingsLabel(title: "Spaces", systemImage: "person.2.fill", color: accentShades[1].shade.color)
                         }
                     }
                 } header: {
-                    Text("Profile")
+                    Text("Space")
                 } footer: {
-                    Text("Create, switch and delete profiles, members and their incomes.")
+                    Text("Create, switch and delete spaces, members and their incomes.")
                 }
                 security
                 backupSection
@@ -130,8 +130,8 @@ struct SettingsView: View {
                 }
             } message: { profiles in
                 profiles.count == 1
-                    ? Text("It holds 1 profile. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
-                    : Text("It holds \(profiles.count) profiles. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
+                    ? Text("It holds 1 space. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
+                    : Text("It holds \(profiles.count) spaces. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
             }
             .alert("Backup Imported", isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil } }), presenting: summary) { _ in
                 Button("OK", role: .cancel) {}
@@ -187,7 +187,7 @@ struct SettingsView: View {
         } header: {
             Text("Data")
         } footer: {
-            Text("One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and merges the others entry by entry, including entries deleted in the backup.")
+            Text("One file with every space and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new spaces and merges the others entry by entry, including entries deleted in the backup.")
         }
     }
 

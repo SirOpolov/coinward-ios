@@ -21,7 +21,7 @@ func decodeProfile(_ data: Data) throws -> Profile {
 /// a profile of a newer app version, which must not be read or overwritten here.
 func migrate(_ profile: Profile) throws -> Profile {
     guard profile.version <= profileVersion else {
-        throw StorageError(message: tr("A profile was saved by a newer version of Coinward. Update the app to open it."))
+        throw StorageError(message: tr("A space was saved by a newer version of Coinward. Update the app to open it."))
     }
     var result = profile
     if result.version < 2 {
@@ -128,7 +128,7 @@ final class Store {
     func update(_ id: UUID, _ change: (inout Profile) -> Void) -> Bool {
         guard var copy = profile(id) else { return false }
         guard !isLocked(copy, today: isoDay(.now)) else {
-            error = tr("This profile ended on \(longDayName(copy.expires ?? "")). Unlock it to make changes.")
+            error = tr("This space ended on \(longDayName(copy.expires ?? "")). Unlock it to make changes.")
             return false
         }
         change(&copy)

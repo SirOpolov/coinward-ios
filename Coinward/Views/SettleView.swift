@@ -15,7 +15,7 @@ struct SettleView: View {
                 if let profile = store.profile(profileId) {
                     list(profile)
                 } else {
-                    ContentUnavailableView("Profile not found", systemImage: "person.2")
+                    ContentUnavailableView("Space not found", systemImage: "person.2")
                 }
             }
             .navigationTitle("Settle Up")
@@ -110,7 +110,7 @@ struct TransferView: View {
         if let profile = store.profile(profileId) {
             content(profile)
         } else {
-            ContentUnavailableView("Profile not found", systemImage: "person.2")
+            ContentUnavailableView("Space not found", systemImage: "person.2")
         }
     }
 

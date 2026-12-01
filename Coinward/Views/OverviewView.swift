@@ -178,13 +178,13 @@ struct OverviewView: View {
 
     private var profileMenu: some View {
         Menu {
-            Picker("Profile", selection: Binding(get: { profile.id }, set: { store.activeId = $0 })) {
+            Picker("Space", selection: Binding(get: { profile.id }, set: { store.activeId = $0 })) {
                 ForEach(store.profiles) { item in
                     Text(verbatim: item.name).tag(item.id)
                 }
             }
         } label: {
-            Label("Switch Profile", systemImage: "person.crop.circle")
+            Label("Switch Space", systemImage: "person.crop.circle")
         }
     }
 }
