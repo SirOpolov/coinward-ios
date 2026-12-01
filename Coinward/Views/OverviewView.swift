@@ -254,7 +254,7 @@ struct StatGrid: View {
     }
 }
 
-/// One number on a card with its symbol in a coloured bubble and a soft wash of its colour from the top corner.
+/// One number on a flat card with its symbol in a coloured bubble and a thin border in its colour.
 struct StatTile: View {
     let title: LocalizedStringKey
     let systemImage: String
