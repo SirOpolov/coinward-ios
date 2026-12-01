@@ -55,7 +55,7 @@ struct ProfileDetailView: View {
             }
             Section {
                 ForEach(profile.members) { item in
-                    let removable = !readOnly && profile.members.count > 1 && !isInSplits(item.id, profile)
+                    let removable = !readOnly && item.id != defaultMember(profile)?.id
                     Button {
                         member = item
                     } label: {
@@ -110,9 +110,7 @@ struct ProfileDetailView: View {
             } header: {
                 Text("Members")
             } footer: {
-                if hasSplits(profile) {
-                    Text("Members who share costs stay until their costs are deleted.")
-                } else if income > 0 {
+                if income > 0 {
                     Text("Together \(formatCents(income, currency: profile.currency)) per month. Incomes count in every month.")
                 } else {
                     Text("Incomes count in every month. Trip friends who only share costs need none.")
@@ -160,8 +158,8 @@ struct ProfileDetailView: View {
                     changed += 1
                 }
             }
-        } message: { _ in
-            Text("Payments of this member stay in the profile without a payer.")
+        } message: { item in
+            Text(verbatim: removeWarning(item, profile))
         }
         .confirmationDialog("Delete this profile?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete \(profile.name)", role: .destructive) {

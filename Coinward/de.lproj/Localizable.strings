@@ -220,7 +220,6 @@
 "Link" = "Link";
 "Lock with %@" = "Mit %@ sperren";
 "Mark as Paid" = "Als bezahlt markieren";
-"Members who share costs stay until their costs are deleted." = "Mitglieder, die Kosten teilen, bleiben, bis ihre Kosten gelöscht sind.";
 "Month" = "Monat";
 "New Cost" = "Neue Kosten";
 "New Payment Method" = "Neue Zahlungsmethode";
@@ -376,3 +375,6 @@
 "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent." = "Trag im Tab Ausgabe ein, was du ausgibst oder was reinkommt. Der Ring zeigt jeden Monat: Ausgaben, gespart, übrig oder überzogen.";
 "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash." = "Auf einer Reise oder im Haushalt teilt ihr Kosten und gleicht mit PayPal, Überweisung oder bar aus.";
 "Out per month" = "Ausgaben pro Monat";
+"Costs and transfers with %@: %lld." = "Kosten und Ausgleiche mit %@: %lld.";
+"Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone." = "Kosten, die das Mitglied bezahlt hat, und seine Ausgleiche werden gelöscht, sein Anteil wird aus den übrigen Kosten herausgenommen. Die Salden ändern sich. Das lässt sich nicht rückgängig machen.";
+"You stay in the profile. To remove yourself, delete the profile." = "Du bleibst im Profil. Um dich selbst zu entfernen, lösche das Profil.";

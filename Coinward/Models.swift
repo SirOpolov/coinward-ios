@@ -205,23 +205,40 @@ func saveMember(_ member: Member, in profile: inout Profile) {
     upsert(member, in: &profile.members)
 }
 
-/// True when the member paid or shares a cost, or sent or received a settlement. Such a member cannot be removed,
-/// because the balances of everyone else depend on it.
-func isInSplits(_ id: UUID, _ profile: Profile) -> Bool {
-    profile.costs.contains { $0.paidBy == id || $0.between.contains(id) || $0.split?[id.uuidString] != nil }
-        || profile.settlements.contains { $0.from == id || $0.to == id }
+/// True when the member paid or shares the cost.
+func isInCost(_ id: UUID, _ cost: Cost) -> Bool {
+    cost.paidBy == id || cost.between.contains(id) || cost.split?[id.uuidString] != nil
 }
 
-/// True when the profile has split costs or settlements, so balances exist and members in them cannot be removed.
+/// How many costs the member paid or shares and how many settlements they sent or received. Shown before the member
+/// is removed, because removing deletes or changes all of them.
+func memberUsage(_ id: UUID, _ profile: Profile) -> (costs: Int, settlements: Int) {
+    (profile.costs.filter { isInCost(id, $0) }.count, profile.settlements.filter { $0.from == id || $0.to == id }.count)
+}
+
+/// True when the profile has split costs or settlements, so balances exist.
 func hasSplits(_ profile: Profile) -> Bool {
     !profile.costs.isEmpty || !profile.settlements.isEmpty
 }
 
-/// Removes a member unless it is the last one or part of split costs. Payments paid by the member keep their amount
-/// but lose the payer.
+/// Removes a member and every trace of it, never you (`defaultMember`): removing yourself means deleting the profile.
+/// Costs the member paid and settlements from or to it are deleted. In costs it shares, its share is taken out of
+/// the amount, a cost left without sharers or amount is deleted. Payments paid by the member keep their amount but
+/// lose the payer.
 func removeMember(_ id: UUID, from profile: inout Profile) {
-    guard profile.members.count > 1, !isInSplits(id, profile) else { return }
+    guard profile.members.contains(where: { $0.id == id }), id != defaultMember(profile)?.id else { return }
     profile.members.removeAll { $0.id == id }
+    profile.costs = profile.costs.compactMap { cost in
+        guard isInCost(id, cost) else { return cost }
+        guard cost.paidBy != id else { return nil }
+        var changed = cost
+        changed.amount -= shares(cost)[id] ?? 0
+        changed.between.removeAll { $0 == id }
+        changed.split?[id.uuidString] = nil
+        let sharesLeft = changed.split.map { !$0.isEmpty } ?? !changed.between.isEmpty
+        return changed.amount > 0 && sharesLeft ? changed : nil
+    }
+    profile.settlements.removeAll { $0.from == id || $0.to == id }
     for index in profile.payments.indices where profile.payments[index].memberId == id {
         profile.payments[index].memberId = nil
     }

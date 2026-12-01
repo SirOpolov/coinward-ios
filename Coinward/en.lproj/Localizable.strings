@@ -220,7 +220,6 @@
 "Link" = "Link";
 "Lock with %@" = "Lock with %@";
 "Mark as Paid" = "Mark as Paid";
-"Members who share costs stay until their costs are deleted." = "Members who share costs stay until their costs are deleted.";
 "Month" = "Month";
 "New Cost" = "New Cost";
 "New Payment Method" = "New Payment Method";
@@ -376,3 +375,6 @@
 "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent." = "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent.";
 "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash." = "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash.";
 "Out per month" = "Out per month";
+"Costs and transfers with %@: %lld." = "Costs and transfers with %@: %lld.";
+"Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone." = "Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone.";
+"You stay in the profile. To remove yourself, delete the profile." = "You stay in the profile. To remove yourself, delete the profile.";

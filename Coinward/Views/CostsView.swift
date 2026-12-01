@@ -8,6 +8,7 @@ struct CostsView: View {
     @State private var form: Cost?
     @State private var deleting: Cost?
     @State private var member: Member?
+    @State private var removing: Member?
     @State private var settling = false
     @State private var changed = 0
 
@@ -56,6 +57,21 @@ struct CostsView: View {
                             Text("One transfer settles everything.")
                         } else {
                             Text("\(open.count) transfers settle everything.")
+                        }
+                    }
+                }
+                if profile.costs.isEmpty && settlements.isEmpty && profile.members.count > 1 {
+                    Section {
+                        ContentUnavailableView {
+                            Label("No Costs", systemImage: "person.2")
+                        } description: {
+                            Text("Add what someone paid for the group. Coinward works out who owes whom.")
+                        } actions: {
+                            Button("New Cost") {
+                                form = newCost()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(readOnly)
                         }
                     }
                 }
@@ -127,6 +143,9 @@ struct CostsView: View {
                         Text("Swipe to undo a transfer that was marked as paid by mistake.")
                     }
                 }
+                if profile.members.count > 1 {
+                    membersSection(readOnly: readOnly)
+                }
             }
             .navigationTitle("Costs")
             .toolbar {
@@ -138,31 +157,17 @@ struct CostsView: View {
                 }
             }
             .overlay {
-                if profile.costs.isEmpty && settlements.isEmpty {
-                    if profile.members.count < 2 {
-                        ContentUnavailableView {
-                            Label("Split Costs", systemImage: "person.2")
-                        } description: {
-                            Text("Add the people you share costs with, like friends on a trip or your flatmates.")
-                        } actions: {
-                            Button("Add Member") {
-                                member = Member(color: nextColor(profile.members.map(\.color)))
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(readOnly)
+                if profile.costs.isEmpty && settlements.isEmpty && profile.members.count < 2 {
+                    ContentUnavailableView {
+                        Label("Split Costs", systemImage: "person.2")
+                    } description: {
+                        Text("Add the people you share costs with, like friends on a trip or your flatmates.")
+                    } actions: {
+                        Button("Add Member") {
+                            member = Member(color: nextColor(profile.members.map(\.color)))
                         }
-                    } else {
-                        ContentUnavailableView {
-                            Label("No Costs", systemImage: "person.2")
-                        } description: {
-                            Text("Add what someone paid for the group. Coinward works out who owes whom.")
-                        } actions: {
-                            Button("New Cost") {
-                                form = newCost()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(readOnly)
-                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(readOnly)
                     }
                 }
             }
@@ -176,7 +181,7 @@ struct CostsView: View {
                 }
             }
             .sheet(item: $member) { item in
-                MemberForm(member: item, isNew: true, currency: profile.currency) { saved in
+                MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
                     if store.update(profile.id, { saveMember(saved, in: &$0) }) {
                         changed += 1
                     }
@@ -192,7 +197,68 @@ struct CostsView: View {
             } message: { _ in
                 Text("The balances are worked out again without it.")
             }
+            .confirmationDialog("Remove this member?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { item in
+                Button("Remove \(item.name)", role: .destructive) {
+                    if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
+                        changed += 1
+                    }
+                }
+            } message: { item in
+                Text(verbatim: removeWarning(item, profile))
+            }
             .sensoryFeedback(.success, trigger: changed)
+        }
+    }
+
+    /// Every member: tap to edit, swipe to remove anyone but you, and a row to add one.
+    private func membersSection(readOnly: Bool) -> some View {
+        Section {
+            ForEach(profile.members) { item in
+                let removable = !readOnly && item.id != defaultMember(profile)?.id
+                Button {
+                    member = item
+                } label: {
+                    MemberRow(member: item, currency: profile.currency)
+                }
+                .tint(Color.primary)
+                .disabled(readOnly)
+                .swipeActions {
+                    if removable {
+                        Button {
+                            removing = item
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                        .tint(Color.red)
+                    }
+                }
+                .contextMenu {
+                    if !readOnly {
+                        Button {
+                            member = item
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
+                        }
+                    }
+                    if removable {
+                        Button(role: .destructive) {
+                            removing = item
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                }
+            }
+            Button {
+                member = Member(color: nextColor(profile.members.map(\.color)))
+            } label: {
+                Label("Add Member", systemImage: "person.badge.plus")
+            }
+            .disabled(readOnly)
+        } header: {
+            Text("Members")
+        } footer: {
+            Text("You stay in the profile. To remove yourself, delete the profile.")
         }
     }
 
@@ -206,6 +272,14 @@ struct CostsView: View {
             changed += 1
         }
     }
+}
+
+/// The message before a member is removed: what happens to their payments, or to their costs and transfers.
+func removeWarning(_ member: Member, _ profile: Profile) -> String {
+    let usage = memberUsage(member.id, profile)
+    let count = usage.costs + usage.settlements
+    guard count > 0 else { return tr("Payments of this member stay in the profile without a payer.") }
+    return tr("Costs and transfers with \(member.name): \(count).") + " " + tr("Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone.")
 }
 
 /// The name of a member in a profile, "Unknown" for an id without a member.

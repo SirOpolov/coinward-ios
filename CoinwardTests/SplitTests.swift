@@ -259,24 +259,60 @@ final class SplitTests: XCTestCase {
         XCTAssertEqual(costErrors(cost(0, paidBy: a, between: [], split: [:])), [.noAmount, .noSharers])
     }
 
-    func testMembersInSplitsCannotBeRemoved() {
-        let members = [Member(id: a, name: "Anna"), Member(id: b, name: "Ben"), Member(id: c, name: "Cleo"), Member(id: d, name: "Dan")]
-        var profile = Profile(name: "Trip", members: members, costs: [cost(1000, paidBy: a, between: [b])], settlements: [settle(c, a, 100)])
-        XCTAssertTrue(isInSplits(a, profile))
-        XCTAssertTrue(isInSplits(b, profile))
-        XCTAssertTrue(isInSplits(c, profile))
-        XCTAssertFalse(isInSplits(d, profile))
-        for id in [a, b, c] {
-            removeMember(id, from: &profile)
-        }
-        XCTAssertEqual(profile.members.count, 4)
-        removeMember(d, from: &profile)
-        XCTAssertEqual(profile.members.map(\.id), [a, b, c])
+    private var members: [Member] {
+        [Member(id: a, name: "Anna", isYou: true), Member(id: b, name: "Ben"), Member(id: c, name: "Cleo"), Member(id: d, name: "Dan")]
     }
 
-    func testMemberInACustomSplitOnlyCannotBeRemoved() {
-        let members = [Member(id: a, name: "Anna"), Member(id: b, name: "Ben")]
-        let profile = Profile(name: "Trip", members: members, costs: [Cost(name: "Odd", amount: 100, date: "2026-05-01", paidBy: a, between: [], split: [b.uuidString: 100])])
-        XCTAssertTrue(isInSplits(b, profile))
+    func testMemberUsage() {
+        let profile = Profile(name: "Trip", members: members, costs: [cost(1000, paidBy: a, between: [b]), cost(600, paidBy: a, between: [a, b, c])], settlements: [settle(c, a, 100)])
+        XCTAssertEqual(memberUsage(a, profile).costs, 2)
+        XCTAssertEqual(memberUsage(a, profile).settlements, 1)
+        XCTAssertEqual(memberUsage(b, profile).costs, 2)
+        XCTAssertEqual(memberUsage(c, profile).costs, 1)
+        XCTAssertEqual(memberUsage(d, profile).costs, 0)
+        XCTAssertEqual(memberUsage(d, profile).settlements, 0)
+    }
+
+    func testRemovingAMemberDeletesTheCostsTheyPaidAndTheirSettlements() {
+        var profile = Profile(name: "Trip", members: members, costs: [cost(900, paidBy: b, between: [a, b, c]), cost(600, paidBy: a, between: [a, c])], settlements: [settle(b, a, 100), settle(c, a, 50)])
+        removeMember(b, from: &profile)
+        XCTAssertEqual(profile.members.map(\.id), [a, c, d])
+        XCTAssertEqual(profile.costs.map(\.amount), [600])
+        XCTAssertEqual(profile.settlements.map(\.from), [c])
+        XCTAssertEqual(memberUsage(b, profile).costs, 0)
+    }
+
+    func testRemovingAMemberTakesTheirShareOutOfAnEqualSplit() {
+        var profile = Profile(name: "Trip", members: members, costs: [cost(900, paidBy: a, between: [a, b, c])])
+        removeMember(b, from: &profile)
+        XCTAssertEqual(profile.costs[0].amount, 600)
+        XCTAssertEqual(profile.costs[0].between, [a, c])
+        XCTAssertEqual(shares(profile.costs[0]), [a: 300, c: 300])
+        XCTAssertEqual(balances(profile.costs, profile.settlements).values.reduce(0, +), 0)
+    }
+
+    func testRemovingAMemberTakesTheirShareOutOfACustomSplit() {
+        var profile = Profile(name: "Trip", members: members, costs: [cost(1000, paidBy: a, between: [a, b, c], split: [a: 200, b: 500, c: 300])])
+        removeMember(b, from: &profile)
+        XCTAssertEqual(profile.costs[0].amount, 500)
+        XCTAssertEqual(shares(profile.costs[0]), [a: 200, c: 300])
+        XCTAssertEqual(costErrors(profile.costs[0]), [])
+    }
+
+    func testRemovingTheOnlySharerDeletesTheCost() {
+        var profile = Profile(name: "Trip", members: members, costs: [cost(1000, paidBy: a, between: [b]), cost(100, paidBy: a, between: [], split: [c: 100])])
+        removeMember(b, from: &profile)
+        removeMember(c, from: &profile)
+        XCTAssertEqual(profile.costs, [])
+    }
+
+    func testYouAreNeverRemoved() {
+        var profile = Profile(name: "Trip", members: [Member(id: b, name: "Ben"), Member(id: a, name: "Anna", isYou: true)], costs: [cost(1000, paidBy: a, between: [a, b])])
+        removeMember(a, from: &profile)
+        XCTAssertEqual(profile.members.map(\.id), [b, a])
+        XCTAssertEqual(profile.costs.count, 1)
+        removeMember(b, from: &profile)
+        XCTAssertEqual(profile.members.map(\.id), [a])
+        XCTAssertEqual(profile.costs.map(\.amount), [500])
     }
 }
