@@ -73,6 +73,7 @@ struct PaymentFields: View {
     var amountFocus: FocusState<Bool>.Binding
     let errors: [FormError]
     var allowsRepeat = true
+    @Environment(Store.self) private var store
 
     var body: some View {
         Section {
@@ -103,7 +104,7 @@ struct PaymentFields: View {
                 Picker(draft.incoming ? LocalizedStringKey("Received by") : LocalizedStringKey("Paid by"), selection: $draft.memberId) {
                     ForEach(profile.members) { member in
                         Label {
-                            Text(verbatim: member.name)
+                            Text(verbatim: memberTitle(member, username: store.account.username))
                         } icon: {
                             Image(systemName: "circle.fill")
                                 .foregroundStyle(memberColor(member.color))

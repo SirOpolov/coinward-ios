@@ -130,7 +130,7 @@ struct MemberRow: View {
             Avatar(member: member)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(verbatim: member.name)
+                    MemberName(member: member)
                     if member.isYou == true {
                         YouBadge()
                     }

@@ -295,7 +295,7 @@ struct BalanceRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Avatar(member: member)
-            Text(verbatim: member.name)
+            MemberName(member: member)
             if member.isYou == true {
                 YouBadge()
             }
@@ -379,6 +379,7 @@ struct CostForm: View {
     let isNew: Bool
     let onSave: (Cost) -> Void
     let onDelete: (() -> Void)?
+    @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
     @State private var draft: CostDraft
@@ -421,7 +422,7 @@ struct CostForm: View {
                     Picker("Paid by", selection: $draft.paidBy) {
                         ForEach(profile.members) { member in
                             Label {
-                                Text(verbatim: member.name)
+                                Text(verbatim: memberTitle(member, username: store.account.username))
                             } icon: {
                                 Image(systemName: "circle.fill")
                                     .foregroundStyle(memberColor(member.color))
@@ -507,7 +508,7 @@ struct CostForm: View {
                         .font(.title3)
                         .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     Avatar(member: member, size: 28)
-                    Text(verbatim: member.name)
+                    MemberName(member: member)
                         .foregroundStyle(Color.primary)
                 }
                 .contentShape(.rect)

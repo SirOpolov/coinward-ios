@@ -134,4 +134,15 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(typedAmount(centsText(1250), separator: ","), "12,50")
         XCTAssertEqual(typedAmount(centsText(1200), separator: ","), "12")
     }
+
+    func testMemberTitle() {
+        let anna = Member(name: "Anna")
+        XCTAssertEqual(memberTitle(anna, username: "sam"), "Anna")
+        let you = Member(name: "Sam", isYou: true)
+        XCTAssertEqual(memberTitle(you, username: "samc"), "Sam [samc]")
+        XCTAssertEqual(memberTitle(you, username: nil), "Sam")
+        XCTAssertEqual(memberTitle(you, username: "  "), "Sam")
+        XCTAssertEqual(memberTitle(Member(name: "You", isYou: true), username: "samc"), "samc [samc]")
+        XCTAssertEqual(memberTitle(Member(name: "", isYou: true), username: "samc"), "samc [samc]")
+    }
 }

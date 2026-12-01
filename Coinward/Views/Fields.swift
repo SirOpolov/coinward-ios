@@ -323,3 +323,13 @@ struct SettingsLabel: View {
 func isShowing<T: Identifiable>(_ item: Binding<T?>, _ id: T.ID) -> Binding<Bool> {
     Binding(get: { item.wrappedValue?.id == id }, set: { if !$0 { item.wrappedValue = nil } })
 }
+
+/// A user's name as `memberTitle` shows it, with the account username for you.
+struct MemberName: View {
+    let member: Member
+    @Environment(Store.self) private var store
+
+    var body: some View {
+        Text(verbatim: memberTitle(member, username: store.account.username))
+    }
+}
