@@ -61,8 +61,8 @@ func demoProfile(today: Date) -> Profile {
     let plan = Plan(name: "Living costs", startMonth: start, entries: [
         Entry(name: "Rent", kind: .spending, category: "Home", amount: 90_000),
         Entry(name: "Groceries", kind: .spending, category: "Food", amount: 30_000),
-        Entry(name: "Insurance", kind: .spending, category: "Home", amount: 8_000),
-        Entry(name: "ETF", kind: .saving, amount: 20_000),
+        Entry(name: "Insurance", kind: .spending, category: "Home", amount: 8_000, memberId: alex.id),
+        Entry(name: "ETF", kind: .saving, amount: 20_000, memberId: you.id),
     ])
     let payments = [
         Payment(name: "Gym", amount: 3_000, date: day(start, 1), every: 1, memberId: you.id, category: "Sport"),
