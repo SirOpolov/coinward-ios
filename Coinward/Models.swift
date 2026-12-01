@@ -13,10 +13,29 @@ struct Profile: Codable, Identifiable, Hashable {
     /// ISO date "YYYY-MM-DD" after which the profile is locked.
     var expires: String?
     var updatedAt = Date.now
+    /// The format of the stored file, `profileVersion` for everything this app writes, 1 for files from before.
+    var version = profileVersion
+    /// Records removed from the profile, so a merge with an older copy does not bring them back.
+    var deletions: [Deletion]?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt
+        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions
     }
+}
+
+/// The file format this app writes. Files with a higher version come from a newer app and are not read, so they are
+/// never overwritten with less than they hold.
+let profileVersion = 2
+
+/// A record that was removed from a profile at `at`.
+struct Deletion: Codable, Hashable {
+    var id: UUID
+    var at: Date
+}
+
+/// A record of a profile that knows when it was last changed. Nil means before this was tracked.
+protocol Stamped: Identifiable, Hashable where ID == UUID {
+    var updatedAt: Date? { get set }
 }
 
 extension Profile {
@@ -33,6 +52,8 @@ extension Profile {
         settlements = try container.decodeIfPresent([Settlement].self, forKey: .settlements) ?? []
         expires = try container.decodeIfPresent(String.self, forKey: .expires)
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
+        version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        deletions = try container.decodeIfPresent([Deletion].self, forKey: .deletions)
     }
 }
 
@@ -45,9 +66,10 @@ struct Member: Codable, Identifiable, Hashable {
     var incomes: [NamedIncome]?
     var methods: [PayMethod]?
     var isYou: Bool?
+    var updatedAt: Date?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, color, income, incomes, methods, isYou
+        case id, name, color, income, incomes, methods, isYou, updatedAt
     }
 }
 
@@ -62,6 +84,7 @@ extension Member {
         incomes = try container.decodeIfPresent([NamedIncome].self, forKey: .incomes)
         methods = try container.decodeIfPresent([PayMethod].self, forKey: .methods)
         isYou = try container.decodeIfPresent(Bool.self, forKey: .isYou)
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
     }
 }
 
@@ -79,9 +102,10 @@ struct Plan: Codable, Identifiable, Hashable {
     var startMonth = ""
     var endMonth: String?
     var entries: [Entry] = []
+    var updatedAt: Date?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, startMonth, endMonth, entries
+        case id, name, startMonth, endMonth, entries, updatedAt
     }
 }
 
@@ -94,6 +118,7 @@ extension Plan {
         startMonth = try container.decodeIfPresent(String.self, forKey: .startMonth) ?? ""
         endMonth = try container.decodeIfPresent(String.self, forKey: .endMonth)
         entries = try container.decodeIfPresent([Entry].self, forKey: .entries) ?? []
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt)
     }
 }
 
@@ -178,6 +203,7 @@ struct Payment: Codable, Identifiable, Hashable {
     var isIncoming: Bool?
     /// Months ("YYYY-MM") in which a recurring payment is not due, because only that occurrence was deleted.
     var skips: [String]?
+    var updatedAt: Date?
 
     /// The amount as it changes what is left: negative for money out, positive for money in.
     var signedAmount: Int {
@@ -195,6 +221,7 @@ struct Cost: Codable, Identifiable, Hashable {
     var paidBy = UUID()
     var between: [UUID] = []
     var split: [String: Int]?
+    var updatedAt: Date?
 }
 
 /// A transfer between two members that settles split costs.
@@ -204,6 +231,7 @@ struct Settlement: Codable, Identifiable, Hashable {
     var to = UUID()
     var amount = 0
     var date = ""
+    var updatedAt: Date?
 }
 
 /// A way a member can be paid. `value` is the PayPal.me, Revolut or Wise username, the IBAN, the link,
@@ -377,4 +405,92 @@ struct Account: Codable, Hashable {
     var isEmpty: Bool {
         [name, username, email, phone].allSatisfy { ($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } && photo == nil
     }
+}
+
+extension Member: Stamped {}
+extension Plan: Stamped {}
+extension Payment: Stamped {}
+extension Cost: Stamped {}
+extension Settlement: Stamped {}
+
+/// `new` with `now` as `updatedAt` on every record that is new or differs from its version in `old`.
+func stampRecords<T: Stamped>(_ new: [T], _ old: [T], at now: Date) -> [T] {
+    let previous = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    return new.map { item in
+        if var before = previous[item.id] {
+            before.updatedAt = item.updatedAt
+            if before == item {
+                return item
+            }
+        }
+        var changed = item
+        changed.updatedAt = now
+        return changed
+    }
+}
+
+/// The ids of the records in `old` that are no longer in `new`.
+func removedIds<T: Stamped>(_ new: [T], _ old: [T]) -> [UUID] {
+    let kept = Set(new.map(\.id))
+    return old.map(\.id).filter { !kept.contains($0) }
+}
+
+/// The profile with `now` on every record that changed since `old`, and a deletion for every record that is gone.
+/// A profile without a stored version stamps all of its records.
+func stamped(_ profile: Profile, since old: Profile?, at now: Date) -> Profile {
+    let before = old ?? Profile(id: profile.id)
+    var result = profile
+    result.members = stampRecords(profile.members, before.members, at: now)
+    result.plans = stampRecords(profile.plans, before.plans, at: now)
+    result.payments = stampRecords(profile.payments, before.payments, at: now)
+    result.costs = stampRecords(profile.costs, before.costs, at: now)
+    result.settlements = stampRecords(profile.settlements, before.settlements, at: now)
+    let removed = removedIds(profile.members, before.members) + removedIds(profile.plans, before.plans)
+        + removedIds(profile.payments, before.payments) + removedIds(profile.costs, before.costs)
+        + removedIds(profile.settlements, before.settlements)
+    if !removed.isEmpty {
+        result.deletions = (profile.deletions ?? []) + removed.map { Deletion(id: $0, at: now) }
+    }
+    return result
+}
+
+/// The records of both sides by id. The newer `updatedAt` wins, a tie goes to `preferIncoming`'s side, and a record
+/// deleted at or after its last change is left out.
+func mergeRecords<T: Stamped>(_ local: [T], _ incoming: [T], deletions: [Deletion], preferIncoming: Bool) -> [T] {
+    let ids = local.map(\.id) + incoming.map(\.id).filter { id in !local.contains { $0.id == id } }
+    return ids.compactMap { id in
+        let mine = local.first { $0.id == id }
+        let theirs = incoming.first { $0.id == id }
+        var chosen: T
+        if let mine, let theirs {
+            let a = mine.updatedAt ?? .distantPast
+            let b = theirs.updatedAt ?? .distantPast
+            chosen = b > a || (b == a && preferIncoming) ? theirs : mine
+        } else if let only = mine ?? theirs {
+            chosen = only
+        } else {
+            return nil
+        }
+        let deleted = deletions.contains { $0.id == id && $0.at >= (chosen.updatedAt ?? .distantPast) }
+        return deleted ? nil : chosen
+    }
+}
+
+/// Two copies of one profile merged record by record. Name, currency and end date come from the newer copy,
+/// deletions of both are kept, and the result carries the newer `updatedAt`.
+func mergeProfile(_ local: Profile, _ incoming: Profile) -> Profile {
+    let newer = incoming.updatedAt > local.updatedAt
+    var all: [Deletion] = []
+    for item in (local.deletions ?? []) + (incoming.deletions ?? []) where !all.contains(item) {
+        all.append(item)
+    }
+    var result = newer ? incoming : local
+    result.members = mergeRecords(local.members, incoming.members, deletions: all, preferIncoming: newer)
+    result.plans = mergeRecords(local.plans, incoming.plans, deletions: all, preferIncoming: newer)
+    result.payments = mergeRecords(local.payments, incoming.payments, deletions: all, preferIncoming: newer)
+    result.costs = mergeRecords(local.costs, incoming.costs, deletions: all, preferIncoming: newer)
+    result.settlements = mergeRecords(local.settlements, incoming.settlements, deletions: all, preferIncoming: newer)
+    result.deletions = all.isEmpty ? nil : all
+    result.version = profileVersion
+    return result
 }
