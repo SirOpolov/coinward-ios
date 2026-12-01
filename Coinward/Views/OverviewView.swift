@@ -90,7 +90,7 @@ struct OverviewView: View {
                         .accessibilityIdentifier("Payments of the month")
                     }
                 }
-                if !isYear && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
+                if !isYear && !isFuture(selected, now: isoMonth(.now)) && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
                     Section {
                         if monthTotals.carryIn > 0 {
                             AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
@@ -188,7 +188,7 @@ struct OverviewView: View {
                     .monospacedDigit()
                     .accessibilityAddTraits(.isHeader)
                 if !current {
-                    Button(isYear ? LocalizedStringKey("This Year") : LocalizedStringKey("This Month")) {
+                    Button(tr("Go to \(isYear ? String(yearMonth(isoMonth(.now))?.year ?? selectedYear) : monthName(isoMonth(.now)))")) {
                         withAnimation {
                             storedMonth = isoMonth(.now)
                         }
@@ -317,6 +317,7 @@ struct AmountRow: View {
 
 /// The twelve months of a year as small rings, each month on its own without carry. Tapping one selects it.
 /// The selected month gets the accent and a bold name, the current month a dot under its name, overspent months a red warning symbol.
+/// Months after the current one are dimmed with an empty ring.
 struct MonthGrid: View {
     let totals: YearTotals
     let currency: String
@@ -332,7 +333,7 @@ struct MonthGrid: View {
                 Button {
                     onSelect(item.month)
                 } label: {
-                    MonthCell(totals: item, currency: currency, isCurrent: item.month == current, isSelected: item.month == selected)
+                    MonthCell(totals: item, currency: currency, isCurrent: item.month == current, isSelected: item.month == selected, isFuture: isFuture(item.month, now: current))
                 }
                 .buttonStyle(.plain)
             }
@@ -346,6 +347,7 @@ struct MonthCell: View {
     let currency: String
     let isCurrent: Bool
     let isSelected: Bool
+    var isFuture = false
     @ScaledMetric(relativeTo: .caption) private var ringSize: CGFloat = 34
 
     var body: some View {
@@ -356,20 +358,21 @@ struct MonthCell: View {
                 Text(verbatim: shortMonthName(yearMonth(totals.month)?.month ?? 1))
                     .font(.footnote.weight(isSelected ? .bold : .medium))
                     .foregroundStyle(isSelected ? AnyShapeStyle(TintShapeStyle.tint) : AnyShapeStyle(HierarchicalShapeStyle.primary))
-                if state == .overspent {
+                if state == .overspent && !isFuture {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption2)
                         .foregroundStyle(Color.overspendText)
                 }
             }
-            RingArcs(geometry: ringGeometry(RingTotals(own)), lineWidth: ringSize * 0.18)
+            RingArcs(geometry: isFuture ? RingGeometry() : ringGeometry(RingTotals(own)), lineWidth: ringSize * 0.18)
                 .frame(width: ringSize, height: ringSize)
             Text(verbatim: state == .empty ? " " : formatCents(own.left, currency: currency))
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(own.left < 0 ? Color.overspendText : Color.secondary)
+                .foregroundStyle(own.left < 0 && !isFuture ? Color.overspendText : Color.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+                .opacity(isFuture ? 0.35 : 1)
             Circle()
                 .fill(isCurrent ? AnyShapeStyle(TintShapeStyle.tint) : AnyShapeStyle(Color.clear))
                 .frame(width: 5, height: 5)
@@ -387,7 +390,7 @@ struct MonthCell: View {
         .contentShape(.rect(cornerRadius: 14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: monthName(totals.month)))
-        .accessibilityValue(Text(verbatim: accessibilityText(state, own.left)))
+        .accessibilityValue(Text(verbatim: isFuture ? tr("Planned") + ", " + accessibilityText(state, own.left) : accessibilityText(state, own.left)))
         .accessibilityHint(Text("Shows this month above"))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
