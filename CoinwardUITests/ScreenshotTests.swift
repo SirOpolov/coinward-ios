@@ -64,7 +64,7 @@ final class ScreenshotTests: XCTestCase {
         }
         tab("Expense")
         sleep(1)
-        snap("08-expense-keyboard-\(suffix)")
+        snap("08-expense-opened-\(suffix)")
         hideKeyboard()
         snap("08b-expense-no-keyboard-\(suffix)")
         app.swipeUp()

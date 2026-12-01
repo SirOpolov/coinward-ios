@@ -19,7 +19,7 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
 - **Members.** Everyone in a profile with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
 - **Monthly plans.** Income, fixed costs and savings as single entries, each with its own start month and optional end month. Tap add, type the amount, Save. They count in every month they run.
-- **Expense tab.** The amount field opens with the keypad, type and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries.
+- **Expense tab.** Tap the amount, type it and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries.
 - **Amounts like a cash register.** Type only digits, the last two are the cents: 1, 2, 5, 0 gives 12,50. No cursor to move.
 - **Category suggestions.** The categories you already use show up as you type, most used first. A name you used before fills in its category.
 - **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime, a recurring payment also in a single month only.

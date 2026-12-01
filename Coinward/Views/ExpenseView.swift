@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The quickest way to log money out or in: the amount field is focused with the decimal pad open, the date is today
-/// and the payer is you, so typing the amount and tapping Add is enough. Below the input, the one-time entries of a
+/// The quickest way to log money out or in: the date is today and the payer is you, so tapping the amount, typing it
+/// and tapping Add is enough. The keyboard only opens when the amount field is tapped. Below the input, the one-time entries of a
 /// month, this month by default, sorted by date, amount or category.
 struct ExpenseView: View {
     let profile: Profile
@@ -124,7 +124,6 @@ struct ExpenseView: View {
             }
             .onAppear {
                 refresh()
-                focused = !readOnly
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background {
