@@ -33,7 +33,7 @@ extension RingTotals {
 /// One arc of a ring from `start` to `end`, both fractions of the full circle from 0 to 1.
 struct RingSegment: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
-        case overspendIn, spent, saved, left, overspent
+        case overspendIn, spent, saved, carried, left, overspent
     }
 
     var kind: Kind
@@ -55,11 +55,15 @@ struct RingGeometry: Equatable {
 /// The arcs of a single ring that shows where the money went.
 ///
 /// The money available is income plus carry in, the money used is overspend carried in, spending and saving.
-/// The full circle is the larger of both. The uses fill the circle in that order up to the money available,
-/// what is left stays green, and whatever was used beyond the money available is one red overspent arc at the end.
+/// The full circle is the larger of both. The uses fill the circle in that order up to the money available.
+/// What is left is split in two: money carried in from earlier months (grey) and fresh money that came in this
+/// month or year (green). Spending uses carried money first, so fresh money stays green until the carry is gone.
+/// Whatever was used beyond the money available is one red overspent arc at the end.
 /// Negative amounts count as zero, zero amounts get no arc, and a ring without any money has no arcs.
 func ringGeometry(_ totals: RingTotals) -> RingGeometry {
-    let available = max(totals.income, 0) + max(totals.carryIn, 0)
+    let income = max(totals.income, 0)
+    let carry = max(totals.carryIn, 0)
+    let available = income + carry
     let uses: [(RingSegment.Kind, Int)] = [
         (.overspendIn, max(totals.overspendIn, 0)),
         (.spent, max(totals.spent, 0)),
@@ -80,7 +84,9 @@ func ringGeometry(_ totals: RingTotals) -> RingGeometry {
     for (kind, amount) in uses {
         add(kind, min(amount, available - position))
     }
-    add(.left, available - used)
+    let carried = max(carry - used, 0)
+    add(.carried, carried)
+    add(.left, max(available - used, 0) - carried)
     add(.overspent, used - available)
     return RingGeometry(segments: segments)
 }
@@ -107,13 +113,24 @@ func ringSummary(_ totals: RingTotals, currency: String) -> String {
     return parts.joined(separator: ", ")
 }
 
+/// The arc of `kind`, or an empty arc where it would start when the ring has none of it.
+func ringArc(_ geometry: RingGeometry, _ kind: RingSegment.Kind) -> RingSegment {
+    if let segment = geometry.segments.first(where: { $0.kind == kind }) {
+        return segment
+    }
+    let order = RingSegment.Kind.allCases
+    let position = geometry.segments.last { order.firstIndex(of: $0.kind) ?? 0 < order.firstIndex(of: kind) ?? 0 }?.end ?? 0
+    return RingSegment(kind: kind, start: position, end: position)
+}
+
 /// The fill colour of a ring segment.
 func ringColor(_ kind: RingSegment.Kind) -> Color {
     switch kind {
     case .overspendIn: .carriedOverspend
     case .spent: .spending
     case .saved: .saving
-    case .left: .leftOver
+    case .carried: .leftOver
+    case .left: .income
     case .overspent: .overspend
     }
 }
@@ -124,12 +141,14 @@ func ringName(_ kind: RingSegment.Kind) -> String {
     case .overspendIn: tr("Overspend carried in")
     case .spent: tr("Spending")
     case .saved: tr("Saved")
-    case .left: tr("Left")
+    case .carried: tr("Carried in")
+    case .left: tr("New money")
     case .overspent: tr("Overspent")
     }
 }
 
-/// The drawn arcs of a ring without any text, starting at 12 o'clock on a faint full circle.
+/// The drawn arcs of a ring without any text, starting at 12 o'clock on a faint full circle. Every kind always has
+/// an arc, a missing one is collapsed where it would start, so changes animate as arcs growing and shrinking.
 struct RingArcs: View {
     let geometry: RingGeometry
     var lineWidth: CGFloat = 22
@@ -139,10 +158,11 @@ struct RingArcs: View {
         ZStack {
             Circle()
                 .stroke(Color.secondary.opacity(0.15), lineWidth: lineWidth)
-            ForEach(geometry.segments) { segment in
+            ForEach(RingSegment.Kind.allCases, id: \.self) { kind in
+                let segment = ringArc(geometry, kind)
                 Circle()
                     .trim(from: segment.start, to: max(segment.start, segment.end - spacing))
-                    .stroke(ringColor(segment.kind), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                    .stroke(ringColor(kind), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
             }
         }
         .padding(lineWidth / 2)
