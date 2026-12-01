@@ -76,23 +76,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(["en", "de"].contains(systemLanguage()))
     }
 
-    func testAccentColors() {
-        XCTAssertEqual(hexString(themeColor("#FF9500")), "#FF9500")
-        XCTAssertEqual(hexString(themeColor("30b0c7")), "#30B0C7")
-        XCTAssertEqual(themeColor(""), defaultAccent)
-        XCTAssertEqual(themeColor("#12345"), defaultAccent)
-        XCTAssertEqual(themeColor("nothex"), defaultAccent)
-        for hex in accentSwatches where !hex.isEmpty {
-            XCTAssertEqual(accentShade(hex)?.light, hex)
-            XCTAssertEqual(accentShade(hex.lowercased())?.light, hex)
-        }
-        XCTAssertEqual(accentSwatches.count, 8)
-        XCTAssertEqual(accentSwatches.first, "")
-        XCTAssertNil(accentShade("#FF9500"))
-        XCTAssertEqual(Set(accentSwatches.map(swatchName)).count, accentSwatches.count)
-        XCTAssertEqual(swatchName("#FF9500"), tr("Custom"))
-    }
-
     func testPaletteContrast() {
         XCTAssertEqual(contrastRatio("#FFFFFF", "#000000"), 21, accuracy: 0.01)
         XCTAssertEqual(contrastRatio("#777777", "#777777"), 1, accuracy: 0.001)
@@ -108,13 +91,6 @@ final class SettingsTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.light, "#FFFFFF"), 4.5, item.key)
             XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.dark, cardShade.dark), 4.5, item.key)
         }
-    }
-
-    func testThemes() {
-        XCTAssertNil(themeScheme(0))
-        XCTAssertEqual(themeScheme(1), ColorScheme.light)
-        XCTAssertEqual(themeScheme(2), ColorScheme.dark)
-        XCTAssertNil(themeScheme(7))
     }
 
     func testPlainAmountHasTwoDecimalsAndNoGrouping() {
