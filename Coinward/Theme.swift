@@ -86,7 +86,7 @@ let moneyShades: [(name: String, fill: Shade, text: Shade)] = [
     ("income", Shade(light: "#2E9E5B", dark: "#3DCB74"), Shade(light: "#1B7A43", dark: "#5DD68C")),
     ("spending", Shade(light: "#C98500", dark: "#F5B83D"), Shade(light: "#8A5A00", dark: "#FFC857")),
     ("saving", Shade(light: "#0E9384", dark: "#2DD4BF"), Shade(light: "#0B7468", dark: "#5EEAD4")),
-    ("left", Shade(light: "#C9C5D3", dark: "#4A4556"), Shade(light: "#3E3A48", dark: "#D9D5E2")),
+    ("left", Shade(light: "#C9C5D3", dark: "#BDB8C9"), Shade(light: "#3E3A48", dark: "#D9D5E2")),
     ("overspend", Shade(light: "#E5484D", dark: "#FF6369"), Shade(light: "#C2272D", dark: "#FF8A8F")),
     ("carry", Shade(light: "#3B82F6", dark: "#5EA0FF"), Shade(light: "#1D5FD0", dark: "#7FB3FF")),
     ("warning", Shade(light: "#C2620A", dark: "#FFA552"), Shade(light: "#A34F00", dark: "#FFB870")),
