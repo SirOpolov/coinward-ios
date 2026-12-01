@@ -108,7 +108,7 @@ struct SettingsView: View {
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("All data stays on this iPhone. No account on a server, no cloud.")
+                    Text("Your data is stored on this iPhone.")
                 }
             }
             .navigationTitle("Settings")

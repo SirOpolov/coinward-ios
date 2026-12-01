@@ -8,13 +8,12 @@
   <a href="https://github.com/SirOpolov/coinward-ios/releases/latest"><img src="https://img.shields.io/badge/download-latest-111111?style=flat-square" alt="Download"></a>
   <a href="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml"><img src="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/platform-iOS%2026-111111?style=flat-square" alt="iOS 26">
-  <img src="https://img.shields.io/badge/license-MIT-111111?style=flat-square" alt="MIT license">
   <a href="https://pay.msero.de"><img src="https://img.shields.io/badge/donate-PayPal-111111?style=flat-square&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
 </p>
 
 ---
 
-A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no third-party libraries. Your numbers stay on your phone.
+A small budget planner for iOS 26 built with SwiftUI, without third-party libraries.
 
 - **Welcome tour.** Four short pages on the first start explain plans, expenses, the overview and shared costs. Open it again from Settings.
 - **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
@@ -24,8 +23,8 @@ A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no t
 - **Amounts like a cash register.** Type only digits, the last two are the cents: 1, 2, 5, 0 gives 12,50. No cursor to move.
 - **Category suggestions.** The categories you already use show up as you type, most used first. A name you used before fills in its category.
 - **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime, a recurring payment also in a single month only.
-- **Overview.** Opens on the current month. One ring shows spending, saved, what is left and what was overspent, four tiles show income, spending, saved and left. Tap a month in the grid to see it at the top, or switch to the whole year. The choice stays when you switch tabs.
-- **Carry and overspend.** Each month shows only its own money. What earlier months left or overspent is listed separately and carries into the year.
+- **Overview.** Opens on the current month. One ring shows spending, saved, money carried in from earlier months in grey, new money of this month or year in green and what was overspent, four tiles show income, spending, saved and left. Tap a month in the grid to see it at the top, or switch to the whole year. The choice stays when you switch tabs.
+- **Carry and overspend.** What earlier months left or overspent carries into the next month and shows in the ring. Spending uses carried money first, so new money stays green.
 - **Month payments.** Fixed costs from your plans and every expense and money in by day.
 - **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up. Add, edit and remove members right there. Removing a member deletes the costs they paid and their transfers and takes their share out of the rest, after a warning.
 - **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
@@ -109,7 +108,3 @@ Buy me a coffee:
 <p align="center">
   <a href="https://pay.msero.de"><img src="https://img.shields.io/badge/Donate-PayPal-111111?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
 </p>
-
-## License
-
-[MIT](LICENSE)

@@ -318,7 +318,6 @@
 "Add Money In" = "Add Money In";
 "Add Photo" = "Add Photo";
 "Add Saving" = "Add Saving";
-"All data stays on this iPhone. No account on a server, no cloud." = "All data stays on this iPhone. No account on a server, no cloud.";
 "Automatic" = "Automatic";
 "Berry" = "Berry";
 "Best plus streak" = "Best plus streak";
@@ -370,7 +369,6 @@
 "Welcome Tour" = "Welcome Tour";
 "Welcome to Coinward" = "Welcome to Coinward";
 "Your Account" = "Your Account";
-"Plan your money month by month. Everything stays on this iPhone: no account on a server, no cloud, no ads." = "Plan your money month by month. Everything stays on this iPhone: no account on a server, no cloud, no ads.";
 "A plan holds your income, fixed costs like rent, and your savings. They count in every month the plan runs." = "A plan holds your income, fixed costs like rent, and your savings. They count in every month the plan runs.";
 "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent." = "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent.";
 "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash." = "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash.";
@@ -383,3 +381,6 @@
 "Only in %@" = "Only in %@";
 "Every Month" = "Every Month";
 "Remove it only from %@ or from every month it is due in." = "Remove it only from %@ or from every month it is due in.";
+"New money" = "New money";
+"Plan your money month by month." = "Plan your money month by month.";
+"Your data is stored on this iPhone." = "Your data is stored on this iPhone.";
