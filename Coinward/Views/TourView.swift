@@ -41,11 +41,15 @@ struct TourView: View {
                             Image(systemName: item.systemImage)
                                 .font(.system(size: 64))
                                 .foregroundStyle(item.color)
-                                .frame(width: 128, height: 128)
-                                .background(item.color.opacity(0.14), in: .circle)
+                                .frame(width: 140, height: 140)
+                                .background(.white.opacity(0.1), in: .circle)
+                                .overlay {
+                                    Circle()
+                                        .strokeBorder(item.color.opacity(0.6), lineWidth: 2)
+                                }
                                 .accessibilityHidden(true)
                             Text(item.title)
-                                .font(.largeTitle.bold())
+                                .font(.system(.largeTitle, design: .rounded, weight: .bold))
                                 .multilineTextAlignment(.center)
                                 .accessibilityAddTraits(.isHeader)
                             Text(item.text)
@@ -73,12 +77,15 @@ struct TourView: View {
             } label: {
                 Text(page < pages.count - 1 ? LocalizedStringKey("Next") : LocalizedStringKey("Get Started"))
                     .bold()
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(Shade(light: brandStops[1], dark: brandStops[1]).color)
+                    .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.white)
             .padding(24)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(BrandBackground().ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .sensoryFeedback(.selection, trigger: page)
     }
 }

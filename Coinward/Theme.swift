@@ -116,6 +116,40 @@ extension Color {
     static let carryText = money("carry").text.color
     static let warningText = money("warning").text.color
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
+    /// The background behind every list: a faint green in light mode, almost black green in dark mode.
+    static let appBackground = appBackgroundShade.color
+}
+
+/// The background behind every list in light and dark mode.
+let appBackgroundShade = Shade(light: "#EAF2EE", dark: "#020906")
+
+/// The stops of the Coinward gradient from deep green to turquoise. It looks the same in light and dark mode,
+/// so white text and the dark money shades always sit on it.
+let brandStops = ["#06261D", "#0B4D3B", "#0F7464"]
+
+/// The Coinward gradient behind the ring, the welcome screen and the tour.
+let brandGradient = LinearGradient(colors: brandStops.map { Shade(light: $0, dark: $0).color }, startPoint: .topLeading, endPoint: .bottomTrailing)
+
+/// The Coinward gradient with a soft light in the top corner, drawn in a rounded card or full screen.
+struct BrandBackground: View {
+    var cornerRadius: CGFloat = 0
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(brandGradient)
+            .overlay {
+                RadialGradient(colors: [Color.white.opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 320)
+                    .clipShape(.rect(cornerRadius: cornerRadius))
+            }
+    }
+}
+
+extension View {
+    /// The Coinward background behind a list or form instead of the system grey.
+    func brandBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Color.appBackground)
+    }
 }
 
 /// The colours of the settings symbols with their names. The first one is the Coinward brand green.

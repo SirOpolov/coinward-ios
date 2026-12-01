@@ -48,6 +48,7 @@ struct ProfilesView: View {
                 }
             }
         }
+        .brandBackground()
         .navigationTitle("Profiles")
         .navigationDestination(for: UUID.self) { id in
             ProfileDetailView(profileId: id)

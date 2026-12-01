@@ -104,6 +104,7 @@ struct ExpenseView: View {
                     }
                 }
             }
+            .brandBackground()
             .navigationTitle("Expense")
             .scrollDismissesKeyboard(.interactively)
             .keyboardDismiss()

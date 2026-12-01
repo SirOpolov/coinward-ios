@@ -76,6 +76,15 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(["en", "de"].contains(systemLanguage()))
     }
 
+    func testBrandGradientCarriesWhiteTextAndDarkMoneyColours() {
+        for stop in brandStops {
+            XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", stop), 4.5, stop)
+            for item in moneyShades where item.name != "left" {
+                XCTAssertGreaterThanOrEqual(contrastRatio(item.text.dark, stop), 3, "\(item.name) on \(stop)")
+            }
+        }
+    }
+
     func testPaletteContrast() {
         XCTAssertEqual(contrastRatio("#FFFFFF", "#000000"), 21, accuracy: 0.01)
         XCTAssertEqual(contrastRatio("#777777", "#777777"), 1, accuracy: 0.001)

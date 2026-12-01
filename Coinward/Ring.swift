@@ -185,7 +185,7 @@ struct RingView: View {
             RingArcs(geometry: ringGeometry(totals), lineWidth: lineWidth)
             VStack(spacing: 2) {
                 Text(verbatim: formatCents(over ? totals.overspent : totals.left, currency: currency))
-                    .font(.title2.bold())
+                    .font(.system(.title, design: .rounded, weight: .bold))
                     .foregroundStyle(over ? Color.overspendText : Color.primary)
                     .monospacedDigit()
                     .lineLimit(1)

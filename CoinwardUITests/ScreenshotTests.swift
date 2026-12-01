@@ -19,6 +19,21 @@ final class ScreenshotTests: XCTestCase {
         walk(suffix: "dark")
     }
 
+    func testFirstLaunch() {
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let suffix = appearance == .dark ? "dark" : "light"
+            app = XCUIApplication()
+            app.launchArguments = ["-demo", "YES", "-demoEmpty", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "NO"]
+            app.launch()
+            sleep(2)
+            snap("00-tour-first-\(suffix)")
+            tap(app.buttons["Skip"].firstMatch)
+            snap("00b-welcome-\(suffix)")
+            app.terminate()
+        }
+    }
+
     private func walk(suffix: String) {
         app = XCUIApplication()
         app.launchArguments = ["-demo", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
