@@ -145,4 +145,14 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(memberTitle(Member(name: "You", isYou: true), username: "samc"), "samc [samc]")
         XCTAssertEqual(memberTitle(Member(name: "", isYou: true), username: "samc"), "samc [samc]")
     }
+
+    func testCompletedAmountHasTwoDecimals() {
+        XCTAssertEqual(completedAmount("12", separator: ","), "12,00")
+        XCTAssertEqual(completedAmount("12,5", separator: ","), "12,50")
+        XCTAssertEqual(completedAmount("12.5", separator: ","), "12,50")
+        XCTAssertEqual(completedAmount("0", separator: "."), "0.00")
+        XCTAssertEqual(completedAmount("", separator: ","), "")
+        XCTAssertEqual(completedAmount("abc", separator: ","), "abc")
+        XCTAssertEqual(parseCents(completedAmount("1234,56", separator: ",")), 123_456)
+    }
 }
