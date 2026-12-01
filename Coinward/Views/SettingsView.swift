@@ -1,6 +1,12 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The screens pushed inside the Settings stack. All of them are resolved by one `navigationDestination` on the
+/// stack root, because value links whose destination sits on a pushed view are resolved unreliably.
+enum SettingsRoute: Hashable {
+    case account, profiles, profile(UUID)
+}
+
 /// The account, profiles, the app lock, backups, language and information about the app, in that order.
 struct SettingsView: View {
     @Environment(Store.self) private var store
@@ -25,16 +31,12 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    NavigationLink {
-                        AccountView()
-                    } label: {
+                    NavigationLink(value: SettingsRoute.account) {
                         AccountRow(account: store.account)
                     }
                 }
                 Section {
-                    NavigationLink {
-                        ProfilesView()
-                    } label: {
+                    NavigationLink(value: SettingsRoute.profiles) {
                         LabeledContent {
                             Text(verbatim: store.active?.name ?? "")
                         } label: {
@@ -87,6 +89,13 @@ struct SettingsView: View {
             }
             .brandBackground()
             .navigationTitle("Settings")
+            .navigationDestination(for: SettingsRoute.self) { route in
+                switch route {
+                case .account: AccountView()
+                case .profiles: ProfilesView()
+                case .profile(let id): ProfileDetailView(profileId: id)
+                }
+            }
             .sensoryFeedback(.success, trigger: changed)
             .sheet(isPresented: $touring) {
                 TourView {
