@@ -134,6 +134,13 @@ func amountText(_ cents: Int, separator: String = appLocale().decimalSeparator ?
     return String(cents / 100) + separator + String(format: "%02d", cents % 100)
 }
 
+/// The text of an amount field once editing ends: the same amount with two decimals, "12" gives "12,00" and "12,5"
+/// gives "12,50". Empty or unreadable text stays as it is.
+func completedAmount(_ text: String, separator: String = appLocale().decimalSeparator ?? ".") -> String {
+    guard !text.isEmpty, let cents = parseCents(text), cents >= 0 else { return text }
+    return String(cents / 100) + separator + String(format: "%02d", cents % 100)
+}
+
 /// The text of an amount field after a key press, as typed: digits and one decimal separator, shown as the
 /// separator of the app language, at most 2 decimals and 12 whole digits, no leading zeros. With "," and "." both
 /// in a pasted text, the last one is the decimal separator: "1.234,56" gives "1234,56".
