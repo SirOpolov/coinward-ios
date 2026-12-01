@@ -35,7 +35,22 @@ struct MonthField: View {
     }
 }
 
-/// A text field for an amount with the currency symbol behind it.
+/// A text field for an amount that fills like a cash register: digits shift in from the right, the number pad needs
+/// no decimal key and the cursor never has to move. `text` holds the amount as `parseCents` reads it.
+struct AmountInput: View {
+    let title: LocalizedStringKey
+    @Binding var text: String
+    var prompt = Text(verbatim: "0")
+
+    var body: some View {
+        TextField(title, text: Binding(get: { parseCents(text).map { amountText($0) } ?? text }, set: { text = shiftedAmount($0) }), prompt: prompt)
+            .keyboardType(.numberPad)
+            .multilineTextAlignment(.trailing)
+            .monospacedDigit()
+    }
+}
+
+/// An `AmountInput` with the currency symbol behind it.
 struct AmountField: View {
     let title: LocalizedStringKey
     @Binding var text: String
@@ -43,8 +58,7 @@ struct AmountField: View {
 
     var body: some View {
         HStack {
-            TextField(title, text: $text)
-                .keyboardType(.decimalPad)
+            AmountInput(title: title, text: $text, prompt: Text(title))
             Text(verbatim: currencySymbol(currency))
                 .foregroundStyle(.secondary)
         }

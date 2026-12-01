@@ -126,3 +126,17 @@ func plainAmount(_ cents: Int) -> String {
     formatter.maximumFractionDigits = 2
     return formatter.string(from: NSNumber(value: Double(cents) / 100)) ?? centsText(cents)
 }
+
+/// Cents as the text of an amount field, with two decimals and the decimal separator of the app language:
+/// "12,50" or "12.50". Empty for zero, so the field shows its "0" prompt.
+func amountText(_ cents: Int, separator: String = appLocale().decimalSeparator ?? ".") -> String {
+    guard cents > 0 else { return "" }
+    return String(cents / 100) + separator + String(format: "%02d", cents % 100)
+}
+
+/// The text of an amount field after a key press, like a cash register: only the digits count, the last two are
+/// the cents, so typing 1, 2, 5, 0 gives "12,50" and deleting a digit gives "1,25". At most 14 digits.
+func shiftedAmount(_ text: String, separator: String = appLocale().decimalSeparator ?? ".") -> String {
+    let digits = text.filter { $0.isASCII && $0.isNumber }.drop(while: { $0 == "0" })
+    return amountText(Int(digits.prefix(14)) ?? 0, separator: separator)
+}

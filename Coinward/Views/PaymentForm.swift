@@ -79,12 +79,9 @@ struct PaymentFields: View {
             }
             .pickerStyle(.segmented)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField("Amount", text: $draft.amount, prompt: Text(verbatim: "0"))
-                    .keyboardType(.decimalPad)
+                AmountInput(title: "Amount", text: $draft.amount)
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .foregroundStyle(draft.incoming ? Color.incomeText : Color.primary)
-                    .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
                     .focused(amountFocus)
                 Text(verbatim: currencySymbol(profile.currency))
                     .font(.system(.title, design: .rounded, weight: .semibold))

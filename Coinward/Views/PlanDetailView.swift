@@ -295,13 +295,8 @@ struct EntryForm: View {
                 Section {
                     TextField("Name", text: $entry.name)
                         .textInputAutocapitalization(.sentences)
-                    HStack {
-                        TextField("Amount per month", text: $amount)
-                            .keyboardType(.decimalPad)
-                            .focused($focused)
-                        Text(verbatim: currencySymbol(currency))
-                            .foregroundStyle(.secondary)
-                    }
+                    AmountField(title: "Amount per month", text: $amount, currency: currency)
+                        .focused($focused)
                     CategoryField(text: $category, suggestions: suggestions)
                 } footer: {
                     ErrorText(errors: touched || !isNew ? errors : [])
