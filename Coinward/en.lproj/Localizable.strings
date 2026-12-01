@@ -149,7 +149,6 @@
 "Saved all time" = "Saved all time";
 "Side job" = "Side job";
 "This is me" = "This is me";
-"This Year" = "This Year";
 "Together %@ per month. Incomes count in every month." = "Together %@ per month. Incomes count in every month.";
 "Together %@ per month." = "Together %@ per month.";
 "Undo" = "Undo";
@@ -298,7 +297,6 @@
 "Scope" = "Scope";
 "Shows this month above" = "Shows this month above";
 "Spending" = "Spending";
-"This Month" = "This Month";
 "Year" = "Year";
 "spending %@" = "spending %@";
 "%lld months" = "%lld months";
@@ -416,3 +414,5 @@
 "Overspent last month" = "Overspent last month";
 "Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left." = "Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.";
 "Last month spent more than there was. It is taken from this month and lowers Left." = "Last month spent more than there was. It is taken from this month and lowers Left.";
+"Go to %@" = "Go to %@";
+"Planned" = "Planned";

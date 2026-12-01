@@ -51,6 +51,15 @@ final class ScreenshotTests: XCTestCase {
         app.swipeDown()
         if tap(app.buttons["Year"]) {
             snap("04-overview-year-\(suffix)")
+            if tap(app.buttons["Next Year"]) {
+                snap("04b-overview-next-year-\(suffix)")
+                tap(app.buttons["Month"])
+                app.swipeUp()
+                snap("04c-future-month-\(suffix)")
+                app.swipeDown()
+                tap(app.buttons["Year"])
+                tap(app.buttons["Previous Year"])
+            }
             tap(app.buttons["Month"])
         }
         tab("Plans")

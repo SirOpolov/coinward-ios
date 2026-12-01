@@ -97,6 +97,11 @@ func monthsBetween(_ start: String, _ end: String) -> Int {
     monthIndex(end) - monthIndex(start)
 }
 
+/// Whether month `value` comes after month `now`, both "YYYY-MM".
+func isFuture(_ value: String, now: String) -> Bool {
+    monthIndex(value) > monthIndex(now)
+}
+
 /// "YYYY-MM" of a date in the Gregorian calendar and the current time zone.
 func isoMonth(_ date: Date) -> String {
     let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)

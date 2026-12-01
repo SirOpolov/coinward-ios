@@ -149,7 +149,6 @@
 "Saved all time" = "Insgesamt gespart";
 "Side job" = "Nebenjob";
 "This is me" = "Das bin ich";
-"This Year" = "Dieses Jahr";
 "Together %@ per month. Incomes count in every month." = "Zusammen %@ pro Monat. Einkommen zählen in jedem Monat.";
 "Together %@ per month." = "Zusammen %@ pro Monat.";
 "Undo" = "Widerrufen";
@@ -298,7 +297,6 @@
 "Scope" = "Zeitraum";
 "Shows this month above" = "Zeigt diesen Monat oben an";
 "Spending" = "Ausgaben";
-"This Month" = "Dieser Monat";
 "Year" = "Jahr";
 "spending %@" = "Ausgaben %@";
 "%lld months" = "%lld Monate";
@@ -416,3 +414,5 @@
 "Overspent last month" = "Im Vormonat überzogen";
 "Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left." = "Geld, das bis Ende des Vormonats nicht ausgegeben wurde, alle früheren Monate zusammen. Es geht in diesen Monat über und ist Teil von Übrig.";
 "Last month spent more than there was. It is taken from this month and lowers Left." = "Im Vormonat wurde mehr ausgegeben als da war. Das fehlt in diesem Monat und senkt Übrig.";
+"Go to %@" = "Zu %@";
+"Planned" = "Geplant";

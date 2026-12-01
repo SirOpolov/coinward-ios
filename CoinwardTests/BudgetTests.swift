@@ -42,6 +42,13 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(addMonths("2026-11", 14), "2028-01")
     }
 
+    func testIsFuture() {
+        XCTAssertFalse(isFuture("2026-12", now: "2026-12"))
+        XCTAssertFalse(isFuture("2026-11", now: "2026-12"))
+        XCTAssertTrue(isFuture("2027-01", now: "2026-12"))
+        XCTAssertFalse(isFuture("2025-12", now: "2026-01"))
+    }
+
     func testMonthsBetween() {
         XCTAssertEqual(monthsBetween("2025-11", "2026-02"), 3)
         XCTAssertEqual(monthsBetween("2026-02", "2025-11"), -3)
