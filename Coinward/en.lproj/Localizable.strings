@@ -374,3 +374,11 @@
 "New money" = "New money";
 "Plan your money month by month." = "Plan your money month by month.";
 "Your data is stored on this iPhone." = "Your data is stored on this iPhone.";
+"Add Recurring Payment" = "Add Recurring Payment";
+"Delete this entry?" = "Delete this entry?";
+"It is removed from every month it runs in." = "It is removed from every month it runs in.";
+"Counts in every month from start to end, both included." = "Counts in every month from start to end, both included.";
+"Salary" = "Salary";
+"Rent" = "Rent";
+"Emergency fund" = "Emergency fund";
+"Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months." = "Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months.";

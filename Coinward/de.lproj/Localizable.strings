@@ -374,3 +374,11 @@
 "New money" = "Neues Geld";
 "Plan your money month by month." = "Plane dein Geld Monat für Monat.";
 "Your data is stored on this iPhone." = "Deine Daten sind auf diesem iPhone gespeichert.";
+"Add Recurring Payment" = "Wiederkehrende Zahlung hinzufügen";
+"Delete this entry?" = "Diesen Eintrag löschen?";
+"It is removed from every month it runs in." = "Er wird aus jedem Monat entfernt, in dem er läuft.";
+"Counts in every month from start to end, both included." = "Zählt in jedem Monat von Start bis Ende, beide eingeschlossen.";
+"Salary" = "Gehalt";
+"Rent" = "Miete";
+"Emergency fund" = "Notgroschen";
+"Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months." = "Einkommen, Fixkosten und Sparbeträge zählen in jedem Monat von ihrem Start bis zu ihrem Ende. Wiederkehrende Zahlungen zählen an ihrem Tag, jeden Monat oder alle paar Monate.";
