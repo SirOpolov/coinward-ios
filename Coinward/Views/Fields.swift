@@ -68,17 +68,18 @@ struct AmountField: View {
     }
 }
 
-/// A coloured circle with the member's initials.
+/// A coloured circle with the initials of the member's shown name.
 struct Avatar: View {
     let member: Member
     var size: CGFloat = 32
+    @Environment(Store.self) private var store
 
     var body: some View {
         Circle()
             .fill(memberColor(member.color))
             .frame(width: size, height: size)
             .overlay {
-                Text(verbatim: initials(member.name))
+                Text(verbatim: initials(memberDisplayName(member, username: store.account.username)))
                     .font(.system(size: size * 0.4, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
             }

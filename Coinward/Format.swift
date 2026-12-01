@@ -177,7 +177,14 @@ func typedAmount(_ text: String, separator: String = appLocale().decimalSeparato
 func memberTitle(_ member: Member, username: String?) -> String {
     let account = (username ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     guard member.isYou == true, !account.isEmpty else { return member.name }
+    return "\(memberDisplayName(member, username: account)) [\(account)]"
+}
+
+/// The name part of `memberTitle`: your account username while your name is empty or still the default "You",
+/// otherwise the member's name.
+func memberDisplayName(_ member: Member, username: String?) -> String {
+    let account = (username ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     let name = member.name.trimmingCharacters(in: .whitespacesAndNewlines)
-    let shown = name.isEmpty || name == "You" || name == tr("You") ? account : name
-    return "\(shown) [\(account)]"
+    guard member.isYou == true, !account.isEmpty, name.isEmpty || name == "You" || name == tr("You") else { return member.name }
+    return account
 }

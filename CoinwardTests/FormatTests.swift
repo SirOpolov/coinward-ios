@@ -144,6 +144,9 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(memberTitle(you, username: "  "), "Sam")
         XCTAssertEqual(memberTitle(Member(name: "You", isYou: true), username: "samc"), "samc [samc]")
         XCTAssertEqual(memberTitle(Member(name: "", isYou: true), username: "samc"), "samc [samc]")
+        XCTAssertEqual(memberDisplayName(Member(name: "You", isYou: true), username: "samc"), "samc")
+        XCTAssertEqual(memberDisplayName(you, username: "samc"), "Sam")
+        XCTAssertEqual(memberDisplayName(Member(name: "You"), username: "samc"), "You")
     }
 
     func testCompletedAmountHasTwoDecimals() {
