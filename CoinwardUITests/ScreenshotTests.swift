@@ -79,6 +79,15 @@ final class ScreenshotTests: XCTestCase {
             snap("14-account-card-\(suffix)")
             back()
         }
+        if tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Spaces'")).firstMatch) || tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Profiles'")).firstMatch) {
+            snap("17-spaces-\(suffix)")
+            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Household'")).firstMatch) {
+                snap("18-space-detail-\(suffix)")
+                back()
+                snap("19-spaces-after-back-\(suffix)")
+            }
+            back()
+        }
         app.swipeUp()
         snap("12-settings-bottom-\(suffix)")
         if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Welcome Tour'")).firstMatch) {

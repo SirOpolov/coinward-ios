@@ -11,7 +11,7 @@ struct ProfilesView: View {
         List {
             ForEach(store.profiles) { profile in
                 let active = profile.id == store.active?.id
-                NavigationLink(value: profile.id) {
+                NavigationLink(value: SettingsRoute.profile(profile.id)) {
                     ProfileRow(profile: profile, isActive: active)
                 }
                 .swipeActions(edge: .leading) {
@@ -50,9 +50,6 @@ struct ProfilesView: View {
         }
         .brandBackground()
         .navigationTitle("Profiles")
-        .navigationDestination(for: UUID.self) { id in
-            ProfileDetailView(profileId: id)
-        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("New Profile", systemImage: "plus") {
