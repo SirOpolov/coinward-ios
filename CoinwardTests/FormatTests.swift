@@ -101,27 +101,37 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(amountText(0, separator: ","), "")
     }
 
-    func testShiftedAmountTyping() {
+    func testTypedAmountTyping() {
         var text = ""
-        for key in ["1", "2", "5", "0"] {
-            text = shiftedAmount(text + key, separator: ",")
+        for key in ["1", "2", ",", "5"] {
+            text = typedAmount(text + key, separator: ",")
         }
-        XCTAssertEqual(text, "12,50")
-        XCTAssertEqual(shiftedAmount("12,503", separator: ","), "125,03")
-        XCTAssertEqual(shiftedAmount("0", separator: ","), "")
+        XCTAssertEqual(text, "12,5")
+        XCTAssertEqual(parseCents(text), 1250)
+        XCTAssertEqual(parseCents(typedAmount("12", separator: ",")), 1200)
+        XCTAssertEqual(typedAmount("12.5", separator: ","), "12,5")
+        XCTAssertEqual(typedAmount("12,5", separator: "."), "12.5")
+        XCTAssertEqual(typedAmount(",5", separator: ","), "0,5")
+        XCTAssertEqual(typedAmount("007", separator: ","), "7")
+        XCTAssertEqual(typedAmount("", separator: ","), "")
     }
 
-    func testShiftedAmountDelete() {
-        XCTAssertEqual(shiftedAmount("12,5", separator: ","), "1,25")
-        XCTAssertEqual(shiftedAmount("1,2", separator: ","), "0,12")
-        XCTAssertEqual(shiftedAmount("0,1", separator: ","), "0,01")
-        XCTAssertEqual(shiftedAmount("0,0", separator: ","), "")
+    func testTypedAmountRefusesMoreThanTwoDecimalsAndASecondSeparator() {
+        XCTAssertEqual(typedAmount("12,505", separator: ","), "12,50")
+        XCTAssertEqual(typedAmount("12,5,", separator: ","), "12,5")
+        XCTAssertEqual(typedAmount("1,2,3", separator: ","), "1,23")
     }
 
-    func testShiftedAmountPasteAndLimit() {
-        XCTAssertEqual(shiftedAmount("12,50 €", separator: ","), "12,50")
-        XCTAssertEqual(shiftedAmount("1.234,56", separator: ","), "1234,56")
-        XCTAssertEqual(shiftedAmount("123456789012345", separator: "."), "123456789012.34")
-        XCTAssertEqual(parseCents(shiftedAmount("99999999999999", separator: ",")), 99_999_999_999_999)
+    func testTypedAmountPasteAndLimit() {
+        XCTAssertEqual(typedAmount("12,50 €", separator: ","), "12,50")
+        XCTAssertEqual(typedAmount("1.234,56", separator: ","), "1234,56")
+        XCTAssertEqual(typedAmount("1,234.56", separator: "."), "1234.56")
+        XCTAssertEqual(typedAmount("1234567890123", separator: "."), "123456789012")
+        XCTAssertEqual(parseCents(typedAmount("999999999999,99", separator: ",")), 99_999_999_999_999)
+    }
+
+    func testTypedAmountShowsStoredCents() {
+        XCTAssertEqual(typedAmount(centsText(1250), separator: ","), "12,50")
+        XCTAssertEqual(typedAmount(centsText(1200), separator: ","), "12")
     }
 }

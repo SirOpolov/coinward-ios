@@ -134,9 +134,33 @@ func amountText(_ cents: Int, separator: String = appLocale().decimalSeparator ?
     return String(cents / 100) + separator + String(format: "%02d", cents % 100)
 }
 
-/// The text of an amount field after a key press, like a cash register: only the digits count, the last two are
-/// the cents, so typing 1, 2, 5, 0 gives "12,50" and deleting a digit gives "1,25". At most 14 digits.
-func shiftedAmount(_ text: String, separator: String = appLocale().decimalSeparator ?? ".") -> String {
-    let digits = text.filter { $0.isASCII && $0.isNumber }.drop(while: { $0 == "0" })
-    return amountText(Int(digits.prefix(14)) ?? 0, separator: separator)
+/// The text of an amount field after a key press, as typed: digits and one decimal separator, shown as the
+/// separator of the app language, at most 2 decimals and 12 whole digits, no leading zeros. With "," and "." both
+/// in a pasted text, the last one is the decimal separator: "1.234,56" gives "1234,56".
+func typedAmount(_ text: String, separator: String = appLocale().decimalSeparator ?? ".") -> String {
+    var cleaned = text
+    if let last = text.last(where: { $0 == "," || $0 == "." }), text.contains(","), text.contains(".") {
+        cleaned = text.filter { $0 != (last == "," ? "." : ",") }
+    }
+    var whole = ""
+    var fraction = ""
+    var decimal = false
+    for character in cleaned where character.isASCII {
+        if character == "," || character == "." {
+            decimal = true
+        } else if character.isNumber {
+            if decimal {
+                if fraction.count < 2 { fraction.append(character) }
+            } else if whole.count < 12 {
+                whole.append(character)
+            }
+        }
+    }
+    while whole.count > 1, whole.first == "0" {
+        whole.removeFirst()
+    }
+    if decimal, whole.isEmpty {
+        whole = "0"
+    }
+    return decimal ? whole + separator + fraction : whole
 }
