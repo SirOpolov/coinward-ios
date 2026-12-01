@@ -288,7 +288,6 @@
 "Left with earlier months" = "Übrig mit Vormonaten";
 "Add an income, a plan or an expense to fill the ring." = "Füge eine Einnahme, einen Plan oder eine Ausgabe hinzu, um den Ring zu füllen.";
 "Direction" = "Richtung";
-"Earlier months" = "Vormonate";
 "From your plans, they count every month. Change them in Plans." = "Aus deinen Plänen, sie zählen jeden Monat. Ändern kannst du sie unter Pläne.";
 "Money in" = "Einnahme";
 "Money out" = "Ausgabe";
@@ -413,3 +412,7 @@
 "Your share of costs and what you paid there. It counts in the ring and the tiles." = "Dein Anteil an Kosten und was du dort bezahlt hast. Er zählt im Ring und in den Kacheln.";
 "Count in my personal space" = "In meinem persönlichen Space zählen";
 "Your share of costs and what you paid here count in your personal space." = "Dein Anteil an Kosten und was du hier bezahlt hast, zählen in deinem persönlichen Space.";
+"Left over from last month" = "Übrig aus dem Vormonat";
+"Overspent last month" = "Im Vormonat überzogen";
+"Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left." = "Geld, das bis Ende des Vormonats nicht ausgegeben wurde, alle früheren Monate zusammen. Es geht in diesen Monat über und ist Teil von Übrig.";
+"Last month spent more than there was. It is taken from this month and lowers Left." = "Im Vormonat wurde mehr ausgegeben als da war. Das fehlt in diesem Monat und senkt Übrig.";

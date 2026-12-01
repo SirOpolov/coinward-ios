@@ -288,7 +288,6 @@
 "Left with earlier months" = "Left with earlier months";
 "Add an income, a plan or an expense to fill the ring." = "Add an income, a plan or an expense to fill the ring.";
 "Direction" = "Direction";
-"Earlier months" = "Earlier months";
 "From your plans, they count every month. Change them in Plans." = "From your plans, they count every month. Change them in Plans.";
 "Money in" = "Money in";
 "Money out" = "Money out";
@@ -413,3 +412,7 @@
 "Your share of costs and what you paid there. It counts in the ring and the tiles." = "Your share of costs and what you paid there. It counts in the ring and the tiles.";
 "Count in my personal space" = "Count in my personal space";
 "Your share of costs and what you paid here count in your personal space." = "Your share of costs and what you paid here count in your personal space.";
+"Left over from last month" = "Left over from last month";
+"Overspent last month" = "Overspent last month";
+"Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left." = "Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.";
+"Last month spent more than there was. It is taken from this month and lowers Left." = "Last month spent more than there was. It is taken from this month and lowers Left.";

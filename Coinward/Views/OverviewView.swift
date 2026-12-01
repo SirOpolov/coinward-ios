@@ -91,9 +91,19 @@ struct OverviewView: View {
                             Label(tr("Payments of \(monthName(selected))"), systemImage: "list.bullet.rectangle")
                         }
                         .accessibilityIdentifier("Payments of the month")
-                        if monthTotals.carryIn > 0 || monthTotals.overspendIn > 0 {
-                            AmountRow(title: "Earlier months", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn - monthTotals.overspendIn, currency: profile.currency, color: monthTotals.carryIn > 0 ? Color.carryText : Color.overspendText, signed: true)
+                    }
+                }
+                if !isYear && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
+                    Section {
+                        if monthTotals.carryIn > 0 {
+                            AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
+                        } else {
+                            AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
                         }
+                    } footer: {
+                        monthTotals.carryIn > 0
+                            ? Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
+                            : Text("Last month spent more than there was. It is taken from this month and lowers Left.")
                     }
                 }
                 if !others.isEmpty {
