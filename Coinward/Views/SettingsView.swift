@@ -6,7 +6,10 @@ struct SettingsView: View {
     @Environment(Store.self) private var store
     @AppStorage("language") private var language = systemLanguage()
     @AppStorage("lock") private var lockEnabled = false
-    @State private var backup: URL?
+    @State private var exporting = false
+    @State private var sealed: Data?
+    @State private var password = ""
+    @State private var wrongPassword = false
     @State private var importing = false
     @State private var incoming: [Profile]?
     @State private var incomingAccount: Account?
@@ -91,8 +94,24 @@ struct SettingsView: View {
                     touring = false
                 }
             }
-            .task(id: [store.profiles.map(\.updatedAt.description).joined(), String(store.account.hashValue)]) {
-                backup = store.profiles.isEmpty ? nil : try? writeBackup(store.profiles, account: store.account)
+            .sheet(isPresented: $exporting) {
+                BackupExportView()
+            }
+            .alert("Backup Password", isPresented: Binding(get: { sealed != nil }, set: { if !$0 { sealed = nil } })) {
+                SecureField("Password", text: $password)
+                Button("Open") {
+                    open()
+                }
+                Button("Cancel", role: .cancel) {
+                    password = ""
+                }
+            } message: {
+                Text("Enter the password the backup was created with.")
+            }
+            .alert("Import Failed", isPresented: $wrongPassword) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Wrong password, or the file is damaged.")
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 read(result)
@@ -149,12 +168,13 @@ struct SettingsView: View {
 
     private var backupSection: some View {
         Section {
-            if let backup {
-                ShareLink(item: backup) {
-                    SettingsLabel(title: "Export Backup", systemImage: "square.and.arrow.up", color: accentShades[2].shade.color)
-                }
-                .tint(Color.primary)
+            Button {
+                exporting = true
+            } label: {
+                SettingsLabel(title: "Export Backup", systemImage: "square.and.arrow.up", color: accentShades[2].shade.color)
             }
+            .tint(Color.primary)
+            .disabled(store.profiles.isEmpty)
             Button {
                 importing = true
             } label: {
@@ -164,7 +184,7 @@ struct SettingsView: View {
         } header: {
             Text("Data")
         } footer: {
-            Text("One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.")
+            Text("One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.")
         }
     }
 
@@ -194,6 +214,33 @@ struct SettingsView: View {
         }
         do {
             let data = try Data(contentsOf: url)
+            if isSealedBackup(data) {
+                password = ""
+                sealed = data
+                return
+            }
+            accept(data)
+        } catch {
+            failed = true
+        }
+    }
+
+    /// Opens the sealed backup with the typed password.
+    private func open() {
+        guard let data = sealed else { return }
+        let typed = password
+        password = ""
+        sealed = nil
+        do {
+            accept(try openBackup(data, password: typed))
+        } catch {
+            wrongPassword = true
+        }
+    }
+
+    /// Reads profiles and account of plain backup JSON and asks whether to import them.
+    private func accept(_ data: Data) {
+        do {
             let profiles = try decodeBackup(data)
             incomingAccount = decodeBackupAccount(data)
             if profiles.isEmpty {
@@ -203,6 +250,96 @@ struct SettingsView: View {
             }
         } catch {
             failed = true
+        }
+    }
+}
+
+/// Asks for a password twice, then encrypts every profile and the account into one backup file to share.
+struct BackupExportView: View {
+    @Environment(Store.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var password = ""
+    @State private var repeated = ""
+    @State private var file: URL?
+    @State private var working = false
+    @State private var failed = false
+
+    var body: some View {
+        let errors = backupPasswordErrors(password, repeated)
+        let shown = repeated.isEmpty ? errors.filter { $0 != .passwordMismatch && !password.isEmpty } : errors
+        NavigationStack {
+            Form {
+                Section {
+                    SecureField("Password", text: $password)
+                        .textContentType(.newPassword)
+                    SecureField("Repeat Password", text: $repeated)
+                        .textContentType(.newPassword)
+                } footer: {
+                    if shown.isEmpty {
+                        Text("Nobody can open the file without this password, not even you. Keep it somewhere safe.")
+                    } else {
+                        ErrorText(errors: shown)
+                    }
+                }
+                Section {
+                    if let file {
+                        ShareLink(item: file) {
+                            Label("Share Backup", systemImage: "square.and.arrow.up")
+                        }
+                    } else {
+                        Button {
+                            create()
+                        } label: {
+                            if working {
+                                ProgressView()
+                            } else {
+                                Label("Create Backup", systemImage: "lock.doc")
+                            }
+                        }
+                        .disabled(!errors.isEmpty || working)
+                    }
+                }
+            }
+            .brandBackground()
+            .navigationTitle("Export Backup")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+            .onChange(of: password) {
+                file = nil
+            }
+            .onChange(of: repeated) {
+                file = nil
+            }
+            .alert("Export Failed", isPresented: $failed) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("The backup could not be sealed.")
+            }
+        }
+    }
+
+    /// Seals the backup away from the main thread, the password key takes a moment on purpose.
+    private func create() {
+        working = true
+        let profiles = store.profiles
+        let account = store.account
+        let secret = password
+        Task {
+            let url = await Task.detached {
+                try? writeBackup(profiles, account: account, password: secret)
+            }.value
+            working = false
+            if let url {
+                file = url
+            } else {
+                failed = true
+            }
         }
     }
 }

@@ -21,6 +21,8 @@ enum FormError: Equatable, CaseIterable {
     case badBIC
     case badLink
     case noInstructions
+    case shortPassword
+    case passwordMismatch
 
     /// The text shown under the field.
     var message: String {
@@ -44,6 +46,8 @@ enum FormError: Equatable, CaseIterable {
         case .badBIC: tr("Enter a valid BIC or leave it empty.")
         case .badLink: tr("Enter a link that starts with https://.")
         case .noInstructions: tr("Describe how to pay, like cash.")
+        case .shortPassword: tr("Use at least \(minimumPasswordLength) characters.")
+        case .passwordMismatch: tr("The passwords do not match.")
         }
     }
 }
@@ -162,6 +166,18 @@ func costErrors(_ cost: Cost) -> [FormError] {
         } else if cost.amount > 0, !cost.between.isEmpty, split.values.reduce(0, +) != cost.amount {
             errors.append(.splitMismatch)
         }
+    }
+    return errors
+}
+
+/// The problems of a backup password typed twice: long enough and the same both times.
+func backupPasswordErrors(_ password: String, _ repeated: String) -> [FormError] {
+    var errors: [FormError] = []
+    if password.count < minimumPasswordLength {
+        errors.append(.shortPassword)
+    }
+    if password != repeated {
+        errors.append(.passwordMismatch)
     }
     return errors
 }
