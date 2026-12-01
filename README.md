@@ -16,8 +16,8 @@
 A small budget planner for iOS 26 built with SwiftUI, without third-party libraries.
 
 - **Welcome tour.** Four short pages on the first start explain plans, expenses, the overview and shared costs. Open it again from Settings.
-- **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
-- **Members.** Everyone in a profile with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
+- **Spaces.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
+- **Members.** Everyone in a space with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
 - **Monthly plans.** Income, fixed costs and savings as single entries, each with its own start month and optional end month. Tap add, type the amount, Save. They count in every month they run.
 - **Expense tab.** Tap the amount, type it and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries.
 - **Amounts as you write them.** The keypad has a comma: 12 is 12,00, 12,5 is 12,50.
@@ -28,10 +28,10 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Month payments.** Fixed costs from your plans and every expense and money in by day.
 - **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up. Add, edit and remove members right there. Removing a member deletes the costs they paid and their transfers and takes their share out of the rest, after a warning.
 - **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
-- **Temporary profiles.** Give a trip an end date. After it the profile is read-only until you unlock it.
+- **Temporary spaces.** Give a trip an end date. After it the space is read-only until you unlock it.
 - **Account.** Your name, username, contact and photo, plus a card with statistics you pick, like savings of all time or months in plus, to share as an image.
 - **Export.** Any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
-- **Backup.** All profiles and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new profiles and merges the others entry by entry: newer changes win and entries deleted in the backup are deleted here too.
+- **Backup.** All spaces and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new spaces and merges the others entry by entry: newer changes win and entries deleted in the backup are deleted here too.
 - **Protected data.** Files are encrypted by iOS while the iPhone is locked, payment details, email and phone are encrypted once more inside them.
 - **Face ID lock.** Optional lock with Face ID, Touch ID or the passcode. The app switcher never shows your amounts.
 - **Euro and dollar.** Amounts are typed by hand, no conversion.
@@ -81,7 +81,7 @@ Then start [iloader](https://github.com/nab138/iloader) as an AppImage, sign in 
 ## Updates
 
 > [!IMPORTANT]
-> 1. **Never delete the app** without a backup (Settings, Backup). Profiles, plans and payments are gone with it.
+> 1. **Never delete the app** without a backup (Settings, Backup). Spaces, plans and payments are gone with it.
 > 2. **Always sign with the same Apple ID.** Another one installs a second app without your data.
 > 3. **Install over the existing app.** Repeat steps 1 and 2, your data stays.
 

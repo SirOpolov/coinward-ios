@@ -14,7 +14,7 @@ struct MonthView: View {
         if let profile = store.profile(profileId) {
             content(profile)
         } else {
-            ContentUnavailableView("Profile not found", systemImage: "person.2")
+            ContentUnavailableView("Space not found", systemImage: "person.2")
         }
     }
 

@@ -218,7 +218,7 @@ struct LockedBanner: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Read-only")
                     .font(.headline)
-                Text("This profile ended on \(longDayName(profile.expires ?? "")). Unlock it to make changes.")
+                Text("This space ended on \(longDayName(profile.expires ?? "")). Unlock it to make changes.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Button("Unlock") {
@@ -232,7 +232,7 @@ struct LockedBanner: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.warning.opacity(0.14), in: .rect(cornerRadius: 16))
-        .confirmationDialog("Unlock this profile?", isPresented: $asking, titleVisibility: .visible) {
+        .confirmationDialog("Unlock this space?", isPresented: $asking, titleVisibility: .visible) {
             Button("Remove End Date") {
                 unlock(nil)
             }
@@ -243,7 +243,7 @@ struct LockedBanner: View {
                 unlock(addDays(isoDay(.now), 30))
             }
         } message: {
-            Text("Remove the end date for good or give the profile more time.")
+            Text("Remove the end date for good or give the space more time.")
         }
         .sensoryFeedback(.success, trigger: unlocked)
     }

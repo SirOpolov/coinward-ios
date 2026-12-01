@@ -49,10 +49,10 @@ struct ProfilesView: View {
             }
         }
         .brandBackground()
-        .navigationTitle("Profiles")
+        .navigationTitle("Spaces")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("New Profile", systemImage: "plus") {
+                Button("New Space", systemImage: "plus") {
                     adding = true
                 }
             }
@@ -60,7 +60,7 @@ struct ProfilesView: View {
         .sheet(isPresented: $adding) {
             AddProfileView()
         }
-        .confirmationDialog("Delete this profile?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
+        .confirmationDialog("Delete this space?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
             Button("Delete \(profile.name)", role: .destructive) {
                 store.delete(profile.id)
             }
@@ -114,7 +114,7 @@ struct AddProfileView: View {
             Form {
                 ProfileFields(name: $name, currency: $currency)
             }
-            .navigationTitle("New Profile")
+            .navigationTitle("New Space")
             .navigationBarTitleDisplayMode(.inline)
             .keyboardDismiss()
             .toolbar {
@@ -180,10 +180,10 @@ struct ProfileForm: View {
                         DatePicker("Ends on", selection: $endDate, in: Calendar(identifier: .gregorian).startOfDay(for: .now)..., displayedComponents: .date)
                     }
                 } footer: {
-                    Text("After its last day the profile is read-only, like a finished trip. You can unlock it anytime.")
+                    Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime.")
                 }
             }
-            .navigationTitle("Edit Profile")
+            .navigationTitle("Edit Space")
             .navigationBarTitleDisplayMode(.inline)
             .keyboardDismiss()
             .toolbar {

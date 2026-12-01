@@ -15,7 +15,7 @@ struct ProfileDetailView: View {
         if let profile = store.profile(profileId) {
             content(profile)
         } else {
-            ContentUnavailableView("Profile not found", systemImage: "person.2")
+            ContentUnavailableView("Space not found", systemImage: "person.2")
         }
     }
 
@@ -47,11 +47,11 @@ struct ProfileDetailView: View {
                         store.activeId = profile.id
                         changed += 1
                     } label: {
-                        Label("Use this profile", systemImage: "checkmark.circle")
+                        Label("Use this space", systemImage: "checkmark.circle")
                     }
                 }
             } header: {
-                Text("Profile")
+                Text("Space")
             }
             Section {
                 ForEach(profile.members) { item in
@@ -120,14 +120,14 @@ struct ProfileDetailView: View {
                 Button(role: .destructive) {
                     deleting = true
                 } label: {
-                    Label("Delete Profile", systemImage: "trash")
+                    Label("Delete Space", systemImage: "trash")
                 }
             }
         }
         .navigationTitle(profile.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Edit Profile", systemImage: "pencil") {
+                Button("Edit Space", systemImage: "pencil") {
                     editing = true
                 }
                 .disabled(readOnly)
@@ -161,7 +161,7 @@ struct ProfileDetailView: View {
         } message: { item in
             Text(verbatim: removeWarning(item, profile))
         }
-        .confirmationDialog("Delete this profile?", isPresented: $deleting, titleVisibility: .visible) {
+        .confirmationDialog("Delete this space?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete \(profile.name)", role: .destructive) {
                 dismiss()
                 store.delete(profile.id)

@@ -92,14 +92,14 @@ struct WelcomeView: View {
                         Text(verbatim: "USD").tag("USD")
                     }
                     .pickerStyle(.segmented)
-                    Text("A profile is one budget: for you, a household, someone else or a trip.")
+                    Text("A space is one budget: for you, a household, someone else or a trip.")
                         .font(.footnote)
                         .foregroundStyle(.white.opacity(0.7))
                 }
                 Button {
                     _ = store.create(name: profileName(name), currency: currency)
                 } label: {
-                    Text("Create Profile")
+                    Text("Create Space")
                         .bold()
                         .foregroundStyle(Color.brandGround)
                         .frame(maxWidth: .infinity, minHeight: 50)
@@ -133,9 +133,9 @@ struct ProfileFields: View {
                 Text(verbatim: "USD").tag("USD")
             }
         } header: {
-            Text("Profile")
+            Text("Space")
         } footer: {
-            Text("A profile is one budget: for you, a household, someone else or a trip.")
+            Text("A space is one budget: for you, a household, someone else or a trip.")
         }
     }
 }
