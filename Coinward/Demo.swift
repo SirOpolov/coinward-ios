@@ -79,16 +79,17 @@ func demoProfile(today: Date) -> Profile {
     return Profile(name: "Household", currency: "EUR", members: [you, alex], plans: [plan], payments: payments, costs: costs, isPersonal: true)
 }
 
-/// A trip that started 5 days before `today` and ends 10 days after it, with a spending limit and shared costs.
+/// A trip that started 5 days before `today` and ends 10 days after it, with a spending limit and shared costs of
+/// `today`, so the shown month of the personal space lists it under other spaces.
 /// `you` is the member marked as you in the household, so the trip counts in the personal space.
 func demoTrip(today: Date, you: Member) -> Profile {
     let now = isoDay(today)
     let alex = Member(name: "Alex", color: "orange")
     let kim = Member(name: "Kim", color: "green")
     let costs = [
-        Cost(name: "Apartment", amount: 48_000, date: addDays(now, -5) ?? now, paidBy: you.id, between: [you.id, alex.id, kim.id]),
-        Cost(name: "Dinner", amount: 9_600, date: addDays(now, -3) ?? now, paidBy: alex.id, between: [you.id, alex.id, kim.id]),
-        Cost(name: "Museum", amount: 4_500, date: addDays(now, -1) ?? now, paidBy: kim.id, between: [you.id, alex.id, kim.id]),
+        Cost(name: "Apartment", amount: 48_000, date: now, paidBy: you.id, between: [you.id, alex.id, kim.id]),
+        Cost(name: "Dinner", amount: 9_600, date: now, paidBy: alex.id, between: [you.id, alex.id, kim.id]),
+        Cost(name: "Museum", amount: 4_500, date: now, paidBy: kim.id, between: [you.id, alex.id, kim.id]),
     ]
     return Profile(name: "Lisbon", currency: "EUR", members: [you, alex, kim], costs: costs, expires: addDays(now, 10), starts: addDays(now, -5), limit: 90_000)
 }
