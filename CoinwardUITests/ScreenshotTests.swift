@@ -86,6 +86,11 @@ final class ScreenshotTests: XCTestCase {
                 back()
                 snap("19-spaces-after-back-\(suffix)")
             }
+            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Lisbon'")).firstMatch) {
+                snap("20-trip-detail-\(suffix)")
+                tap(app.buttons["Use this space"].firstMatch)
+                back()
+            }
             back()
         }
         app.swipeUp()
@@ -96,6 +101,8 @@ final class ScreenshotTests: XCTestCase {
             snap("16-tour-page-2-\(suffix)")
             tap(app.buttons["Skip"].firstMatch)
         }
+        tab("Overview")
+        snap("21-trip-overview-\(suffix)")
     }
 
     private func hideKeyboard() {
