@@ -298,7 +298,6 @@
 "Shows this month above" = "Zeigt diesen Monat oben an";
 "Spending" = "Ausgaben";
 "Year" = "Jahr";
-"spending %@" = "Ausgaben %@";
 "%lld months" = "%lld Monate";
 "1 month" = "1 Monat";
 "About" = "Über";
@@ -365,7 +364,6 @@
 "Only in %@" = "Nur im %@";
 "Every Month" = "In jedem Monat";
 "Remove it only from %@ or from every month it is due in." = "Nur aus %@ entfernen oder aus jedem Monat, in dem sie fällig ist.";
-"New money" = "Neues Geld";
 "Plan your money month by month." = "Plane dein Geld Monat für Monat.";
 "Your data is stored on this iPhone." = "Deine Daten sind auf diesem iPhone gespeichert.";
 "Add Recurring Payment" = "Wiederkehrende Zahlung hinzufügen";
@@ -416,3 +414,7 @@
 "Go to %@" = "Zu %@";
 "Planned" = "Geplant";
 "Recurring payments count on their day, every month or every few months." = "Wiederkehrende Zahlungen zählen an ihrem Tag, jeden Monat oder alle paar Monate.";
+"Money" = "Geld";
+"Expenses" = "Ausgaben";
+"fixed costs %@" = "Fixkosten %@";
+"expenses %@" = "Ausgaben %@";

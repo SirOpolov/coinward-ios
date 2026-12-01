@@ -226,7 +226,8 @@ struct OverviewView: View {
     }
 }
 
-/// Always four tiles in two columns: income, spending, saved, and left or overspent. One column at accessibility sizes.
+/// Always six tiles in two columns, the parts of the ring above: income, carried in (or overspend carried in), fixed
+/// costs, expenses, saved, and left or overspent. One column at accessibility sizes.
 struct StatGrid: View {
     let totals: RingTotals
     let currency: String
@@ -236,12 +237,18 @@ struct StatGrid: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
         LazyVGrid(columns: columns, spacing: 12) {
             StatTile(title: "Income", systemImage: "arrow.down.circle.fill", amount: totals.income, currency: currency, color: .income, textColor: .incomeText)
-            StatTile(title: "Spending", systemImage: "cart.fill", amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
+            if totals.overspendIn > 0 {
+                StatTile(title: "Overspend carried in", systemImage: "exclamationmark.triangle", amount: totals.overspendIn, currency: currency, color: .carriedOverspend, textColor: .overspendText)
+            } else {
+                StatTile(title: "Carried in", systemImage: "arrow.turn.down.right", amount: totals.carryIn, currency: currency, color: .leftOver, textColor: .carryText)
+            }
+            StatTile(title: "Fixed costs", systemImage: "house.fill", amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
+            StatTile(title: "Expenses", systemImage: "cart.fill", amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
             StatTile(title: "Saved", systemImage: "banknote.fill", amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
             if totals.left < 0 {
                 StatTile(title: "Overspent", systemImage: "exclamationmark.triangle.fill", amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText)
             } else {
-                StatTile(title: "Left", systemImage: "equal.circle.fill", amount: totals.left, currency: currency, color: .leftOver, textColor: .primary)
+                StatTile(title: "Left", systemImage: "equal.circle.fill", amount: totals.left, currency: currency, color: .income, textColor: .primary)
             }
         }
     }

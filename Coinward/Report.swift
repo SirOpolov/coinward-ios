@@ -126,13 +126,14 @@ struct ReportRing: View {
                 if totals.overspendIn > 0 {
                     ReportLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: currency, color: ringColor(.overspendIn), textColor: .overspendText)
                 }
+                ReportLine(title: ringName(.fixed), amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
                 ReportLine(title: ringName(.spent), amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
                 ReportLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
                 Divider()
                 if totals.left < 0 {
                     ReportLine(title: ringName(.overspent), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
                 } else {
-                    ReportLine(title: ringName(.left), amount: totals.left, currency: currency, color: .leftOver, bold: true)
+                    ReportLine(title: tr("Left"), amount: totals.left, currency: currency, color: .income, bold: true)
                 }
             }
         }
@@ -234,9 +235,9 @@ struct YearReport: View {
                     Text(verbatim: tr("Month"))
                         .gridColumnAlignment(.leading)
                     Text(verbatim: tr("Income"))
-                    Text(verbatim: ringName(.spent))
+                    Text(verbatim: tr("Spending"))
                     Text(verbatim: ringName(.saved))
-                    Text(verbatim: ringName(.left))
+                    Text(verbatim: tr("Left"))
                 }
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)

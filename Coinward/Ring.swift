@@ -1,15 +1,17 @@
 import SwiftUI
 
-/// The amounts a ring shows, in cents, for a month or a year. `spent` is everything spent: fixed costs and expenses.
+/// The amounts a ring shows, in cents, for a month or a year. `fixed` are the fixed costs of the plans, `spent` the
+/// expenses.
 struct RingTotals: Equatable {
     var income = 0
     var carryIn = 0
     var overspendIn = 0
+    var fixed = 0
     var spent = 0
     var saved = 0
 
     var left: Int {
-        income + carryIn - overspendIn - spent - saved
+        income + carryIn - overspendIn - fixed - spent - saved
     }
 
     /// How much more was used than was available, as a positive amount. Zero when something is left.
@@ -19,21 +21,21 @@ struct RingTotals: Equatable {
 }
 
 extension RingTotals {
-    /// The ring of one month, fixed costs and expenses together as spending.
+    /// The ring of one month.
     init(_ totals: MonthTotals) {
-        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, spent: totals.spending, saved: totals.saving)
+        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, fixed: totals.fixed, spent: totals.spent, saved: totals.saving)
     }
 
     /// The ring of one year, carried in from December of the year before.
     init(_ totals: YearTotals) {
-        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, spent: totals.spending, saved: totals.saving)
+        self.init(income: totals.income, carryIn: totals.carryIn, overspendIn: totals.overspendIn, fixed: totals.fixed, spent: totals.spent, saved: totals.saving)
     }
 }
 
 /// One arc of a ring from `start` to `end`, both fractions of the full circle from 0 to 1.
 struct RingSegment: Identifiable, Equatable {
     enum Kind: String, CaseIterable {
-        case overspendIn, spent, saved, carried, left, overspent
+        case overspendIn, fixed, spent, saved, money, overspent
     }
 
     var kind: Kind
@@ -54,11 +56,10 @@ struct RingGeometry: Equatable {
 
 /// The arcs of a single ring that shows where the money went.
 ///
-/// The money available is income plus carry in, the money used is overspend carried in, spending and saving.
-/// The full circle is the larger of both. The uses fill the circle in that order up to the money available.
-/// What is left is split in two: money carried in from earlier months (grey) and fresh money that came in this
-/// month or year (green). Spending uses carried money first, so fresh money stays green until the carry is gone.
-/// Whatever was used beyond the money available is one red overspent arc at the end.
+/// The money available is income plus carry in, the money used is overspend carried in, fixed costs, expenses and
+/// saving. The full circle is the larger of both. The uses fill the circle in that order up to the money available,
+/// what is left of it is one green money arc. Whatever was used beyond the money available is one red overspent arc
+/// at the end.
 /// Negative amounts count as zero, zero amounts get no arc, and a ring without any money has no arcs.
 func ringGeometry(_ totals: RingTotals) -> RingGeometry {
     let income = max(totals.income, 0)
@@ -66,6 +67,7 @@ func ringGeometry(_ totals: RingTotals) -> RingGeometry {
     let available = income + carry
     let uses: [(RingSegment.Kind, Int)] = [
         (.overspendIn, max(totals.overspendIn, 0)),
+        (.fixed, max(totals.fixed, 0)),
         (.spent, max(totals.spent, 0)),
         (.saved, max(totals.saved, 0)),
     ]
@@ -84,19 +86,18 @@ func ringGeometry(_ totals: RingTotals) -> RingGeometry {
     for (kind, amount) in uses {
         add(kind, min(amount, available - position))
     }
-    let carried = max(carry - used, 0)
-    add(.carried, carried)
-    add(.left, max(available - used, 0) - carried)
+    add(.money, available - used)
     add(.overspent, used - available)
     return RingGeometry(segments: segments)
 }
 
-/// What a ring shows as one sentence for VoiceOver, like "Income 2.000,00 €, spending 800,00 €, saved 200,00 €, left 1.000,00 €".
-/// Carry and overspend carried in are only read when they are not zero.
+/// What a ring shows as one sentence for VoiceOver, like "Income 2.000,00 €, fixed costs 500,00 €, expenses 300,00 €,
+/// saved 200,00 €, left 1.000,00 €". Carry and overspend carried in are only read when they are not zero.
 func ringSummary(_ totals: RingTotals, currency: String) -> String {
     var parts = [
         tr("Income \(formatCents(totals.income, currency: currency))"),
-        tr("spending \(formatCents(totals.spent, currency: currency))"),
+        tr("fixed costs \(formatCents(totals.fixed, currency: currency))"),
+        tr("expenses \(formatCents(totals.spent, currency: currency))"),
         tr("saved \(formatCents(totals.saved, currency: currency))"),
     ]
     if totals.carryIn > 0 {
@@ -127,10 +128,10 @@ func ringArc(_ geometry: RingGeometry, _ kind: RingSegment.Kind) -> RingSegment 
 func ringColor(_ kind: RingSegment.Kind) -> Color {
     switch kind {
     case .overspendIn: .carriedOverspend
+    case .fixed: .fixedCost
     case .spent: .spending
     case .saved: .saving
-    case .carried: .leftOver
-    case .left: .income
+    case .money: .income
     case .overspent: .overspend
     }
 }
@@ -139,10 +140,10 @@ func ringColor(_ kind: RingSegment.Kind) -> Color {
 func ringName(_ kind: RingSegment.Kind) -> String {
     switch kind {
     case .overspendIn: tr("Overspend carried in")
-    case .spent: tr("Spending")
+    case .fixed: tr("Fixed costs")
+    case .spent: tr("Expenses")
     case .saved: tr("Saved")
-    case .carried: tr("Carried in")
-    case .left: tr("New money")
+    case .money: tr("Money")
     case .overspent: tr("Overspent")
     }
 }
