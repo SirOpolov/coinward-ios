@@ -147,6 +147,40 @@ func ringName(_ kind: RingSegment.Kind) -> String {
     }
 }
 
+/// One ring segment from `start` to `end` as a band with slightly rounded corners, both fractions of the full
+/// circle from 12 o'clock. The band is inset by `corner` and stroked back out with round joins by
+/// `RingArcs`, which rounds its corners. Empty segments draw nothing, a full one is a plain band.
+struct RingBand: Shape {
+    var start: Double
+    var end: Double
+    let lineWidth: CGFloat
+    let corner: CGFloat
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(start, end) }
+        set { (start, end) = (newValue.first, newValue.second) }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let radius = min(rect.width, rect.height) / 2
+        let band = lineWidth - 2 * corner
+        guard end > start, radius > 0, band > 0 else { return Path() }
+        if end - start >= 1 {
+            return Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+                .strokedPath(StrokeStyle(lineWidth: band))
+        }
+        let inset = Double(corner / radius)
+        let from = start * 2 * .pi - .pi / 2 + inset
+        let to = max(from, end * 2 * .pi - .pi / 2 - inset)
+        var path = Path()
+        path.addArc(center: center, radius: radius + band / 2, startAngle: .radians(from), endAngle: .radians(to), clockwise: false)
+        path.addArc(center: center, radius: radius - band / 2, startAngle: .radians(to), endAngle: .radians(from), clockwise: true)
+        path.closeSubpath()
+        return path
+    }
+}
+
 /// The drawn arcs of a ring without any text, starting at 12 o'clock on a faint full circle. Every kind always has
 /// an arc, a missing one is collapsed where it would start, so changes animate as arcs growing and shrinking.
 struct RingArcs: View {
@@ -155,18 +189,18 @@ struct RingArcs: View {
 
     var body: some View {
         let spacing = geometry.segments.count > 1 ? 0.004 : 0
+        let corner = lineWidth * 0.2
         ZStack {
             Circle()
                 .stroke(Color.secondary.opacity(0.15), lineWidth: lineWidth)
             ForEach(RingSegment.Kind.allCases, id: \.self) { kind in
                 let segment = ringArc(geometry, kind)
-                Circle()
-                    .trim(from: segment.start, to: max(segment.start, segment.end - spacing))
-                    .stroke(ringColor(kind), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                RingBand(start: segment.start, end: max(segment.start, segment.end - spacing), lineWidth: lineWidth, corner: corner)
+                    .fill(ringColor(kind))
+                    .stroke(ringColor(kind), style: StrokeStyle(lineWidth: 2 * corner, lineJoin: .round))
             }
         }
         .padding(lineWidth / 2)
-        .rotationEffect(.degrees(-90))
         .animation(.smooth, value: geometry)
         .accessibilityHidden(true)
     }
