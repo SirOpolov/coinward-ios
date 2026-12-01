@@ -318,7 +318,6 @@
 "Add Money In" = "Einnahme hinzufügen";
 "Add Photo" = "Foto hinzufügen";
 "Add Saving" = "Sparbetrag hinzufügen";
-"All data stays on this iPhone. No account on a server, no cloud." = "Alle Daten bleiben auf diesem iPhone. Kein Konto auf einem Server, keine Cloud.";
 "Automatic" = "Automatisch";
 "Berry" = "Beere";
 "Best plus streak" = "Längste Plus-Serie";
@@ -370,7 +369,6 @@
 "Welcome Tour" = "Willkommens-Tour";
 "Welcome to Coinward" = "Willkommen bei Coinward";
 "Your Account" = "Dein Account";
-"Plan your money month by month. Everything stays on this iPhone: no account on a server, no cloud, no ads." = "Plane dein Geld Monat für Monat. Alles bleibt auf diesem iPhone: kein Konto auf einem Server, keine Cloud, keine Werbung.";
 "A plan holds your income, fixed costs like rent, and your savings. They count in every month the plan runs." = "Ein Plan enthält dein Einkommen, Fixkosten wie die Miete und deine Sparbeträge. Sie zählen in jedem Monat, in dem der Plan läuft.";
 "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent." = "Trag im Tab Ausgabe ein, was du ausgibst oder was reinkommt. Der Ring zeigt jeden Monat: Ausgaben, gespart, übrig oder überzogen.";
 "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash." = "Auf einer Reise oder im Haushalt teilt ihr Kosten und gleicht mit PayPal, Überweisung oder bar aus.";
@@ -383,3 +381,6 @@
 "Only in %@" = "Nur im %@";
 "Every Month" = "In jedem Monat";
 "Remove it only from %@ or from every month it is due in." = "Nur aus %@ entfernen oder aus jedem Monat, in dem sie fällig ist.";
+"New money" = "Neues Geld";
+"Plan your money month by month." = "Plane dein Geld Monat für Monat.";
+"Your data is stored on this iPhone." = "Deine Daten sind auf diesem iPhone gespeichert.";
