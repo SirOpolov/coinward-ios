@@ -15,6 +15,7 @@ struct ExpenseView: View {
     @State private var form: Payment?
     @State private var deleting: Payment?
     @State private var month = isoMonth(.now)
+    @State private var wasAway = false
 
     private var errors: [FormError] {
         paymentErrors(draft.payment)
@@ -126,8 +127,14 @@ struct ExpenseView: View {
                 focused = !readOnly
             }
             .onChange(of: scenePhase) { _, phase in
+                if phase == .background {
+                    wasAway = true
+                }
                 if phase == .active {
-                    month = isoMonth(.now)
+                    if wasAway {
+                        month = isoMonth(.now)
+                        wasAway = false
+                    }
                     refresh()
                 }
             }

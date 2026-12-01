@@ -28,7 +28,9 @@ func encodeBackup(_ backup: Backup) throws -> Data {
     return try encoder.encode(backup)
 }
 
-/// The profiles of a backup file, or of a single profile file. Throws for anything else.
+/// The profiles of a backup file, or of a single profile file. Details of a single profile file that are sealed
+/// with the key of another iPhone are cleared. Throws for anything else, with the newer version message when the
+/// file comes from a newer app.
 func decodeBackup(_ data: Data) throws -> [Profile] {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
@@ -37,8 +39,15 @@ func decodeBackup(_ data: Data) throws -> [Profile] {
     } catch let error as StorageError {
         throw error
     } catch {
-        guard let profile = try? decodeProfile(data) else { throw error }
-        return [profile]
+        let single: Profile
+        do {
+            single = try decodeProfile(data)
+        } catch let newer as StorageError {
+            throw newer
+        } catch {
+            throw error
+        }
+        return [openFieldsClearing(single, fieldKey()).profile]
     }
 }
 
@@ -139,7 +148,7 @@ func isSealedBackup(_ data: Data) -> Bool {
 /// The backup JSON inside a sealed backup. Throws for a wrong password or a damaged file.
 func openBackup(_ data: Data, password: String) throws -> Data {
     let sealed = try JSONDecoder().decode(SealedBackup.self, from: data)
-    guard (1...10_000_000).contains(sealed.rounds) else {
+    guard (1...5_000_000).contains(sealed.rounds) else {
         throw StorageError(message: tr("Wrong password, or the file is damaged."))
     }
     do {
