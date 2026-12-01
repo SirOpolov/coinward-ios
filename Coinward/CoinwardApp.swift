@@ -38,6 +38,7 @@ struct RootView: View {
             .id(language)
             .environment(\.locale, Locale(identifier: language))
             .tint(brandAccent)
+            .preferredColorScheme(demoScheme())
             .onChange(of: language) { _, new in
                 UserDefaults.standard.set([new], forKey: "AppleLanguages")
             }
@@ -77,6 +78,7 @@ struct RootView: View {
         content
             .environment(\.locale, Locale(identifier: language))
             .tint(brandAccent)
+            .preferredColorScheme(demoScheme())
     }
 
     private func unlock() {

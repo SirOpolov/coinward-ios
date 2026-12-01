@@ -10,21 +10,17 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testLight() {
-        XCUIDevice.shared.appearance = .light
         walk(suffix: "light")
     }
 
     func testDark() {
-        XCUIDevice.shared.appearance = .dark
         walk(suffix: "dark")
     }
 
     func testFirstLaunch() {
-        for appearance in [XCUIDevice.Appearance.light, .dark] {
-            XCUIDevice.shared.appearance = appearance
-            let suffix = appearance == .dark ? "dark" : "light"
+        for suffix in ["light", "dark"] {
             app = XCUIApplication()
-            app.launchArguments = ["-demo", "YES", "-demoEmpty", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "NO"]
+            app.launchArguments = ["-demo", "YES", "-demoScheme", suffix, "-demoEmpty", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "NO"]
             app.launch()
             sleep(2)
             snap("00-tour-first-\(suffix)")
@@ -36,7 +32,7 @@ final class ScreenshotTests: XCTestCase {
 
     private func walk(suffix: String) {
         app = XCUIApplication()
-        app.launchArguments = ["-demo", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
+        app.launchArguments = ["-demo", "YES", "-demoScheme", suffix, "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         tab("Overview")

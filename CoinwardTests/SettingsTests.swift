@@ -80,7 +80,7 @@ final class SettingsTests: XCTestCase {
         for stop in brandStops {
             XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", stop), 4.5, stop)
             for item in moneyShades where item.name != "left" {
-                XCTAssertGreaterThanOrEqual(contrastRatio(item.text.dark, stop), 3, "\(item.name) on \(stop)")
+                XCTAssertGreaterThanOrEqual(contrastRatio(item.fill.dark, stop), 3, "\(item.name) on \(stop)")
             }
         }
     }

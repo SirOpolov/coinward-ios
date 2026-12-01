@@ -1,4 +1,15 @@
-import Foundation
+import SwiftUI
+
+/// The colour scheme the screenshot tests ask for with `-demoScheme dark` or `light`, nil outside demo mode so the
+/// app always follows the iPhone.
+func demoScheme() -> ColorScheme? {
+    guard isDemo() else { return nil }
+    switch UserDefaults.standard.string(forKey: "demoScheme") {
+    case "dark": return .dark
+    case "light": return .light
+    default: return nil
+    }
+}
 
 /// True when the app was started with `-demo YES`, as the screenshot tests do.
 func isDemo() -> Bool {
