@@ -79,17 +79,19 @@ struct FileStorage: ProfileStorage {
 /// The start of a sealed field value.
 let sealedPrefix = "sealed:"
 
-/// The text sealed with AES-GCM as "sealed:<base64>". Empty and already sealed texts stay as they are.
+/// The text sealed with AES-GCM as "sealed:<base64>". Empty texts stay empty. Texts in memory are always opened, so
+/// a text that happens to start with "sealed:" is sealed like any other and comes back unchanged.
 func seal(_ text: String, _ key: SymmetricKey) throws -> String {
-    guard !text.isEmpty, !text.hasPrefix(sealedPrefix), let combined = try AES.GCM.seal(Data(text.utf8), using: key).combined else { return text }
+    guard !text.isEmpty, let combined = try AES.GCM.seal(Data(text.utf8), using: key).combined else { return text }
     return sealedPrefix + combined.base64EncodedString()
 }
 
-/// The text of a sealed value, any other text as it is. Throws when a sealed value cannot be opened with `key`,
-/// so a profile is never loaded, and later saved, with its payment details missing.
+/// The text of a sealed value, any other text as it is, also one that only starts with "sealed:" but holds no sealed
+/// data. Throws when a sealed value cannot be opened with `key`, so a profile is never loaded, and later saved,
+/// with its payment details missing.
 func unseal(_ text: String, _ key: SymmetricKey?) throws -> String {
-    guard text.hasPrefix(sealedPrefix) else { return text }
-    guard let key, let data = Data(base64Encoded: String(text.dropFirst(sealedPrefix.count))) else {
+    guard text.hasPrefix(sealedPrefix), let data = Data(base64Encoded: String(text.dropFirst(sealedPrefix.count))), data.count > 28 else { return text }
+    guard let key else {
         throw StorageError(message: tr("Payment details could not be opened on this iPhone."))
     }
     let plain = try AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key)

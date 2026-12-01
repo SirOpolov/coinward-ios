@@ -22,7 +22,7 @@ struct TourView: View {
 
     private let pages = [
         TourPage(id: 0, systemImage: "chart.pie.fill", color: .income, title: "Welcome to Coinward", text: "Plan your money month by month."),
-        TourPage(id: 1, systemImage: "list.clipboard.fill", color: .spending, title: "Plans", text: "A plan holds your income, fixed costs like rent, and your savings. They count in every month the plan runs."),
+        TourPage(id: 1, systemImage: "list.clipboard.fill", color: .spending, title: "Plans", text: "Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run."),
         TourPage(id: 2, systemImage: "creditcard.fill", color: .saving, title: "Expenses and Overview", text: "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent."),
         TourPage(id: 3, systemImage: "person.2.fill", color: .carry, title: "Share Costs", text: "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash."),
     ]

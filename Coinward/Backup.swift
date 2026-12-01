@@ -139,6 +139,9 @@ func isSealedBackup(_ data: Data) -> Bool {
 /// The backup JSON inside a sealed backup. Throws for a wrong password or a damaged file.
 func openBackup(_ data: Data, password: String) throws -> Data {
     let sealed = try JSONDecoder().decode(SealedBackup.self, from: data)
+    guard (1...10_000_000).contains(sealed.rounds) else {
+        throw StorageError(message: tr("Wrong password, or the file is damaged."))
+    }
     do {
         return try AES.GCM.open(AES.GCM.SealedBox(combined: sealed.box), using: passwordKey(password, salt: sealed.salt, rounds: sealed.rounds))
     } catch {

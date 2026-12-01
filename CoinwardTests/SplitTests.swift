@@ -299,6 +299,17 @@ final class SplitTests: XCTestCase {
         XCTAssertEqual(costErrors(profile.costs[0]), [])
     }
 
+    func testRemovingAMemberFindsLowerCaseSplitKeys() {
+        var odd = cost(1000, paidBy: a, between: [a, b])
+        odd.split = [a.uuidString: 400, b.uuidString.lowercased(): 600]
+        var profile = Profile(name: "Trip", members: members, costs: [odd])
+        XCTAssertEqual(memberUsage(b, profile).costs, 1)
+        removeMember(b, from: &profile)
+        XCTAssertEqual(profile.costs[0].amount, 400)
+        XCTAssertEqual(profile.costs[0].split, [a.uuidString: 400])
+        XCTAssertEqual(balances(profile.costs, profile.settlements).values.reduce(0, +), 0)
+    }
+
     func testRemovingTheOnlySharerDeletesTheCost() {
         var profile = Profile(name: "Trip", members: members, costs: [cost(1000, paidBy: a, between: [b]), cost(100, paidBy: a, between: [], split: [c: 100])])
         removeMember(b, from: &profile)
