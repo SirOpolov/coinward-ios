@@ -282,7 +282,7 @@ func saveMember(_ member: Member, in profile: inout Profile) {
 
 /// True when the member paid or shares the cost.
 func isInCost(_ id: UUID, _ cost: Cost) -> Bool {
-    cost.paidBy == id || cost.between.contains(id) || cost.split?[id.uuidString] != nil
+    cost.paidBy == id || cost.between.contains(id) || (cost.split ?? [:]).keys.contains { UUID(uuidString: $0) == id }
 }
 
 /// How many costs the member paid or shares and how many settlements they sent or received. Shown before the member
@@ -309,7 +309,7 @@ func removeMember(_ id: UUID, from profile: inout Profile) {
         var changed = cost
         changed.amount -= shares(cost)[id] ?? 0
         changed.between.removeAll { $0 == id }
-        changed.split?[id.uuidString] = nil
+        changed.split = changed.split?.filter { UUID(uuidString: $0.key) != id }
         let sharesLeft = changed.split.map { !$0.isEmpty } ?? !changed.between.isEmpty
         return changed.amount > 0 && sharesLeft ? changed : nil
     }

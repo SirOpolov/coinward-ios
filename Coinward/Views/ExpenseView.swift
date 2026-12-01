@@ -127,6 +127,7 @@ struct ExpenseView: View {
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
+                    month = isoMonth(.now)
                     refresh()
                 }
             }
@@ -200,9 +201,8 @@ struct ExpenseView: View {
         }
     }
 
-    /// Shows this month, points the payer at a current member and, while nothing was typed, the date at today.
+    /// Points the payer at a current member and, while nothing was typed, the date at today.
     private func refresh() {
-        month = isoMonth(.now)
         draft.memberId = memberOrDefault(draft.memberId, profile)
         if draft.isUntouched {
             draft.date = .now

@@ -122,7 +122,7 @@ struct PlansView: View {
             .navigationTitle("Plans")
             .sheet(item: $form) { item in
                 ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
-                    if store.update(profile.id, { saveItem(saved, in: &$0) }) {
+                    if saved != item, store.update(profile.id, { saveItem(saved, in: &$0) }) {
                         changed += 1
                     }
                 } onDelete: {

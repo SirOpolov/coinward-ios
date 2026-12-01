@@ -31,7 +31,7 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Temporary profiles.** Give a trip an end date. After it the profile is read-only until you unlock it.
 - **Account.** Your name, username, contact and photo, plus a card with statistics you pick, like savings of all time or months in plus, to share as an image.
 - **Export.** Any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
-- **Backup.** All profiles and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new profiles and merges older ones entry by entry, it never brings back what you deleted.
+- **Backup.** All profiles and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new profiles and merges the others entry by entry: newer changes win and entries deleted in the backup are deleted here too.
 - **Protected data.** Files are encrypted by iOS while the iPhone is locked, payment details, email and phone are encrypted once more inside them.
 - **Face ID lock.** Optional lock with Face ID, Touch ID or the passcode. The app switcher never shows your amounts.
 - **Euro and dollar.** Amounts are typed by hand, no conversion.

@@ -18,9 +18,22 @@ final class StorageTests: XCTestCase {
         XCTAssertTrue(sealed.hasPrefix(sealedPrefix))
         XCTAssertFalse(sealed.contains(iban))
         XCTAssertEqual(try unseal(sealed, key), iban)
-        XCTAssertEqual(try seal(sealed, key), sealed)
         XCTAssertEqual(try seal("", key), "")
         XCTAssertEqual(try unseal("plain", nil), "plain")
+    }
+
+    func testTextsThatLookSealedStayReadable() throws {
+        XCTAssertEqual(try unseal("sealed: cash", nil), "sealed: cash")
+        XCTAssertEqual(try unseal(seal("sealed: cash", key), key), "sealed: cash")
+        let foreign = try seal(iban, SymmetricKey(size: .bits256))
+        XCTAssertEqual(try unseal(seal(foreign, key), key), foreign)
+    }
+
+    func testBackupWithBadRoundsIsRefused() throws {
+        let bad = try JSONEncoder().encode(SealedBackup(salt: Data(count: 16), rounds: -1, box: Data(count: 40)))
+        XCTAssertThrowsError(try openBackup(bad, password: "whatever"))
+        let huge = try JSONEncoder().encode(SealedBackup(salt: Data(count: 16), rounds: Int(UInt32.max) + 1, box: Data(count: 40)))
+        XCTAssertThrowsError(try openBackup(huge, password: "whatever"))
     }
 
     func testSealedValuesNeedTheRightKey() throws {

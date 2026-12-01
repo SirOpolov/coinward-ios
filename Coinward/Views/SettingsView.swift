@@ -9,13 +9,12 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var sealed: Data?
     @State private var password = ""
-    @State private var wrongPassword = false
     @State private var importing = false
     @State private var incoming: [Profile]?
     @State private var incomingAccount: Account?
     @State private var touring = false
     @State private var summary: MergeSummary?
-    @State private var failed = false
+    @State private var failure: String?
     @State private var changed = 0
 
     private var version: String {
@@ -97,21 +96,16 @@ struct SettingsView: View {
             .sheet(isPresented: $exporting) {
                 BackupExportView()
             }
-            .alert("Backup Password", isPresented: Binding(get: { sealed != nil }, set: { if !$0 { sealed = nil } })) {
+            .alert("Backup Password", isPresented: Binding(get: { sealed != nil }, set: { if !$0 { sealed = nil } }), presenting: sealed) { data in
                 SecureField("Password", text: $password)
                 Button("Open") {
-                    open()
+                    open(data)
                 }
                 Button("Cancel", role: .cancel) {
                     password = ""
                 }
-            } message: {
+            } message: { _ in
                 Text("Enter the password the backup was created with.")
-            }
-            .alert("Import Failed", isPresented: $wrongPassword) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Wrong password, or the file is damaged.")
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
                 read(result)
@@ -127,8 +121,8 @@ struct SettingsView: View {
                 }
             } message: { profiles in
                 profiles.count == 1
-                    ? Text("It holds 1 profile. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted.")
-                    : Text("It holds \(profiles.count) profiles. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted.")
+                    ? Text("It holds 1 profile. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
+                    : Text("It holds \(profiles.count) profiles. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
             }
             .alert("Backup Imported", isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil } }), presenting: summary) { _ in
                 Button("OK", role: .cancel) {}
@@ -139,10 +133,10 @@ struct SettingsView: View {
                     Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date.")
                 }
             }
-            .alert("Import Failed", isPresented: $failed) {
+            .alert("Import Failed", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }), presenting: failure) { _ in
                 Button("OK", role: .cancel) {}
-            } message: {
-                Text("This file is no Coinward backup.")
+            } message: { text in
+                Text(verbatim: text)
             }
         }
     }
@@ -184,7 +178,7 @@ struct SettingsView: View {
         } header: {
             Text("Data")
         } footer: {
-            Text("One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.")
+            Text("One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and merges the others entry by entry, including entries deleted in the backup.")
         }
     }
 
@@ -221,20 +215,24 @@ struct SettingsView: View {
             }
             accept(data)
         } catch {
-            failed = true
+            failure = tr("This file is no Coinward backup.")
         }
     }
 
-    /// Opens the sealed backup with the typed password.
-    private func open() {
-        guard let data = sealed else { return }
+    /// Opens the sealed backup with the typed password away from the main thread, the key takes a moment on purpose.
+    private func open(_ data: Data) {
         let typed = password
         password = ""
         sealed = nil
-        do {
-            accept(try openBackup(data, password: typed))
-        } catch {
-            wrongPassword = true
+        Task {
+            let plain = await Task.detached {
+                try? openBackup(data, password: typed)
+            }.value
+            if let plain {
+                accept(plain)
+            } else {
+                failure = tr("Wrong password, or the file is damaged.")
+            }
         }
     }
 
@@ -244,12 +242,14 @@ struct SettingsView: View {
             let profiles = try decodeBackup(data)
             incomingAccount = decodeBackupAccount(data)
             if profiles.isEmpty {
-                failed = true
+                failure = tr("This file is no Coinward backup.")
             } else {
                 incoming = profiles
             }
+        } catch let error as StorageError {
+            failure = error.message
         } catch {
-            failed = true
+            failure = tr("This file is no Coinward backup.")
         }
     }
 }

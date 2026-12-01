@@ -209,8 +209,6 @@
 "Import Backup" = "Backup importieren";
 "Import Failed" = "Import fehlgeschlagen";
 "Import this backup?" = "Dieses Backup importieren?";
-"It holds 1 profile. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted." = "Es enthält 1 Profil. Profile, die im Backup neuer sind, ersetzen die auf diesem iPhone. Nichts wird gelöscht.";
-"It holds %lld profiles. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted." = "Es enthält %lld Profile. Profile, die im Backup neuer sind, ersetzen die auf diesem iPhone. Nichts wird gelöscht.";
 "Label (optional)" = "Bezeichnung (optional)";
 "Language" = "Sprache";
 "Link" = "Link";
@@ -358,7 +356,6 @@
 "Welcome Tour" = "Willkommens-Tour";
 "Welcome to Coinward" = "Willkommen bei Coinward";
 "Your Account" = "Dein Account";
-"A plan holds your income, fixed costs like rent, and your savings. They count in every month the plan runs." = "Ein Plan enthält dein Einkommen, Fixkosten wie die Miete und deine Sparbeträge. Sie zählen in jedem Monat, in dem der Plan läuft.";
 "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent." = "Trag im Tab Ausgabe ein, was du ausgibst oder was reinkommt. Der Ring zeigt jeden Monat: Ausgaben, gespart, übrig oder überzogen.";
 "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash." = "Auf einer Reise oder im Haushalt teilt ihr Kosten und gleicht mit PayPal, Überweisung oder bar aus.";
 "Out per month" = "Ausgaben pro Monat";
@@ -389,7 +386,6 @@
 "Backup Password" = "Backup-Passwort";
 "Open" = "Öffnen";
 "Enter the password the backup was created with." = "Gib das Passwort ein, mit dem das Backup erstellt wurde.";
-"One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything." = "Eine Datei mit allen Profilen und deinem Account, mit einem Passwort verschlüsselt, für Dateien oder iCloud Drive. Beim Import kommen neue Profile dazu und ältere werden aktualisiert. Es wird nie etwas gelöscht.";
 "Use at least %lld characters." = "Verwende mindestens %lld Zeichen.";
 "The passwords do not match." = "Die Passwörter stimmen nicht überein.";
 "Password" = "Passwort";
@@ -398,3 +394,7 @@
 "Share Backup" = "Backup teilen";
 "Create Backup" = "Backup erstellen";
 "Export Failed" = "Export fehlgeschlagen";
+"It holds 1 profile. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too." = "Es enthält 1 Profil. Profile auf beiden Seiten werden Eintrag für Eintrag zusammengeführt: Neuere Änderungen gewinnen, und im Backup gelöschte Einträge werden auch hier gelöscht.";
+"It holds %lld profiles. Profiles on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too." = "Es enthält %lld Profile. Profile auf beiden Seiten werden Eintrag für Eintrag zusammengeführt: Neuere Änderungen gewinnen, und im Backup gelöschte Einträge werden auch hier gelöscht.";
+"One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and merges the others entry by entry, including entries deleted in the backup." = "Eine Datei mit allen Profilen und deinem Account, mit einem Passwort verschlüsselt, für Dateien oder iCloud Drive. Beim Import kommen neue Profile dazu, die anderen werden Eintrag für Eintrag zusammengeführt, auch im Backup gelöschte Einträge.";
+"Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run." = "Trage Einkommen, Fixkosten wie Miete und Sparbeträge ein, jeweils mit eigenem Start und Ende. Sie zählen in jedem Monat, in dem sie laufen.";
