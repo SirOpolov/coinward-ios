@@ -409,3 +409,7 @@
 "%@ of %@" = "%@ von %@";
 "%@ left of the limit" = "%@ bis zum Limit übrig";
 "%@ over the limit" = "%@ über dem Limit";
+"Other spaces" = "Andere Spaces";
+"Your share of costs and what you paid there. It counts in the ring and the tiles." = "Dein Anteil an Kosten und was du dort bezahlt hast. Er zählt im Ring und in den Kacheln.";
+"Count in my personal space" = "In meinem persönlichen Space zählen";
+"Your share of costs and what you paid here count in your personal space." = "Dein Anteil an Kosten und was du hier bezahlt hast, zählen in deinem persönlichen Space.";

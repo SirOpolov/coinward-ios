@@ -407,3 +407,47 @@ func periodSpent(_ profile: Profile) -> Int {
     }
     return total
 }
+
+/// Your share of another space as payments of the personal space: your part of every shared cost on its day, and
+/// the expenses and money in you paid there, with their repeats. Plans of the space never count. Empty without a
+/// member marked as you.
+func sharePayments(_ space: Profile) -> [Payment] {
+    guard let you = space.members.first(where: { $0.isYou == true }) else { return [] }
+    var result: [Payment] = []
+    for cost in space.costs {
+        if let share = shares(cost)[you.id], share != 0 {
+            result.append(Payment(name: cost.name, amount: share, date: cost.date, category: space.name))
+        }
+    }
+    for payment in space.payments where memberOrDefault(payment.memberId, space) == you.id {
+        var copy = payment
+        copy.memberId = nil
+        copy.category = space.name
+        result.append(copy)
+    }
+    return result
+}
+
+/// The spaces whose share counts in `personal`: every other space in the same currency that is not switched off.
+func countedSpaces(_ personal: Profile, _ profiles: [Profile]) -> [Profile] {
+    profiles.filter { $0.id != personal.id && $0.isCounted != false && $0.currency == personal.currency }
+}
+
+/// The personal space with your share of every counted space added as payments, so its months, carry and ring
+/// include them. Any other profile is returned unchanged. Only for showing, never saved.
+func withOtherSpaces(_ profile: Profile, _ profiles: [Profile]) -> Profile {
+    guard profile.isPersonal == true else { return profile }
+    var result = profile
+    for space in countedSpaces(profile, profiles) {
+        result.payments += sharePayments(space)
+    }
+    return result
+}
+
+/// What your share of a space changed in these months: negative when more went out than came in.
+func shareTotal(_ space: Profile, months: [String]) -> Int {
+    let payments = sharePayments(space)
+    return months.reduce(0) { total, value in
+        total + due(payments, value).reduce(0) { $0 + $1.signedAmount }
+    }
+}

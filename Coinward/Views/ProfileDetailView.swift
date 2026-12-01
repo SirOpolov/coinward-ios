@@ -172,6 +172,7 @@ struct ProfileDetailView: View {
                     copy.expires = saved.expires
                     copy.starts = saved.starts
                     copy.limit = saved.limit
+                    copy.isCounted = saved.isCounted
                 }
                 if done {
                     changed += 1

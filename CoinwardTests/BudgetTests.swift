@@ -555,4 +555,44 @@ final class BudgetTests: XCTestCase {
         trip.expires = "broken"
         XCTAssertEqual(periodSpent(trip), 0)
     }
+
+    private func spaces() -> (personal: Profile, trip: Profile) {
+        let you = Member(name: "You", income: 300_000, isYou: true)
+        let alex = Member(name: "Alex")
+        var personal = Profile(name: "Personal", members: [you])
+        personal.isPersonal = true
+        let trip = Profile(name: "Trip", members: [Member(id: you.id, name: "You", isYou: true), alex], payments: [
+            Payment(name: "Taxi", amount: 2_000, date: "2026-05-04"),
+            Payment(name: "Alex pays", amount: 5_000, date: "2026-05-04", memberId: alex.id),
+            Payment(name: "Refund", amount: 1_000, date: "2026-05-06", isIncoming: true),
+        ], costs: [
+            Cost(name: "Flat", amount: 30_001, date: "2026-05-03", paidBy: alex.id, between: [you.id, alex.id]),
+            Cost(name: "Alex only", amount: 7_000, date: "2026-05-03", paidBy: you.id, between: [alex.id]),
+        ])
+        return (personal, trip)
+    }
+
+    func testSharePaymentsAreYourShareAndYourPayments() {
+        let trip = spaces().trip
+        let shared = sharePayments(trip)
+        XCTAssertEqual(shared.map(\.name), ["Flat", "Taxi", "Refund"])
+        XCTAssertEqual(shared.map(\.amount), [15_001, 2_000, 1_000])
+        XCTAssertEqual(shareTotal(trip, months: ["2026-05"]), -15_001 - 2_000 + 1_000)
+        XCTAssertEqual(shareTotal(trip, months: ["2026-06"]), 0)
+        XCTAssertEqual(sharePayments(Profile(name: "Nobody", members: [Member(name: "Alex")], costs: trip.costs)), [])
+    }
+
+    func testPersonalSpaceCountsOtherSpaces() {
+        let (personal, trip) = spaces()
+        let shown = withOtherSpaces(personal, [personal, trip])
+        XCTAssertEqual(month(shown, "2026-05").spent, month(personal, "2026-05").spent + 15_001 + 2_000)
+        XCTAssertEqual(month(shown, "2026-05").income, month(personal, "2026-05").income + 1_000)
+        XCTAssertEqual(withOtherSpaces(trip, [personal, trip]), trip)
+        var off = trip
+        off.isCounted = false
+        XCTAssertEqual(withOtherSpaces(personal, [personal, off]), personal)
+        var dollars = trip
+        dollars.currency = "USD"
+        XCTAssertEqual(countedSpaces(personal, [personal, dollars]), [])
+    }
 }

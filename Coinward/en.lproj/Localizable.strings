@@ -409,3 +409,7 @@
 "%@ of %@" = "%@ of %@";
 "%@ left of the limit" = "%@ left of the limit";
 "%@ over the limit" = "%@ over the limit";
+"Other spaces" = "Other spaces";
+"Your share of costs and what you paid there. It counts in the ring and the tiles." = "Your share of costs and what you paid there. It counts in the ring and the tiles.";
+"Count in my personal space" = "Count in my personal space";
+"Your share of costs and what you paid here count in your personal space." = "Your share of costs and what you paid here count in your personal space.";
