@@ -124,8 +124,8 @@ extension Color {
 let appBackgroundShade = Shade(light: "#EAF2EE", dark: "#020906")
 
 /// The stops of the Coinward gradient from deep green to turquoise. It looks the same in light and dark mode,
-/// so white text and the dark money shades always sit on it.
-let brandStops = ["#06261D", "#0B4D3B", "#0F7464"]
+/// so white text and the dark money fills of the ring always sit on it with enough contrast.
+let brandStops = ["#04211A", "#0A4535", "#0B5447"]
 
 /// The Coinward gradient behind the ring, the welcome screen and the tour.
 let brandGradient = LinearGradient(colors: brandStops.map { Shade(light: $0, dark: $0).color }, startPoint: .topLeading, endPoint: .bottomTrailing)
