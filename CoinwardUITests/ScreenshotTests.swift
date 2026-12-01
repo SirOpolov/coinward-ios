@@ -61,7 +61,7 @@ final class ScreenshotTests: XCTestCase {
         snap("10-costs-\(suffix)")
         tab("Settings")
         snap("11-settings-\(suffix)")
-        if tap(app.buttons["Sam Carter"].firstMatch) || tap(app.staticTexts["Sam Carter"].firstMatch) {
+        if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sam Carter'")).firstMatch) || tap(app.staticTexts["Sam Carter"].firstMatch) {
             snap("13-account-\(suffix)")
             app.swipeUp()
             snap("14-account-card-\(suffix)")
@@ -69,7 +69,7 @@ final class ScreenshotTests: XCTestCase {
         }
         app.swipeUp()
         snap("12-settings-bottom-\(suffix)")
-        if tap(app.buttons["Welcome Tour"].firstMatch) {
+        if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Welcome Tour'")).firstMatch) {
             snap("15-tour-\(suffix)")
             tap(app.buttons["Next"].firstMatch)
             snap("16-tour-page-2-\(suffix)")
@@ -91,7 +91,11 @@ final class ScreenshotTests: XCTestCase {
 
     private func tab(_ name: String) {
         let button = app.tabBars.buttons[name]
-        if button.waitForExistence(timeout: 3) {
+        for _ in 0..<3 where !(button.exists && button.isHittable) {
+            app.swipeDown()
+            sleep(1)
+        }
+        if button.waitForExistence(timeout: 3), button.isHittable {
             button.tap()
         }
         sleep(1)

@@ -228,8 +228,8 @@ struct PlanRow: View {
                 .foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 plan.entries.count == 1 ? Text("1 entry") : Text("\(plan.entries.count) entries")
-                Text("\(formatCents(net, currency: currency)) per month")
-                    .foregroundStyle(net < 0 ? Color.overspendText : Color.secondary)
+                Text("\(formatCents(planTotal(plan, .income) > 0 ? net : -net, currency: currency)) per month")
+                    .foregroundStyle(net < 0 && planTotal(plan, .income) > 0 ? Color.overspendText : Color.secondary)
                     .monospacedDigit()
             }
             .font(.caption)
