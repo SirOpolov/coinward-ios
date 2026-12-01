@@ -78,15 +78,15 @@ func contrastRatio(_ first: String, _ second: String) -> Double {
     return (max(a, b) + 0.05) / (min(a, b) + 0.05)
 }
 
-/// Cards, tiles and month cells in light and dark mode, the system grouped card colour.
-let cardShade = Shade(light: "#FFFFFF", dark: "#1C1C1E")
+/// Cards, tiles and month cells in light and dark mode, the `surface` token of the brand book.
+let cardShade = Shade(light: "#FFFFFF", dark: "#1B1823")
 
 /// The fill and text shades of every money colour. Fills go into the ring and symbols, text shades into numbers on cards.
 let moneyShades: [(name: String, fill: Shade, text: Shade)] = [
     ("income", Shade(light: "#2E9E5B", dark: "#3DCB74"), Shade(light: "#1B7A43", dark: "#5DD68C")),
     ("spending", Shade(light: "#C98500", dark: "#F5B83D"), Shade(light: "#8A5A00", dark: "#FFC857")),
-    ("saving", Shade(light: "#8B5CF6", dark: "#A98BFF"), Shade(light: "#6D3FD1", dark: "#C4A8FF")),
-    ("left", Shade(light: "#B4BAC2", dark: "#5A6068"), Shade(light: "#3C4248", dark: "#D5D9DE")),
+    ("saving", Shade(light: "#0E9384", dark: "#2DD4BF"), Shade(light: "#0B7468", dark: "#5EEAD4")),
+    ("left", Shade(light: "#C9C5D3", dark: "#4A4556"), Shade(light: "#3E3A48", dark: "#D9D5E2")),
     ("overspend", Shade(light: "#E5484D", dark: "#FF6369"), Shade(light: "#C2272D", dark: "#FF8A8F")),
     ("carry", Shade(light: "#3B82F6", dark: "#5EA0FF"), Shade(light: "#1D5FD0", dark: "#7FB3FF")),
     ("warning", Shade(light: "#C2620A", dark: "#FFA552"), Shade(light: "#A34F00", dark: "#FFB870")),
@@ -115,34 +115,18 @@ extension Color {
     static let overspendText = money("overspend").text.color
     static let carryText = money("carry").text.color
     static let warningText = money("warning").text.color
-    static let card = Color(uiColor: .secondarySystemGroupedBackground)
-    /// The background behind every list: a faint green in light mode, almost black green in dark mode.
+    static let card = cardShade.color
+    /// The background behind every list: the `canvas` token, a faint violet grey in light mode, almost black in dark.
     static let appBackground = appBackgroundShade.color
+    /// The deep violet ground of the welcome screen and the tour, the same in light and dark mode.
+    static let brandGround = Shade(light: brandGroundHex, dark: brandGroundHex).color
 }
 
 /// The background behind every list in light and dark mode.
-let appBackgroundShade = Shade(light: "#EAF2EE", dark: "#020906")
+let appBackgroundShade = Shade(light: "#F6F5FA", dark: "#0F0D15")
 
-/// The stops of the Coinward gradient from deep green to turquoise. It looks the same in light and dark mode,
-/// so white text and the dark money fills of the ring always sit on it with enough contrast.
-let brandStops = ["#04211A", "#0A4535", "#0B5447"]
-
-/// The Coinward gradient behind the ring, the welcome screen and the tour.
-let brandGradient = LinearGradient(colors: brandStops.map { Shade(light: $0, dark: $0).color }, startPoint: .topLeading, endPoint: .bottomTrailing)
-
-/// The Coinward gradient with a soft light in the top corner, drawn in a rounded card or full screen.
-struct BrandBackground: View {
-    var cornerRadius: CGFloat = 0
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: cornerRadius)
-            .fill(brandGradient)
-            .overlay {
-                RadialGradient(colors: [Color.white.opacity(0.18), .clear], center: .topTrailing, startRadius: 0, endRadius: 320)
-                    .clipShape(.rect(cornerRadius: cornerRadius))
-            }
-    }
-}
+/// Violet 950, the flat ground of the welcome screen, the tour and the app icon. White text sits on it.
+let brandGroundHex = "#2E1065"
 
 extension View {
     /// The Coinward background behind a list or form instead of the system grey.
@@ -152,17 +136,22 @@ extension View {
     }
 }
 
-/// The colours of the settings symbols with their names. The first one is the Coinward brand green.
+/// The tiles behind the settings symbols: violet shades and graphite for information. The same in light and dark
+/// mode, so the white symbol on them always has enough contrast.
 let accentShades: [(key: String, shade: Shade)] = [
-    ("Teal", Shade(light: "#237A5C", dark: "#4CC79A")),
-    ("Ocean", Shade(light: "#0874AE", dark: "#4FB3F0")),
-    ("Indigo", Shade(light: "#3F5BD9", dark: "#7D93FF")),
-    ("Violet", Shade(light: "#6E4BD8", dark: "#A58BFF")),
-    ("Berry", Shade(light: "#B5359A", dark: "#F07AD0")),
-    ("Tangerine", Shade(light: "#B04E05", dark: "#FF9A4D")),
-    ("Bronze", Shade(light: "#8A6D1F", dark: "#E0BE5A")),
-    ("Graphite", Shade(light: "#4A5560", dark: "#A8B3BF")),
+    ("Violet", Shade(light: "#6D28D9", dark: "#6D28D9")),
+    ("Deep", Shade(light: "#5B21B6", dark: "#5B21B6")),
+    ("Grape", Shade(light: "#7C3AED", dark: "#7C3AED")),
+    ("Plum", Shade(light: "#86198F", dark: "#86198F")),
+    ("Iris", Shade(light: "#4338CA", dark: "#4338CA")),
+    ("Night", Shade(light: "#4C1D95", dark: "#4C1D95")),
+    ("Purple", Shade(light: "#6B21A8", dark: "#6B21A8")),
+    ("Graphite", Shade(light: "#57534E", dark: "#57534E")),
 ]
 
-/// The fixed accent of Coinward: the brand green of the app icon, lighter in dark mode. It cannot be changed.
-let brandAccent = accentShades[0].shade.color
+/// The accent of Coinward: violet 700, violet 500 in dark mode. It marks the primary action, the selected tab and
+/// switches that are on, nothing else. It cannot be changed.
+let brandAccentShade = Shade(light: "#6D28D9", dark: "#9575F5")
+
+/// The fixed accent of Coinward as a colour.
+let brandAccent = brandAccentShade.color

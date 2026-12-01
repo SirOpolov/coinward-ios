@@ -76,13 +76,18 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(["en", "de"].contains(systemLanguage()))
     }
 
-    func testBrandGradientCarriesWhiteTextAndDarkMoneyColours() {
-        for stop in brandStops {
-            XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", stop), 4.5, stop)
-            for item in moneyShades where item.name != "left" {
-                XCTAssertGreaterThanOrEqual(contrastRatio(item.fill.dark, stop), 3, "\(item.name) on \(stop)")
-            }
-        }
+    func testBrandGroundCarriesWhiteText() {
+        XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandGroundHex), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(brandGroundHex, "#FFFFFF"), 4.5)
+    }
+
+    func testAccentContrast() {
+        XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.light, cardShade.light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.dark, cardShade.dark), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandAccentShade.light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandAccentShade.dark), 3)
+        XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.light, appBackgroundShade.light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.dark, appBackgroundShade.dark), 4.5)
     }
 
     func testPaletteContrast() {
@@ -97,8 +102,8 @@ final class SettingsTests: XCTestCase {
             }
         }
         for item in accentShades {
-            XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.light, "#FFFFFF"), 4.5, item.key)
-            XCTAssertGreaterThanOrEqual(contrastRatio(item.shade.dark, cardShade.dark), 4.5, item.key)
+            XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", item.shade.light), 4.5, item.key)
+            XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", item.shade.dark), 4.5, item.key)
         }
     }
 

@@ -77,14 +77,14 @@ struct TourView: View {
             } label: {
                 Text(page < pages.count - 1 ? LocalizedStringKey("Next") : LocalizedStringKey("Get Started"))
                     .bold()
-                    .foregroundStyle(Shade(light: brandStops[1], dark: brandStops[1]).color)
+                    .foregroundStyle(Color.brandGround)
                     .frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .tint(.white)
             .padding(24)
         }
-        .background(BrandBackground().ignoresSafeArea())
+        .background(Color.brandGround.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .sensoryFeedback(.selection, trigger: page)
     }
