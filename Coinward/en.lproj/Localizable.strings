@@ -164,7 +164,6 @@
 "Add what someone paid for the group. Coinward works out who owes whom." = "Add what someone paid for the group. Coinward works out who owes whom.";
 "After its last day the profile is read-only, like a finished trip. You can unlock it anytime." = "After its last day the profile is read-only, like a finished trip. You can unlock it anytime.";
 "All Settled" = "All Settled";
-"Appearance" = "Appearance";
 "Asks for %@ when you come back to the app. The app switcher never shows your amounts." = "Asks for %@ when you come back to the app. The app switcher never shows your amounts.";
 "BIC" = "BIC";
 "BIC (optional)" = "BIC (optional)";
@@ -180,9 +179,7 @@
 "Copy Amount" = "Copy Amount";
 "Created with Coinward on %@" = "Created with Coinward on %@";
 "Custom" = "Custom";
-"Custom Color" = "Custom Color";
 "Custom split for %lld" = "Custom split for %lld";
-"Dark" = "Dark";
 "Default" = "Default";
 "Delete Cost" = "Delete Cost";
 "Delete this cost?" = "Delete this cost?";
@@ -216,7 +213,6 @@
 "It holds %lld profiles. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted." = "It holds %lld profiles. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted.";
 "Label (optional)" = "Label (optional)";
 "Language" = "Language";
-"Light" = "Light";
 "Link" = "Link";
 "Lock with %@" = "Lock with %@";
 "Mark as Paid" = "Mark as Paid";
@@ -247,7 +243,6 @@
 "Reference" = "Reference";
 "Remove End Date" = "Remove End Date";
 "Remove the end date for good or give the profile more time." = "Remove the end date for good or give the profile more time.";
-"Restore Default Color" = "Restore Default Color";
 "Scan it in your banking app. Name, IBAN, amount and reference are filled in." = "Scan it in your banking app. Name, IBAN, amount and reference are filled in.";
 "Set a passcode in the iPhone settings to lock the app." = "Set a passcode in the iPhone settings to lock the app.";
 "Settle Up" = "Settle Up";
@@ -272,7 +267,6 @@
 "The report could not be created. Try again." = "The report could not be created. Try again.";
 "The shares add up to the amount." = "The shares add up to the amount.";
 "The shares must add up to the amount." = "The shares must add up to the amount.";
-"Theme" = "Theme";
 "This file is no Coinward backup." = "This file is no Coinward backup.";
 "This profile ended on %@. Unlock it to make changes." = "This profile ended on %@. Unlock it to make changes.";
 "Unknown" = "Unknown";
@@ -312,13 +306,11 @@
 "%lld months" = "%lld months";
 "1 month" = "1 month";
 "About" = "About";
-"Accent Color" = "Accent Color";
 "Account" = "Account";
 "Add Fixed Cost" = "Add Fixed Cost";
 "Add Money In" = "Add Money In";
 "Add Photo" = "Add Photo";
 "Add Saving" = "Add Saving";
-"Automatic" = "Automatic";
 "Berry" = "Berry";
 "Best plus streak" = "Best plus streak";
 "Bronze" = "Bronze";
@@ -349,7 +341,6 @@
 "Oldest first" = "Oldest first";
 "One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything." = "One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.";
 "Phone" = "Phone";
-"Preview" = "Preview";
 "Remove" = "Remove";
 "Savings" = "Savings";
 "Share Card" = "Share Card";
@@ -362,7 +353,6 @@
 "Stays on this iPhone and in your backups. Nothing is sent anywhere." = "Stays on this iPhone and in your backups. Nothing is sent anywhere.";
 "Switch" = "Switch";
 "Tangerine" = "Tangerine";
-"The accent colours buttons, switches and selections. Money keeps its own colours." = "The accent colours buttons, switches and selections. Money keeps its own colours.";
 "This month" = "This month";
 "Uses this category" = "Uses this category";
 "Violet" = "Violet";

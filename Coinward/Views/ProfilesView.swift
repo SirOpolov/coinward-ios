@@ -3,7 +3,6 @@ import SwiftUI
 /// Every profile on this iPhone, with switching, creating and deleting. Shown inside the navigation stack of Settings.
 struct ProfilesView: View {
     @Environment(Store.self) private var store
-    @AppStorage("accent") private var accent = ""
     @State private var adding = false
     @State private var deleting: Profile?
     @State private var switched = 0
@@ -22,7 +21,7 @@ struct ProfilesView: View {
                         } label: {
                             Label("Use", systemImage: "checkmark")
                         }
-                        .tint(themeColor(accent))
+                        .tint(brandAccent)
                     }
                 }
                 .swipeActions(edge: .trailing) {

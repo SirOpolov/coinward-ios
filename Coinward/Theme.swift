@@ -118,8 +118,7 @@ extension Color {
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
 }
 
-/// The accent colours offered in Settings with their localized name keys. The light value is what Settings stores,
-/// the dark value is used in dark mode. The first one is the default and stored as the empty string.
+/// The colours of the settings symbols with their names. The first one is the Coinward brand green.
 let accentShades: [(key: String, shade: Shade)] = [
     ("Teal", Shade(light: "#237A5C", dark: "#4CC79A")),
     ("Ocean", Shade(light: "#0874AE", dark: "#4FB3F0")),
@@ -131,66 +130,5 @@ let accentShades: [(key: String, shade: Shade)] = [
     ("Graphite", Shade(light: "#4A5560", dark: "#A8B3BF")),
 ]
 
-/// The accent colour of the app when none is chosen: the teal of the app icon, lighter in dark mode.
-let defaultAccent = accentShades[0].shade.color
-
-/// The accent values offered in Settings as stored: the empty string for the default, "#RRGGBB" for the others.
-let accentSwatches = [""] + accentShades.dropFirst().map(\.shade.light)
-
-/// The shade of a stored accent value, nil for custom colours.
-func accentShade(_ hex: String) -> Shade? {
-    if hex.isEmpty {
-        return accentShades[0].shade
-    }
-    return accentShades.first { $0.shade.light.caseInsensitiveCompare(hex) == .orderedSame }?.shade
-}
-
-/// The localized name of a stored accent value, "Custom" for any other colour.
-func swatchName(_ hex: String) -> String {
-    if hex.isEmpty {
-        return tr("Teal")
-    }
-    switch accentShades.first(where: { $0.shade.light.caseInsensitiveCompare(hex) == .orderedSame })?.key {
-    case "Ocean": return tr("Ocean")
-    case "Indigo": return tr("Indigo")
-    case "Violet": return tr("Violet")
-    case "Berry": return tr("Berry")
-    case "Tangerine": return tr("Tangerine")
-    case "Bronze": return tr("Bronze")
-    case "Graphite": return tr("Graphite")
-    default: return tr("Custom")
-    }
-}
-
-/// The colour of a stored accent value: the offered accents with their dark variant, any other "#RRGGBB" as is,
-/// the default accent for the empty string and anything that is no colour.
-func themeColor(_ hex: String) -> Color {
-    if hex.isEmpty {
-        return defaultAccent
-    }
-    if let shade = accentShade(hex) {
-        return shade.color
-    }
-    guard let value = rgb(hex) else { return defaultAccent }
-    return Color(red: value.red, green: value.green, blue: value.blue)
-}
-
-/// A colour as "#RRGGBB" in sRGB.
-func hexString(_ color: Color) -> String {
-    var red: CGFloat = 0
-    var green: CGFloat = 0
-    var blue: CGFloat = 0
-    var alpha: CGFloat = 0
-    UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-    let channel = { (value: CGFloat) in max(0, min(255, Int((value * 255).rounded()))) }
-    return String(format: "#%02X%02X%02X", channel(red), channel(green), channel(blue))
-}
-
-/// The colour scheme of the theme setting: 1 light, 2 dark, anything else follows the iPhone.
-func themeScheme(_ theme: Int) -> ColorScheme? {
-    switch theme {
-    case 1: .light
-    case 2: .dark
-    default: nil
-    }
-}
+/// The fixed accent of Coinward: the brand green of the app icon, lighter in dark mode. It cannot be changed.
+let brandAccent = accentShades[0].shade.color

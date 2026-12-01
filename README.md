@@ -34,7 +34,7 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Backup.** All profiles and your account as one file to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones, it never deletes anything.
 - **Face ID lock.** Optional lock with Face ID, Touch ID or the passcode. The app switcher never shows your amounts.
 - **Euro and dollar.** Amounts are typed by hand, no conversion.
-- **Your look, your language.** Automatic, light or dark, eight accent colours or your own, English or German switching instantly.
+- **Your language.** English or German, switching instantly. The app follows the light or dark mode of the iPhone.
 
 ## Install
 

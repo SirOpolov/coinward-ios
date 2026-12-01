@@ -164,7 +164,6 @@
 "Add what someone paid for the group. Coinward works out who owes whom." = "Trage ein, was jemand für die Gruppe bezahlt hat. Coinward rechnet aus, wer wem etwas schuldet.";
 "After its last day the profile is read-only, like a finished trip. You can unlock it anytime." = "Nach seinem letzten Tag ist das Profil schreibgeschützt, wie eine abgeschlossene Reise. Du kannst es jederzeit entsperren.";
 "All Settled" = "Alles ausgeglichen";
-"Appearance" = "Darstellung";
 "Asks for %@ when you come back to the app. The app switcher never shows your amounts." = "Fragt nach %@, wenn du zur App zurückkehrst. Der App-Umschalter zeigt nie deine Beträge.";
 "BIC" = "BIC";
 "BIC (optional)" = "BIC (optional)";
@@ -180,9 +179,7 @@
 "Copy Amount" = "Betrag kopieren";
 "Created with Coinward on %@" = "Erstellt mit Coinward am %@";
 "Custom" = "Individuell";
-"Custom Color" = "Eigene Farbe";
 "Custom split for %lld" = "Individuell aufgeteilt auf %lld";
-"Dark" = "Dunkel";
 "Default" = "Standard";
 "Delete Cost" = "Kosten löschen";
 "Delete this cost?" = "Diese Kosten löschen?";
@@ -216,7 +213,6 @@
 "It holds %lld profiles. Profiles that are newer in the backup replace the ones on this iPhone. Nothing is deleted." = "Es enthält %lld Profile. Profile, die im Backup neuer sind, ersetzen die auf diesem iPhone. Nichts wird gelöscht.";
 "Label (optional)" = "Bezeichnung (optional)";
 "Language" = "Sprache";
-"Light" = "Hell";
 "Link" = "Link";
 "Lock with %@" = "Mit %@ sperren";
 "Mark as Paid" = "Als bezahlt markieren";
@@ -247,7 +243,6 @@
 "Reference" = "Verwendungszweck";
 "Remove End Date" = "Enddatum entfernen";
 "Remove the end date for good or give the profile more time." = "Entferne das Enddatum dauerhaft oder gib dem Profil mehr Zeit.";
-"Restore Default Color" = "Standardfarbe wiederherstellen";
 "Scan it in your banking app. Name, IBAN, amount and reference are filled in." = "Scanne ihn in deiner Banking-App. Name, IBAN, Betrag und Verwendungszweck sind ausgefüllt.";
 "Set a passcode in the iPhone settings to lock the app." = "Lege in den iPhone-Einstellungen einen Code fest, um die App zu sperren.";
 "Settle Up" = "Ausgleichen";
@@ -272,7 +267,6 @@
 "The report could not be created. Try again." = "Der Bericht konnte nicht erstellt werden. Versuche es erneut.";
 "The shares add up to the amount." = "Die Anteile ergeben den Betrag.";
 "The shares must add up to the amount." = "Die Anteile müssen den Betrag ergeben.";
-"Theme" = "Erscheinungsbild";
 "This file is no Coinward backup." = "Diese Datei ist kein Coinward-Backup.";
 "This profile ended on %@. Unlock it to make changes." = "Dieses Profil endete am %@. Entsperre es, um etwas zu ändern.";
 "Unknown" = "Unbekannt";
@@ -312,13 +306,11 @@
 "%lld months" = "%lld Monate";
 "1 month" = "1 Monat";
 "About" = "Über";
-"Accent Color" = "Akzentfarbe";
 "Account" = "Account";
 "Add Fixed Cost" = "Fixkosten hinzufügen";
 "Add Money In" = "Einnahme hinzufügen";
 "Add Photo" = "Foto hinzufügen";
 "Add Saving" = "Sparbetrag hinzufügen";
-"Automatic" = "Automatisch";
 "Berry" = "Beere";
 "Best plus streak" = "Längste Plus-Serie";
 "Bronze" = "Bronze";
@@ -349,7 +341,6 @@
 "Oldest first" = "Älteste zuerst";
 "One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything." = "Eine Datei mit allen Profilen und deinem Account, für Dateien oder iCloud Drive. Der Import fügt neue Profile hinzu und aktualisiert ältere. Er löscht nie etwas.";
 "Phone" = "Telefon";
-"Preview" = "Vorschau";
 "Remove" = "Entfernen";
 "Savings" = "Sparen";
 "Share Card" = "Karte teilen";
@@ -362,7 +353,6 @@
 "Stays on this iPhone and in your backups. Nothing is sent anywhere." = "Bleibt auf diesem iPhone und in deinen Backups. Nichts wird irgendwohin gesendet.";
 "Switch" = "Schalter";
 "Tangerine" = "Mandarine";
-"The accent colours buttons, switches and selections. Money keeps its own colours." = "Die Akzentfarbe färbt Tasten, Schalter und Auswahl. Geld behält seine eigenen Farben.";
 "This month" = "Dieser Monat";
 "Uses this category" = "Nutzt diese Kategorie";
 "Violet" = "Violett";

@@ -17,7 +17,7 @@ struct CoinwardApp: App {
     }
 }
 
-/// Applies theme, accent colour and language to the whole app, and keeps it behind the lock.
+/// Applies the brand accent and the language to the whole app, and keeps it behind the lock.
 ///
 /// The language is the iPhone language for this app at launch. Choosing one in Settings switches every text at once
 /// by rebuilding the views, and also sets it for system dialogs from the next launch.
@@ -27,8 +27,6 @@ struct CoinwardApp: App {
 struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @AppStorage("language") private var language = systemLanguage()
-    @AppStorage("theme") private var theme = 0
-    @AppStorage("accent") private var accent = ""
     @AppStorage("lock") private var lockEnabled = false
     @State private var locked = UserDefaults.standard.bool(forKey: "lock")
     @State private var checking = false
@@ -39,8 +37,7 @@ struct RootView: View {
         ContentView()
             .id(language)
             .environment(\.locale, Locale(identifier: language))
-            .tint(themeColor(accent))
-            .preferredColorScheme(themeScheme(theme))
+            .tint(brandAccent)
             .onChange(of: language) { _, new in
                 UserDefaults.standard.set([new], forKey: "AppleLanguages")
             }
@@ -79,8 +76,7 @@ struct RootView: View {
     private func styled(_ content: some View) -> some View {
         content
             .environment(\.locale, Locale(identifier: language))
-            .tint(themeColor(accent))
-            .preferredColorScheme(themeScheme(theme))
+            .tint(brandAccent)
     }
 
     private func unlock() {

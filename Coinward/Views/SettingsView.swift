@@ -1,11 +1,9 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The account, profiles, the app lock, backups, appearance, language and information about the app, in that order.
+/// The account, profiles, the app lock, backups, language and information about the app, in that order.
 struct SettingsView: View {
     @Environment(Store.self) private var store
-    @AppStorage("theme") private var theme = 0
-    @AppStorage("accent") private var accent = ""
     @AppStorage("language") private var language = systemLanguage()
     @AppStorage("lock") private var lockEnabled = false
     @State private var backup: URL?
@@ -49,32 +47,6 @@ struct SettingsView: View {
                 security
                 backupSection
                 Section {
-                    Picker(selection: $theme) {
-                        Text("Automatic").tag(0)
-                        Text("Light").tag(1)
-                        Text("Dark").tag(2)
-                    } label: {
-                        SettingsLabel(title: "Theme", systemImage: "circle.lefthalf.filled", color: accentShades[7].shade.color)
-                    }
-                    .pickerStyle(.menu)
-                    NavigationLink {
-                        AccentView()
-                    } label: {
-                        LabeledContent {
-                            HStack(spacing: 6) {
-                                Text(verbatim: swatchName(accent))
-                                Circle()
-                                    .fill(themeColor(accent))
-                                    .frame(width: 14, height: 14)
-                            }
-                        } label: {
-                            SettingsLabel(title: "Accent Color", systemImage: "paintpalette.fill", color: accentShades[4].shade.color)
-                        }
-                    }
-                } header: {
-                    Text("Appearance")
-                }
-                Section {
                     Picker(selection: $language) {
                         Text(verbatim: "English").tag("en")
                         Text(verbatim: "Deutsch").tag("de")
@@ -112,7 +84,6 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
-            .sensoryFeedback(.selection, trigger: theme)
             .sensoryFeedback(.success, trigger: changed)
             .sheet(isPresented: $touring) {
                 TourView {
@@ -232,81 +203,5 @@ struct SettingsView: View {
         } catch {
             failed = true
         }
-    }
-}
-
-/// The accent colour on its own page: a preview, large swatches with names, a custom colour and the way back to the default.
-struct AccentView: View {
-    @AppStorage("accent") private var accent = ""
-
-    var body: some View {
-        Form {
-            Section {
-                HStack(spacing: 12) {
-                    Button("Button") {}
-                        .buttonStyle(.borderedProminent)
-                    Toggle("Switch", isOn: .constant(true))
-                        .labelsHidden()
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(.tint)
-                    Spacer()
-                }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            } header: {
-                Text("Preview")
-            } footer: {
-                Text("The accent colours buttons, switches and selections. Money keeps its own colours.")
-            }
-            Section {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 12)], spacing: 16) {
-                    ForEach(accentSwatches, id: \.self) { hex in
-                        let selected = accent == hex
-                        Button {
-                            accent = hex
-                        } label: {
-                            VStack(spacing: 6) {
-                                Circle()
-                                    .fill(themeColor(hex))
-                                    .frame(width: 48, height: 48)
-                                    .overlay {
-                                        if selected {
-                                            Image(systemName: "checkmark")
-                                                .font(.headline.bold())
-                                                .foregroundStyle(.white)
-                                        }
-                                    }
-                                    .padding(3)
-                                    .overlay {
-                                        Circle()
-                                            .strokeBorder(selected ? themeColor(hex) : Color.clear, lineWidth: 2)
-                                    }
-                                Text(verbatim: swatchName(hex))
-                                    .font(.caption)
-                                    .foregroundStyle(selected ? Color.primary : Color.secondary)
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 76)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text(verbatim: swatchName(hex)))
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
-                }
-                .padding(.vertical, 8)
-            }
-            Section {
-                ColorPicker("Custom Color", selection: Binding(get: { themeColor(accent) }, set: { accent = hexString($0) }), supportsOpacity: false)
-                if !accent.isEmpty {
-                    Button("Restore Default Color") {
-                        accent = ""
-                    }
-                }
-            }
-        }
-        .navigationTitle("Accent Color")
-        .navigationBarTitleDisplayMode(.inline)
-        .sensoryFeedback(.selection, trigger: accent)
     }
 }

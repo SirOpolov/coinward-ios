@@ -156,7 +156,6 @@ struct ShowcaseCard: View {
 /// The account: photo, name, username, contact, and the showcase card with the statistics to show on it.
 struct AccountView: View {
     @Environment(Store.self) private var store
-    @AppStorage("accent") private var accent = ""
     @State private var draft = Account()
     @State private var item: PhotosPickerItem?
     @State private var card: URL?
@@ -233,13 +232,13 @@ struct AccountView: View {
                 } header: {
                     Text("Show on the Card")
                 }
-                .task(id: [draft.stats ?? [], [draft.name ?? "", draft.username ?? "", profile.updatedAt.description, accent]]) {
+                .task(id: [draft.stats ?? [], [draft.name ?? "", draft.username ?? "", profile.updatedAt.description]]) {
                     card = renderPNG(
                         ShowcaseCard(account: draft, profile: profile, today: today)
                             .frame(width: 360)
                             .padding(20)
                             .background(Color.white)
-                            .tint(themeColor(accent))
+                            .tint(brandAccent)
                             .environment(\.colorScheme, .light),
                         name: "Coinward \(draft.name ?? profile.name)"
                     )
