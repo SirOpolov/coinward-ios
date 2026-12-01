@@ -22,8 +22,11 @@ struct OverviewView: View {
     }
 
     var body: some View {
-        let yearTotals = year(profile, selectedYear)
-        let monthTotals = yearTotals.months.first { $0.month == selected } ?? month(profile, selected)
+        let shown = withOtherSpaces(profile, store.profiles)
+        let yearTotals = year(shown, selectedYear)
+        let monthTotals = yearTotals.months.first { $0.month == selected } ?? month(shown, selected)
+        let months = isYear ? (1...12).map { ym(year: selectedYear, month: $0) } : [selected]
+        let others = profile.isPersonal == true ? countedSpaces(profile, store.profiles).filter { shareTotal($0, months: months) != 0 } : []
         let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals)
         let geometry = ringGeometry(ring)
         NavigationStack {
@@ -76,7 +79,7 @@ struct OverviewView: View {
                 .listRowInsets(EdgeInsets())
                 Section {
                     if isYear {
-                        AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(profile, upTo: savedUntil), currency: profile.currency, color: .savingText)
+                        AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(shown, upTo: savedUntil), currency: profile.currency, color: .savingText)
                         if yearTotals.carryIn > 0 {
                             AmountRow(title: "Carried in from last December", systemImage: "arrow.turn.down.right", amount: yearTotals.carryIn, currency: profile.currency, color: .carryText)
                         }
@@ -91,6 +94,28 @@ struct OverviewView: View {
                         if monthTotals.carryIn > 0 || monthTotals.overspendIn > 0 {
                             AmountRow(title: "Earlier months", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn - monthTotals.overspendIn, currency: profile.currency, color: monthTotals.carryIn > 0 ? Color.carryText : Color.overspendText, signed: true)
                         }
+                    }
+                }
+                if !others.isEmpty {
+                    Section {
+                        ForEach(others) { space in
+                            let total = shareTotal(space, months: months)
+                            LabeledContent {
+                                Text(verbatim: signedCents(total, currency: profile.currency))
+                                    .foregroundStyle(total < 0 ? Color.spendingText : Color.incomeText)
+                                    .monospacedDigit()
+                            } label: {
+                                Label {
+                                    Text(verbatim: space.name)
+                                } icon: {
+                                    Image(systemName: "person.2")
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("Other spaces")
+                    } footer: {
+                        Text("Your share of costs and what you paid there. It counts in the ring and the tiles.")
                     }
                 }
                 Section {

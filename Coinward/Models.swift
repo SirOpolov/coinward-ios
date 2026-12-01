@@ -23,9 +23,11 @@ struct Profile: Codable, Identifiable, Hashable {
     var starts: String?
     /// What a temporary space may spend from `starts` to `expires`, in cents. Nil for no limit.
     var limit: Int?
+    /// False when your share of this space must not count in the personal space. Nil counts.
+    var isCounted: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal, starts, limit
+        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal, starts, limit, isCounted
     }
 }
 
@@ -63,6 +65,7 @@ extension Profile {
         isPersonal = try container.decodeIfPresent(Bool.self, forKey: .isPersonal)
         starts = try container.decodeIfPresent(String.self, forKey: .starts)
         limit = try container.decodeIfPresent(Int.self, forKey: .limit)
+        isCounted = try container.decodeIfPresent(Bool.self, forKey: .isCounted)
     }
 }
 

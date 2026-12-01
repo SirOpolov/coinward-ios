@@ -28,7 +28,8 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 - **Month payments.** Fixed costs from your plans and every expense and money in by day.
 - **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up. Add, edit and remove members right there. Removing a member deletes the costs they paid and their transfers and takes their share out of the rest, after a warning.
 - **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
-- **Temporary spaces.** Give a trip an end date. After it the space is read-only until you unlock it.
+- **Personal space.** Every account has one personal space. It never ends, can't be deleted and counts your share of every other space: your part of shared costs and what you paid there show up in its ring and tiles. Switch it off per space.
+- **Temporary spaces.** Give a trip a first and a last day and a spending limit. The overview shows what is left of the limit. After the last day the space is read-only until you unlock it.
 - **Account.** Your name, username, contact and photo, plus a card with statistics you pick, like savings of all time or months in plus, to share as an image.
 - **Export.** Any month or year as PDF or PNG with its ring, numbers and payments, ready to share.
 - **Backup.** All spaces and your account as one file, encrypted with a password you choose, to keep in Files or iCloud Drive. Importing adds new spaces and merges the others entry by entry: newer changes win and entries deleted in the backup are deleted here too.

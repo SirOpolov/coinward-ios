@@ -199,6 +199,11 @@ struct ProfileForm: View {
                 }
                 if profile.isPersonal != true {
                     Section {
+                        Toggle("Count in my personal space", isOn: Binding(get: { profile.isCounted != false }, set: { profile.isCounted = $0 ? nil : false }))
+                    } footer: {
+                        Text("Your share of costs and what you paid here count in your personal space.")
+                    }
+                    Section {
                         Toggle("Temporary", isOn: $ends.animation())
                         if ends {
                             DatePicker("Starts on", selection: $startDate, displayedComponents: .date)
