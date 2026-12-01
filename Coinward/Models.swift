@@ -131,6 +131,8 @@ struct Payment: Codable, Identifiable, Hashable {
     var memberId: UUID?
     var category: String?
     var isIncoming: Bool?
+    /// Months ("YYYY-MM") in which a recurring payment is not due, because only that occurrence was deleted.
+    var skips: [String]?
 
     /// The amount as it changes what is left: negative for money out, positive for money in.
     var signedAmount: Int {

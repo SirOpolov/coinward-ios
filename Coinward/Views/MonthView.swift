@@ -127,21 +127,32 @@ struct MonthView: View {
             ExportSheet(name: "\(profile.name) \(value)", report: MonthReport(profile: profile, value: value))
         }
         .sheet(item: $form) { payment in
-            PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in
+            PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id }), skipMonth: value) { saved in
                 if store.update(profile.id, { upsert(saved, in: &$0.payments) }) {
                     changed += 1
                 }
             } onDelete: {
                 remove(payment, from: profile)
+            } onSkip: {
+                skip(payment, from: profile)
             }
         }
         .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { payment in
-            Button("Delete Payment", role: .destructive) {
-                remove(payment, from: profile)
+            if payment.every != nil {
+                Button("Only in \(monthName(value))", role: .destructive) {
+                    skip(payment, from: profile)
+                }
+                Button("Every Month", role: .destructive) {
+                    remove(payment, from: profile)
+                }
+            } else {
+                Button("Delete Payment", role: .destructive) {
+                    remove(payment, from: profile)
+                }
             }
         } message: { payment in
             if payment.every != nil {
-                Text("It is removed from every month it is due in.")
+                Text("Remove it only from \(monthName(value)) or from every month it is due in.")
             }
         }
         .sensoryFeedback(.success, trigger: changed)
@@ -150,6 +161,17 @@ struct MonthView: View {
     /// Today when this month is the current one, otherwise its first day.
     private func defaultDay() -> String {
         isoMonth(.now) == value ? isoDay(.now) : value + "-01"
+    }
+
+    private func skip(_ payment: Payment, from profile: Profile) {
+        let done = store.update(profile.id) { copy in
+            if let index = copy.payments.firstIndex(where: { $0.id == payment.id }) {
+                copy.payments[index] = skipping(copy.payments[index], value)
+            }
+        }
+        if done {
+            changed += 1
+        }
     }
 
     private func remove(_ payment: Payment, from profile: Profile) {

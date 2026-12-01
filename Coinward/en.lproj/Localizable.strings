@@ -380,3 +380,6 @@
 "You stay in the profile. To remove yourself, delete the profile." = "You stay in the profile. To remove yourself, delete the profile.";
 "Nothing added in %@." = "Nothing added in %@.";
 "Shows this month" = "Shows this month";
+"Only in %@" = "Only in %@";
+"Every Month" = "Every Month";
+"Remove it only from %@ or from every month it is due in." = "Remove it only from %@ or from every month it is due in.";
