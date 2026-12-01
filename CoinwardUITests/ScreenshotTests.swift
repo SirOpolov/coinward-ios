@@ -117,12 +117,12 @@ final class ScreenshotTests: XCTestCase {
         open("spaces")
         do {
             snap("17-spaces-\(suffix)")
-            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Household'")).firstMatch) {
+            if tap(app.collectionViews.staticTexts["Household"].firstMatch) {
                 snap("18-space-detail-\(suffix)")
                 back()
                 snap("19-spaces-after-back-\(suffix)")
             }
-            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Lisbon'")).firstMatch) {
+            if tap(app.collectionViews.staticTexts["Lisbon"].firstMatch) {
                 snap("20-trip-detail-\(suffix)")
                 tap(app.buttons["Use this space"].firstMatch)
                 sleep(1)
