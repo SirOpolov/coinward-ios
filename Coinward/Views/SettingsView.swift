@@ -83,6 +83,7 @@ struct SettingsView: View {
                     Text("Your data is stored on this iPhone.")
                 }
             }
+            .brandBackground()
             .navigationTitle("Settings")
             .sensoryFeedback(.success, trigger: changed)
             .sheet(isPresented: $touring) {

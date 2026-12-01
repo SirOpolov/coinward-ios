@@ -6,7 +6,8 @@ func isDemo() -> Bool {
 }
 
 /// The store of the app. In demo mode it lives in a fresh temporary folder with its own defaults and holds
-/// one demo profile, so real data is never read or written.
+/// one demo profile, so real data is never read or written. With `-demoEmpty YES` it starts without any profile,
+/// like a fresh install.
 @MainActor
 func launchStore() -> Store {
     guard isDemo() else { return Store() }
@@ -14,6 +15,7 @@ func launchStore() -> Store {
     let defaults = UserDefaults(suiteName: "coinward-demo") ?? .standard
     defaults.removeObject(forKey: "activeProfile")
     let store = Store(directory: directory, defaults: defaults)
+    guard !UserDefaults.standard.bool(forKey: "demoEmpty") else { return store }
     let profile = demoProfile(today: .now)
     store.save(profile)
     store.activeId = profile.id

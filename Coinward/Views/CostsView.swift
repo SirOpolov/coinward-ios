@@ -147,6 +147,7 @@ struct CostsView: View {
                     membersSection(readOnly: readOnly)
                 }
             }
+            .brandBackground()
             .navigationTitle("Costs")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

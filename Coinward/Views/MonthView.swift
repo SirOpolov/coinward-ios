@@ -108,6 +108,7 @@ struct MonthView: View {
                 }
             }
         }
+        .brandBackground()
         .navigationTitle(monthName(value))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

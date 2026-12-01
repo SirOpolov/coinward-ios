@@ -118,6 +118,7 @@ struct PlansView: View {
                     Text("Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months.")
                 }
             }
+            .brandBackground()
             .navigationTitle("Plans")
             .sheet(item: $form) { item in
                 ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in

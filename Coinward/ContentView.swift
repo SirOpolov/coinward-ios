@@ -63,20 +63,59 @@ struct WelcomeView: View {
     @State private var currency = defaultCurrency()
 
     var body: some View {
-        NavigationStack {
-            Form {
-                ProfileFields(name: $name, currency: $currency)
-                Section {
-                    Button("Create Profile") {
-                        _ = store.create(name: profileName(name), currency: currency)
+        ScrollView {
+            VStack(spacing: 32) {
+                RingArcs(geometry: ringGeometry(RingTotals(income: 2600, carryIn: 900, spent: 1500, saved: 400)), lineWidth: 26)
+                    .frame(width: 190, height: 190)
+                    .overlay {
+                        Image(systemName: "leaf.fill")
+                            .font(.system(size: 44))
+                            .foregroundStyle(Color.income)
+                            .accessibilityHidden(true)
                     }
-                    .frame(maxWidth: .infinity)
-                    .bold()
+                VStack(spacing: 10) {
+                    Text(verbatim: "Coinward")
+                        .font(.system(size: 46, weight: .bold, design: .rounded))
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Plan the month, track what you spend, keep what is left.")
+                        .font(.title3)
+                        .foregroundStyle(.white.opacity(0.75))
+                        .multilineTextAlignment(.center)
                 }
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("Name", text: $name, prompt: Text("Personal"))
+                        .textInputAutocapitalization(.words)
+                        .padding(14)
+                        .background(.white.opacity(0.12), in: .rect(cornerRadius: 14))
+                    Picker("Currency", selection: $currency) {
+                        Text(verbatim: "EUR").tag("EUR")
+                        Text(verbatim: "USD").tag("USD")
+                    }
+                    .pickerStyle(.segmented)
+                    Text("A profile is one budget: for you, a household, someone else or a trip.")
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+                Button {
+                    _ = store.create(name: profileName(name), currency: currency)
+                } label: {
+                    Text("Create Profile")
+                        .bold()
+                        .foregroundStyle(Shade(light: brandStops[1], dark: brandStops[1]).color)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
             }
-            .navigationTitle("Coinward")
-            .keyboardDismiss()
+            .padding(24)
+            .padding(.top, 32)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .background(BrandBackground().ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .keyboardDismiss()
     }
 }
 

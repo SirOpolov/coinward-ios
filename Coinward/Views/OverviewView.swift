@@ -60,8 +60,10 @@ struct OverviewView: View {
                         }
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 20)
+                    .environment(\.colorScheme, .dark)
                 }
+                .listRowBackground(BrandBackground())
                 Section {
                     StatGrid(totals: ring, currency: profile.currency)
                 }
@@ -100,6 +102,7 @@ struct OverviewView: View {
                 .listRowInsets(EdgeInsets())
             }
             .listSectionSpacing(16)
+            .brandBackground()
             .navigationTitle(profile.name)
             .navigationDestination(for: String.self) { value in
                 MonthView(profileId: profile.id, value: value)
@@ -206,7 +209,7 @@ struct StatGrid: View {
     }
 }
 
-/// One number on a card with its coloured symbol.
+/// One number on a card with its symbol in a coloured bubble and a soft wash of its colour from the top corner.
 struct StatTile: View {
     let title: LocalizedStringKey
     let systemImage: String
@@ -216,17 +219,19 @@ struct StatTile: View {
     let textColor: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label {
-                Text(title)
-                    .foregroundStyle(.secondary)
-            } icon: {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: systemImage)
+                    .font(.subheadline.bold())
                     .foregroundStyle(color)
+                    .frame(width: 30, height: 30)
+                    .background(color.opacity(0.18), in: .circle)
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-            .font(.subheadline)
             Text(verbatim: formatCents(amount, currency: currency))
-                .font(.title3.bold())
+                .font(.system(.title3, design: .rounded, weight: .bold))
                 .foregroundStyle(textColor)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -234,7 +239,18 @@ struct StatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color.card, in: .rect(cornerRadius: 16))
+        .background {
+            RoundedRectangle(cornerRadius: 20)
+                .fill(Color.card)
+                .overlay {
+                    LinearGradient(colors: [color.opacity(0.16), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .clipShape(.rect(cornerRadius: 20))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 20)
+                        .strokeBorder(color.opacity(0.25), lineWidth: 1)
+                }
+        }
         .accessibilityElement(children: .combine)
     }
 }
