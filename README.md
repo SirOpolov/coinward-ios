@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/SirOpolov/coinward-ios/releases/latest"><img src="https://img.shields.io/badge/download-latest-111111?style=flat-square" alt="Download"></a>
-  <a href="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml"><img src="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml"><img src="https://github.com/SirOpolov/coinward-ios/actions/workflows/build.yml/badge.svg?branch=main&event=push" alt="CI"></a>
   <img src="https://img.shields.io/badge/platform-iOS%2026-111111?style=flat-square" alt="iOS 26">
   <a href="https://pay.msero.de"><img src="https://img.shields.io/badge/donate-PayPal-111111?style=flat-square&logo=paypal&logoColor=white" alt="Donate with PayPal"></a>
 </p>
