@@ -32,148 +32,146 @@ struct ExpenseView: View {
     var body: some View {
         let readOnly = isReadOnly(profile)
         let items = monthExpenses(profile, month, sort: order)
-        NavigationStack {
-            Form {
-                if readOnly {
-                    Section {
-                        LockedBanner(profile: profile)
+        Form {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            if !readOnly {
+                PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors, allowsRepeat: false)
+                Section {
+                    Button(action: add) {
+                        Text(draft.incoming ? LocalizedStringKey("Add Money In") : LocalizedStringKey("Add Expense"))
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                            .bold()
                     }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!errors.isEmpty)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
-                if !readOnly {
-                    PaymentFields(draft: $draft, profile: profile, amountFocus: $focused, errors: draft.amount.isEmpty ? errors.filter { $0 != .noAmount } : errors, allowsRepeat: false)
+                if let last {
                     Section {
-                        Button(action: add) {
-                            Text(draft.incoming ? LocalizedStringKey("Add Money In") : LocalizedStringKey("Add Expense"))
-                                .frame(maxWidth: .infinity, minHeight: 32)
-                                .bold()
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!errors.isEmpty)
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    }
-                    if let last {
-                        Section {
-                            HStack(spacing: 12) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(Color.incomeText)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Added \(last.name)")
-                                    Text(verbatim: signedCents(last.signedAmount, currency: profile.currency))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .monospacedDigit()
-                                }
-                                Spacer()
-                                Button("Undo") {
-                                    undo(last)
-                                }
-                                .buttonStyle(.bordered)
+                        HStack(spacing: 12) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(Color.incomeText)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Added \(last.name)")
+                                Text(verbatim: signedCents(last.signedAmount, currency: profile.currency))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
                             }
+                            Spacer()
+                            Button("Undo") {
+                                undo(last)
+                            }
+                            .buttonStyle(.bordered)
                         }
                     }
                 }
-                if items.isEmpty {
-                    Section {
-                        month == isoMonth(.now) ? Text("Nothing added this month yet.") : Text("Nothing added in \(monthName(month)).")
-                            .foregroundStyle(.secondary)
-                    } header: {
-                        listHeader
-                    }
-                } else if order == .newest || order == .oldest {
-                    ForEach(Array(groupedByDay(items).enumerated()), id: \.element.id) { index, day in
-                        Section {
-                            rows(day.payments, readOnly: readOnly)
-                        } header: {
-                            VStack(alignment: .leading, spacing: 8) {
-                                if index == 0 {
-                                    listHeader
-                                }
-                                HStack {
-                                    Text(verbatim: dayName(day.day))
-                                    Spacer()
-                                    Text(verbatim: signedCents(day.total, currency: profile.currency))
-                                        .monospacedDigit()
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    Section {
-                        rows(items, readOnly: readOnly)
-                    } header: {
-                        listHeader
-                    }
-                }
+            }
+            if items.isEmpty {
                 Section {
-                    ForEach(recurring) { item in
-                        Button {
-                            form = item
-                        } label: {
-                            PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
-                        }
-                        .tint(Color.primary)
-                        .disabled(readOnly)
-                        .confirmationDialog("Delete this payment?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
-                            Button("Delete Payment", role: .destructive) {
-                                remove(item)
-                            }
-                        } message: {
-                            Text("It is removed from every month it is due in.")
-                        }
-                        .swipeActions {
-                            if !readOnly {
-                                Button {
-                                    deleting = item
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-                                .tint(Color.red)
-                            }
-                        }
-                    }
-                    if !readOnly {
-                        Button {
-                            form = Payment(date: isoDay(.now), every: 1)
-                        } label: {
-                            Label("Add Recurring Payment", systemImage: "plus.circle.fill")
-                        }
-                    }
+                    month == isoMonth(.now) ? Text("Nothing added this month yet.") : Text("Nothing added in \(monthName(month)).")
+                        .foregroundStyle(.secondary)
                 } header: {
-                    Label("Recurring Payments", systemImage: "repeat")
-                } footer: {
-                    Text("Recurring payments count on their day, every month or every few months.")
+                    listHeader
                 }
-            }
-            .brandBackground()
-            .navigationTitle("Expense")
-            .scrollDismissesKeyboard(.interactively)
-            .keyboardDismiss()
-            .sensoryFeedback(.success, trigger: added)
-            .sheet(item: $form) { payment in
-                PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in
-                    _ = store.update(profile.id) { upsert(saved, in: &$0.payments) }
-                } onDelete: {
-                    remove(payment)
-                }
-            }
-            .onAppear {
-                refresh()
-            }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .background {
-                    wasAway = true
-                }
-                if phase == .active {
-                    if wasAway {
-                        month = isoMonth(.now)
-                        wasAway = false
+            } else if order == .newest || order == .oldest {
+                ForEach(Array(groupedByDay(items).enumerated()), id: \.element.id) { index, day in
+                    Section {
+                        rows(day.payments, readOnly: readOnly)
+                    } header: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if index == 0 {
+                                listHeader
+                            }
+                            HStack {
+                                Text(verbatim: dayName(day.day))
+                                Spacer()
+                                Text(verbatim: signedCents(day.total, currency: profile.currency))
+                                    .monospacedDigit()
+                            }
+                        }
                     }
-                    refresh()
                 }
+            } else {
+                Section {
+                    rows(items, readOnly: readOnly)
+                } header: {
+                    listHeader
+                }
+            }
+            Section {
+                ForEach(recurring) { item in
+                    Button {
+                        form = item
+                    } label: {
+                        PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
+                    }
+                    .tint(Color.primary)
+                    .disabled(readOnly)
+                    .confirmationDialog("Delete this payment?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
+                        Button("Delete Payment", role: .destructive) {
+                            remove(item)
+                        }
+                    } message: {
+                        Text("It is removed from every month it is due in.")
+                    }
+                    .swipeActions {
+                        if !readOnly {
+                            Button {
+                                deleting = item
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(Color.red)
+                        }
+                    }
+                }
+                if !readOnly {
+                    Button {
+                        form = Payment(date: isoDay(.now), every: 1)
+                    } label: {
+                        Label("Add Recurring Payment", systemImage: "plus.circle.fill")
+                    }
+                }
+            } header: {
+                Label("Recurring Payments", systemImage: "repeat")
+            } footer: {
+                Text("Recurring payments count on their day, every month or every few months.")
+            }
+        }
+        .brandBackground()
+        .navigationTitle("Expenses")
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardDismiss()
+        .sensoryFeedback(.success, trigger: added)
+        .sheet(item: $form) { payment in
+            PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in
+                _ = store.update(profile.id) { upsert(saved, in: &$0.payments) }
+            } onDelete: {
+                remove(payment)
+            }
+        }
+        .onAppear {
+            refresh()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                wasAway = true
+            }
+            if phase == .active {
+                if wasAway {
+                    month = isoMonth(.now)
+                    wasAway = false
+                }
+                refresh()
             }
         }
     }

@@ -13,97 +13,95 @@ struct PlansView: View {
         let now = isoMonth(.now)
         let readOnly = isReadOnly(profile)
         let items = planItems(profile)
-        NavigationStack {
-            List {
-                if readOnly {
-                    Section {
-                        LockedBanner(profile: profile)
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+        List {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
                 }
-                ForEach(Entry.Kind.allCases, id: \.self) { kind in
-                    let list = items.filter { $0.entry.kind == kind }.sorted { $0.entry.amount > $1.entry.amount }
-                    let total = list.filter { isActive($0.plan, now) }.reduce(0) { $0 + $1.entry.amount }
-                    Section {
-                        ForEach(list) { item in
-                            Button {
-                                form = item
-                            } label: {
-                                ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now))
-                            }
-                            .tint(Color.primary)
-                            .disabled(readOnly)
-                            .confirmationDialog("Delete this entry?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
-                                Button("Delete \(item.entry.name)", role: .destructive) {
-                                    if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
-                                        changed += 1
-                                    }
-                                }
-                            } message: {
-                                Text("It is removed from every month it runs in.")
-                            }
-                            .swipeActions {
-                                if !readOnly {
-                                    Button {
-                                        deleting = item
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                    .tint(Color.red)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            ForEach(Entry.Kind.allCases, id: \.self) { kind in
+                let list = items.filter { $0.entry.kind == kind }.sorted { $0.entry.amount > $1.entry.amount }
+                let total = list.filter { isActive($0.plan, now) }.reduce(0) { $0 + $1.entry.amount }
+                Section {
+                    ForEach(list) { item in
+                        Button {
+                            form = item
+                        } label: {
+                            ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now))
+                        }
+                        .tint(Color.primary)
+                        .disabled(readOnly)
+                        .confirmationDialog("Delete this entry?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
+                            Button("Delete \(item.entry.name)", role: .destructive) {
+                                if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
+                                    changed += 1
                                 }
                             }
-                            .contextMenu {
-                                if !readOnly {
-                                    Button {
-                                        form = item
-                                    } label: {
-                                        Label("Edit", systemImage: "pencil")
-                                    }
-                                    Button(role: .destructive) {
-                                        deleting = item
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
+                        } message: {
+                            Text("It is removed from every month it runs in.")
+                        }
+                        .swipeActions {
+                            if !readOnly {
+                                Button {
+                                    deleting = item
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
+                            }
+                        }
+                        .contextMenu {
+                            if !readOnly {
+                                Button {
+                                    form = item
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) {
+                                    deleting = item
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
                                 }
                             }
                         }
-                        if !readOnly {
-                            Button {
-                                form = PlanItem(entry: Entry(kind: kind), startMonth: now)
-                            } label: {
-                                Label(kindAddTitle(kind), systemImage: "plus.circle.fill")
-                            }
-                        }
-                    } header: {
-                        HStack {
-                            Label(kindSection(kind), systemImage: kindIcon(kind))
-                                .foregroundStyle(kindColor(kind))
-                            Spacer()
-                            if total > 0 {
-                                Text(verbatim: tr("\(formatCents(total, currency: profile.currency)) per month"))
-                                    .monospacedDigit()
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
                     }
+                    if !readOnly {
+                        Button {
+                            form = PlanItem(entry: Entry(kind: kind), startMonth: now)
+                        } label: {
+                            Label(kindAddTitle(kind), systemImage: "plus.circle.fill")
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Label(kindSection(kind), systemImage: kindIcon(kind))
+                            .foregroundStyle(kindColor(kind))
+                        Spacer()
+                        if total > 0 {
+                            Text(verbatim: tr("\(formatCents(total, currency: profile.currency)) per month"))
+                                .monospacedDigit()
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .brandBackground()
-            .navigationTitle("Plans")
-            .sheet(item: $form) { item in
-                ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
-                    if saved != item, store.update(profile.id, { saveItem(saved, in: &$0) }) {
-                        changed += 1
-                    }
-                } onDelete: {
-                    if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
-                        changed += 1
-                    }
-                }
-            }
-            .sensoryFeedback(.success, trigger: changed)
         }
+        .brandBackground()
+        .navigationTitle("Plans")
+        .sheet(item: $form) { item in
+            ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
+                if saved != item, store.update(profile.id, { saveItem(saved, in: &$0) }) {
+                    changed += 1
+                }
+            } onDelete: {
+                if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
+                    changed += 1
+                }
+            }
+        }
+        .sensoryFeedback(.success, trigger: changed)
     }
 }
 

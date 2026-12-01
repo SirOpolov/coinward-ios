@@ -456,3 +456,9 @@ func shareTotal(_ space: Profile, months: [String]) -> Int {
         total + due(payments, value).reduce(0) { $0 + $1.signedAmount }
     }
 }
+
+/// The profile as the overview, the start menu and exports show it: the personal space with the share of the other
+/// spaces. Only for showing, never saved.
+func overviewProfile(_ profile: Profile, _ profiles: [Profile]) -> Profile {
+    withOtherSpaces(profile, profiles)
+}

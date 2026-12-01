@@ -25,181 +25,179 @@ struct CostsView: View {
         let owed = balances(profile.costs, profile.settlements)
         let open = transfers(owed)
         let total = profile.costs.reduce(0) { $0 + $1.amount }
-        NavigationStack {
-            List {
-                if readOnly {
-                    Section {
-                        LockedBanner(profile: profile)
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
+        List {
+            if readOnly {
+                Section {
+                    LockedBanner(profile: profile)
                 }
-                if hasSplits(profile) {
-                    Section {
-                        ForEach(profile.members) { item in
-                            BalanceRow(member: item, balance: owed[item.id] ?? 0, currency: profile.currency)
-                        }
-                        if !open.isEmpty {
-                            Button {
-                                settling = true
-                            } label: {
-                                Label("Settle Up", systemImage: "arrow.left.arrow.right.circle.fill")
-                                    .frame(maxWidth: .infinity)
-                                    .bold()
-                            }
-                        }
-                    } header: {
-                        Text("Balances")
-                    } footer: {
-                        if open.isEmpty {
-                            Text("Everyone is settled.")
-                        } else if open.count == 1 {
-                            Text("One transfer settles everything.")
-                        } else {
-                            Text("\(open.count) transfers settle everything.")
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            if hasSplits(profile) {
+                Section {
+                    ForEach(profile.members) { item in
+                        BalanceRow(member: item, balance: owed[item.id] ?? 0, currency: profile.currency)
+                    }
+                    if !open.isEmpty {
+                        Button {
+                            settling = true
+                        } label: {
+                            Label("Settle Up", systemImage: "arrow.left.arrow.right.circle.fill")
+                                .frame(maxWidth: .infinity)
+                                .bold()
                         }
                     }
-                }
-                if profile.costs.isEmpty && settlements.isEmpty && profile.members.count > 1 {
-                    Section {
-                        ContentUnavailableView {
-                            Label("No Costs", systemImage: "person.2")
-                        } description: {
-                            Text("Add what someone paid for the group. Coinward works out who owes whom.")
-                        } actions: {
-                            Button("New Cost") {
-                                form = newCost()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(readOnly)
-                        }
+                } header: {
+                    Text("Balances")
+                } footer: {
+                    if open.isEmpty {
+                        Text("Everyone is settled.")
+                    } else if open.count == 1 {
+                        Text("One transfer settles everything.")
+                    } else {
+                        Text("\(open.count) transfers settle everything.")
                     }
-                }
-                if !profile.costs.isEmpty {
-                    Section {
-                        ForEach(costs) { cost in
-                            Button {
-                                form = cost
-                            } label: {
-                                CostRow(cost: cost, profile: profile)
-                            }
-                            .tint(Color.primary)
-                            .disabled(readOnly)
-                            .confirmationDialog("Delete this cost?", isPresented: isShowing($deleting, cost.id), titleVisibility: .visible) {
-                                Button("Delete Cost", role: .destructive) {
-                                    remove(cost)
-                                }
-                            } message: {
-                                Text("The balances are worked out again without it.")
-                            }
-                            .swipeActions {
-                                if !readOnly {
-                                    Button {
-                                        deleting = cost
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                    .tint(Color.red)
-                                }
-                            }
-                            .contextMenu {
-                                if !readOnly {
-                                    Button {
-                                        form = cost
-                                    } label: {
-                                        Label("Edit", systemImage: "pencil")
-                                    }
-                                    Button(role: .destructive) {
-                                        deleting = cost
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
-                            }
-                        }
-                    } header: {
-                        HStack {
-                            Text("Costs")
-                            Spacer()
-                            Text(verbatim: formatCents(total, currency: profile.currency))
-                                .monospacedDigit()
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                if !settlements.isEmpty {
-                    Section {
-                        ForEach(settlements) { item in
-                            SettlementRow(settlement: item, profile: profile)
-                                .swipeActions {
-                                    if !readOnly {
-                                        Button {
-                                            if store.update(profile.id, { $0.settlements.removeAll { $0.id == item.id } }) {
-                                                changed += 1
-                                            }
-                                        } label: {
-                                            Label("Undo", systemImage: "arrow.uturn.backward")
-                                        }
-                                        .tint(Color.warning)
-                                    }
-                                }
-                        }
-                    } header: {
-                        Text("Paid Back")
-                    } footer: {
-                        Text("Swipe to undo a transfer that was marked as paid by mistake.")
-                    }
-                }
-                if profile.members.count > 1 {
-                    membersSection(readOnly: readOnly)
                 }
             }
-            .brandBackground()
-            .navigationTitle("Costs")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button("New Cost", systemImage: "plus") {
-                        form = newCost()
-                    }
-                    .disabled(readOnly || profile.members.count < 2)
-                }
-            }
-            .overlay {
-                if profile.costs.isEmpty && settlements.isEmpty && profile.members.count < 2 {
+            if profile.costs.isEmpty && settlements.isEmpty && profile.members.count > 1 {
+                Section {
                     ContentUnavailableView {
-                        Label("Split Costs", systemImage: "person.2")
+                        Label("No Costs", systemImage: "person.2")
                     } description: {
-                        Text("Add the people you share costs with, like friends on a trip or your flatmates.")
+                        Text("Add what someone paid for the group. Coinward works out who owes whom.")
                     } actions: {
-                        Button("Add Member") {
-                            member = Member(color: nextColor(profile.members.map(\.color)))
+                        Button("New Cost") {
+                            form = newCost()
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(readOnly)
                     }
                 }
             }
-            .sheet(item: $form) { cost in
-                CostForm(cost: cost, profile: profile, isNew: !profile.costs.contains(where: { $0.id == cost.id })) { saved in
-                    if store.update(profile.id, { upsert(saved, in: &$0.costs) }) {
-                        changed += 1
+            if !profile.costs.isEmpty {
+                Section {
+                    ForEach(costs) { cost in
+                        Button {
+                            form = cost
+                        } label: {
+                            CostRow(cost: cost, profile: profile)
+                        }
+                        .tint(Color.primary)
+                        .disabled(readOnly)
+                        .confirmationDialog("Delete this cost?", isPresented: isShowing($deleting, cost.id), titleVisibility: .visible) {
+                            Button("Delete Cost", role: .destructive) {
+                                remove(cost)
+                            }
+                        } message: {
+                            Text("The balances are worked out again without it.")
+                        }
+                        .swipeActions {
+                            if !readOnly {
+                                Button {
+                                    deleting = cost
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
+                            }
+                        }
+                        .contextMenu {
+                            if !readOnly {
+                                Button {
+                                    form = cost
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) {
+                                    deleting = cost
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
+                        }
                     }
-                } onDelete: {
-                    remove(cost)
+                } header: {
+                    HStack {
+                        Text("Costs")
+                        Spacer()
+                        Text(verbatim: formatCents(total, currency: profile.currency))
+                            .monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .sheet(item: $member) { item in
-                MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
-                    if store.update(profile.id, { saveMember(saved, in: &$0) }) {
-                        changed += 1
+            if !settlements.isEmpty {
+                Section {
+                    ForEach(settlements) { item in
+                        SettlementRow(settlement: item, profile: profile)
+                            .swipeActions {
+                                if !readOnly {
+                                    Button {
+                                        if store.update(profile.id, { $0.settlements.removeAll { $0.id == item.id } }) {
+                                            changed += 1
+                                        }
+                                    } label: {
+                                        Label("Undo", systemImage: "arrow.uturn.backward")
+                                    }
+                                    .tint(Color.warning)
+                                }
+                            }
                     }
+                } header: {
+                    Text("Paid Back")
+                } footer: {
+                    Text("Swipe to undo a transfer that was marked as paid by mistake.")
                 }
             }
-            .sheet(isPresented: $settling) {
-                SettleView(profileId: profile.id)
+            if profile.members.count > 1 {
+                membersSection(readOnly: readOnly)
             }
-            .sensoryFeedback(.success, trigger: changed)
         }
+        .brandBackground()
+        .navigationTitle("Split")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("New Cost", systemImage: "plus") {
+                    form = newCost()
+                }
+                .disabled(readOnly || profile.members.count < 2)
+            }
+        }
+        .overlay {
+            if profile.costs.isEmpty && settlements.isEmpty && profile.members.count < 2 {
+                ContentUnavailableView {
+                    Label("Split Costs", systemImage: "person.2")
+                } description: {
+                    Text("Add the people you share costs with, like friends on a trip or your flatmates.")
+                } actions: {
+                    Button("Add Member") {
+                        member = Member(color: nextColor(profile.members.map(\.color)))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(readOnly)
+                }
+            }
+        }
+        .sheet(item: $form) { cost in
+            CostForm(cost: cost, profile: profile, isNew: !profile.costs.contains(where: { $0.id == cost.id })) { saved in
+                if store.update(profile.id, { upsert(saved, in: &$0.costs) }) {
+                    changed += 1
+                }
+            } onDelete: {
+                remove(cost)
+            }
+        }
+        .sheet(item: $member) { item in
+            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
+                if store.update(profile.id, { saveMember(saved, in: &$0) }) {
+                    changed += 1
+                }
+            }
+        }
+        .sheet(isPresented: $settling) {
+            SettleView(profileId: profile.id)
+        }
+        .sensoryFeedback(.success, trigger: changed)
     }
 
     /// Every member: tap to edit, swipe to remove anyone but you, and a row to add one.

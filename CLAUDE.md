@@ -26,7 +26,8 @@ SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.
 - `Coinward/Budget.swift`: month, year and carry math. `Coinward/Split.swift`: cost splits and transfers. Both pure.
 - `Coinward/Providers.swift`: payment methods, links, IBAN, EPC QR.
 - `Coinward/Backup.swift`, `Lock.swift`, `Report.swift`, `Validation.swift`, `Ring.swift`, `Format.swift`, `Theme.swift`: as named.
-- `Coinward/Views/`: one file per screen. Shared fields and small views in `Views/Fields.swift`. Settings pushes go through `SettingsRoute`.
+- `Coinward/Views/`: one file per screen. Shared fields and small views in `Views/Fields.swift`.
+- Navigation: `Views/StartView.swift` is the start menu and owns the only `NavigationStack`. Screens are pushed with `StartRoute`, account and space detail with `SettingsRoute`, months with their "YYYY-MM" string. Every `navigationDestination` sits on the start stack root, screens never get their own `NavigationStack` (sheets may).
 - App icon: edit `Design/AppIcon.svg`, render `AppIcon.png` with `rsvg-convert -w 1024 -h 1024 -b "#0B0A0F"` and `Logo.imageset/Logo.png` at 480 px.
 
 ## Conventions

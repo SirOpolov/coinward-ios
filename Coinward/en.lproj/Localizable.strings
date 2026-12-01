@@ -27,7 +27,6 @@
 "Saved" = "Saved";
 "Left" = "Left";
 "Overspent" = "Overspent";
-"Switch Space" = "Switch Space";
 "Previous Year" = "Previous Year";
 "Next Year" = "Next Year";
 "Carried in" = "Carried in";
@@ -197,7 +196,6 @@
 "Export" = "Export";
 "Export Backup" = "Export Backup";
 "Export Month" = "Export Month";
-"Export Year" = "Export Year";
 "Export failed" = "Export failed";
 "Extend by 30 Days" = "Extend by 30 Days";
 "Extend by 7 Days" = "Extend by 7 Days";
@@ -313,7 +311,6 @@
 "Category" = "Category";
 "Change Photo" = "Change Photo";
 "Contact" = "Contact";
-"Create, switch and delete spaces, members and their incomes." = "Create, switch and delete spaces, members and their incomes.";
 "Data" = "Data";
 "Discard Changes" = "Discard Changes";
 "Discard this plan?" = "Discard this plan?";
@@ -418,3 +415,7 @@
 "Expenses" = "Expenses";
 "fixed costs %@" = "fixed costs %@";
 "expenses %@" = "expenses %@";
+"Users" = "Users";
+"Export Statistics" = "Export Statistics";
+"The whole year as PDF or PNG." = "The whole year as PDF or PNG.";
+"This month as PDF or PNG." = "This month as PDF or PNG.";

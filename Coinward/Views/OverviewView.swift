@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The money of one month or one year: a single ring, four tiles, the details that apply and the twelve months.
-/// Opens on the current month. Tapping a month selects it in place. Scope and month survive tab switches.
+/// Opens on the current month. Tapping a month selects it in place. Scope and month survive leaving the screen.
 struct OverviewView: View {
     let profile: Profile
     @Environment(Store.self) private var store
@@ -22,149 +22,148 @@ struct OverviewView: View {
     }
 
     var body: some View {
-        let shown = withOtherSpaces(profile, store.profiles)
+        let shown = overviewProfile(profile, store.profiles)
         let yearTotals = year(shown, selectedYear)
         let monthTotals = yearTotals.months.first { $0.month == selected } ?? month(shown, selected)
         let months = isYear ? (1...12).map { ym(year: selectedYear, month: $0) } : [selected]
         let others = profile.isPersonal == true ? countedSpaces(profile, store.profiles).filter { shareTotal($0, months: months) != 0 } : []
         let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals)
         let geometry = ringGeometry(ring)
-        NavigationStack {
-            List {
-                if isReadOnly(profile) {
-                    Section {
-                        LockedBanner(profile: profile)
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                }
-                if let limit = profile.limit, profile.expires != nil {
-                    Section {
-                        LimitView(spent: periodSpent(profile), limit: limit, currency: profile.currency)
-                    }
-                }
+        List {
+            if isReadOnly(profile) {
                 Section {
-                    VStack(spacing: 14) {
-                        Picker("Scope", selection: $scope.animation()) {
-                            Text("Month").tag("month")
-                            Text("Year").tag("year")
-                        }
-                        .pickerStyle(.segmented)
-                        periodStepper
-                    }
+                    LockedBanner(profile: profile)
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                Section {
-                    VStack(spacing: 14) {
-                        RingView(totals: ring, currency: profile.currency, title: isYear ? String(selectedYear) : monthName(selected))
-                        RingLegend(geometry: geometry)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 20)
-                } footer: {
-                    if geometry.isEmpty {
-                        Text("Add an income, a plan or an expense to fill the ring.")
-                    }
-                }
-                .listRowBackground(Color.card)
-                Section {
-                    StatGrid(totals: ring, currency: profile.currency)
-                        .padding(4)
-                }
-                .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            }
+            if let limit = profile.limit, profile.expires != nil {
                 Section {
-                    if isYear {
-                        AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(shown, upTo: savedUntil), currency: profile.currency, color: .savingText)
-                        if yearTotals.carryIn > 0 {
-                            AmountRow(title: "Carried in from last December", systemImage: "arrow.turn.down.right", amount: yearTotals.carryIn, currency: profile.currency, color: .carryText)
-                        }
-                        if yearTotals.overspendIn > 0 {
-                            AmountRow(title: "Overspend carried in from last December", systemImage: "exclamationmark.triangle", amount: yearTotals.overspendIn, currency: profile.currency, color: .overspendText)
-                        }
+                    LimitView(spent: periodSpent(profile), limit: limit, currency: profile.currency)
+                }
+            }
+            Section {
+                VStack(spacing: 14) {
+                    Picker("Scope", selection: $scope.animation()) {
+                        Text("Month").tag("month")
+                        Text("Year").tag("year")
+                    }
+                    .pickerStyle(.segmented)
+                    periodStepper
+                }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+            Section {
+                VStack(spacing: 14) {
+                    RingView(totals: ring, currency: profile.currency, title: isYear ? String(selectedYear) : monthName(selected))
+                    RingLegend(geometry: geometry)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
+            } footer: {
+                if geometry.isEmpty {
+                    Text("Add an income, a plan or an expense to fill the ring.")
+                }
+            }
+            .listRowBackground(Color.card)
+            Section {
+                StatGrid(totals: ring, currency: profile.currency)
+                    .padding(4)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            Section {
+                if isYear {
+                    AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(shown, upTo: savedUntil), currency: profile.currency, color: .savingText)
+                    if yearTotals.carryIn > 0 {
+                        AmountRow(title: "Carried in from last December", systemImage: "arrow.turn.down.right", amount: yearTotals.carryIn, currency: profile.currency, color: .carryText)
+                    }
+                    if yearTotals.overspendIn > 0 {
+                        AmountRow(title: "Overspend carried in from last December", systemImage: "exclamationmark.triangle", amount: yearTotals.overspendIn, currency: profile.currency, color: .overspendText)
+                    }
+                } else {
+                    NavigationLink(value: selected) {
+                        Label(tr("Payments of \(monthName(selected))"), systemImage: "list.bullet.rectangle")
+                    }
+                    .accessibilityIdentifier("Payments of the month")
+                }
+            }
+            if !isYear && !isFuture(selected, now: isoMonth(.now)) && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
+                Section {
+                    if monthTotals.carryIn > 0 {
+                        AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
                     } else {
-                        NavigationLink(value: selected) {
-                            Label(tr("Payments of \(monthName(selected))"), systemImage: "list.bullet.rectangle")
-                        }
-                        .accessibilityIdentifier("Payments of the month")
+                        AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
                     }
+                } footer: {
+                    monthTotals.carryIn > 0
+                        ? Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
+                        : Text("Last month spent more than there was. It is taken from this month and lowers Left.")
                 }
-                if !isYear && !isFuture(selected, now: isoMonth(.now)) && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
-                    Section {
-                        if monthTotals.carryIn > 0 {
-                            AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
-                        } else {
-                            AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
-                        }
-                    } footer: {
-                        monthTotals.carryIn > 0
-                            ? Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
-                            : Text("Last month spent more than there was. It is taken from this month and lowers Left.")
-                    }
-                }
-                if !others.isEmpty {
-                    Section {
-                        ForEach(others) { space in
-                            let total = shareTotal(space, months: months)
-                            LabeledContent {
-                                Text(verbatim: signedCents(total, currency: profile.currency))
-                                    .foregroundStyle(total < 0 ? Color.spendingText : Color.incomeText)
-                                    .monospacedDigit()
-                            } label: {
-                                Label {
-                                    Text(verbatim: space.name)
-                                } icon: {
-                                    Image(systemName: "person.2")
-                                }
+            }
+            if !others.isEmpty {
+                Section {
+                    ForEach(others) { space in
+                        let total = shareTotal(space, months: months)
+                        LabeledContent {
+                            Text(verbatim: signedCents(total, currency: profile.currency))
+                                .foregroundStyle(total < 0 ? Color.spendingText : Color.incomeText)
+                                .monospacedDigit()
+                        } label: {
+                            Label {
+                                Text(verbatim: space.name)
+                            } icon: {
+                                Image(systemName: "person.2")
                             }
                         }
-                    } header: {
-                        Text("Other spaces")
-                    } footer: {
-                        Text("Your share of costs and what you paid there. It counts in the ring and the tiles.")
                     }
-                }
-                Section {
-                    MonthGrid(totals: yearTotals, currency: profile.currency, selected: isYear ? nil : selected) { value in
-                        withAnimation {
-                            storedMonth = value
-                            scope = "month"
-                        }
-                    }
-                    .padding(4)
                 } header: {
-                    Text(verbatim: String(selectedYear))
+                    Text("Other spaces")
+                } footer: {
+                    Text("Your share of costs and what you paid there. It counts in the ring and the tiles.")
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
             }
-            .listSectionSpacing(16)
-            .brandBackground()
-            .navigationTitle(profile.name)
-            .navigationDestination(for: String.self) { value in
-                MonthView(profileId: profile.id, value: value)
+            Section {
+                Button {
+                    exporting = true
+                } label: {
+                    Label("Export Statistics", systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .bold()
+                }
+                .buttonStyle(.borderedProminent)
+            } footer: {
+                Text(isYear ? "The whole year as PDF or PNG." : "This month as PDF or PNG.")
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(isYear ? LocalizedStringKey("Export Year") : LocalizedStringKey("Export Month"), systemImage: "square.and.arrow.up") {
-                        exporting = true
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            Section {
+                MonthGrid(totals: yearTotals, currency: profile.currency, selected: isYear ? nil : selected) { value in
+                    withAnimation {
+                        storedMonth = value
+                        scope = "month"
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    profileMenu
-                }
+                .padding(4)
+            } header: {
+                Text(verbatim: String(selectedYear))
             }
-            .sheet(isPresented: $exporting) {
-                if isYear {
-                    ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
-                } else {
-                    ExportSheet(name: "\(profile.name) \(selected)", report: MonthReport(profile: profile, value: selected))
-                }
-            }
-            .sensoryFeedback(.selection, trigger: selected)
-            .sensoryFeedback(.selection, trigger: scope)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         }
+        .listSectionSpacing(16)
+        .brandBackground()
+        .navigationTitle("Overview")
+        .sheet(isPresented: $exporting) {
+            if isYear {
+                ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
+            } else {
+                ExportSheet(name: "\(profile.name) \(selected)", report: MonthReport(profile: profile, value: selected))
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected)
+        .sensoryFeedback(.selection, trigger: scope)
     }
 
     /// All time savings run to December of the shown year when it is this year or later, otherwise to this month.
@@ -210,18 +209,6 @@ struct OverviewView: View {
     private func move(_ step: Int) {
         withAnimation {
             storedMonth = addMonths(selected, isYear ? step * 12 : step)
-        }
-    }
-
-    private var profileMenu: some View {
-        Menu {
-            Picker("Space", selection: Binding(get: { profile.id }, set: { store.activeId = $0 })) {
-                ForEach(store.profiles) { item in
-                    Text(verbatim: item.name).tag(item.id)
-                }
-            }
-        } label: {
-            Label("Switch Space", systemImage: "person.crop.circle")
         }
     }
 }

@@ -7,7 +7,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if let profile = store.active {
-                MainTabView(profile: profile)
+                StartView(profile: profile)
                     .id(profile.id)
             } else if shouldShowTour(seen: tourSeen, hasProfiles: false) {
                 TourView {
@@ -27,33 +27,6 @@ struct ContentView: View {
         } message: {
             Text(verbatim: store.error ?? "")
         }
-    }
-}
-
-/// The tabs of the active profile. The selected tab survives a language switch, which rebuilds every view.
-struct MainTabView: View {
-    let profile: Profile
-    @SceneStorage("tab") private var tab = "overview"
-
-    var body: some View {
-        TabView(selection: $tab) {
-            Tab("Overview", systemImage: "chart.pie", value: "overview") {
-                OverviewView(profile: profile)
-            }
-            Tab("Plans", systemImage: "list.clipboard", value: "plans") {
-                PlansView(profile: profile)
-            }
-            Tab("Expense", systemImage: "creditcard", value: "expense") {
-                ExpenseView(profile: profile)
-            }
-            Tab("Costs", systemImage: "person.2", value: "costs") {
-                CostsView(profile: profile)
-            }
-            Tab("Settings", systemImage: "gearshape", value: "settings") {
-                SettingsView()
-            }
-        }
-        .tabBarMinimizeBehavior(.onScrollDown)
     }
 }
 

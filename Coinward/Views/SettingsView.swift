@@ -1,13 +1,13 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The screens pushed inside the Settings stack. All of them are resolved by one `navigationDestination` on the
-/// stack root, because value links whose destination sits on a pushed view are resolved unreliably.
+/// The account and space detail screens. They are resolved by one `navigationDestination` on the root of the start
+/// menu stack, because value links whose destination sits on a pushed view are resolved unreliably.
 enum SettingsRoute: Hashable {
-    case account, profiles, profile(UUID)
+    case account, profile(UUID)
 }
 
-/// The account, profiles, the app lock, backups, language and information about the app, in that order.
+/// The account, the app lock, backups, language and information about the app, in that order.
 struct SettingsView: View {
     @Environment(Store.self) private var store
     @AppStorage("language") private var language = systemLanguage()
@@ -28,125 +28,103 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    NavigationLink(value: SettingsRoute.account) {
-                        AccountRow(account: store.account)
-                    }
+        Form {
+            Section {
+                NavigationLink(value: SettingsRoute.account) {
+                    AccountRow(account: store.account)
                 }
-                Section {
-                    NavigationLink(value: SettingsRoute.profiles) {
-                        LabeledContent {
-                            Text(verbatim: store.active?.name ?? "")
-                        } label: {
-                            SettingsLabel(title: "Spaces", systemImage: "person.2.fill", color: accentShades[1].shade.color)
-                        }
-                    }
-                } header: {
-                    Text("Space")
-                } footer: {
-                    Text("Create, switch and delete spaces, members and their incomes.")
+            }
+            security
+            backupSection
+            Section {
+                Picker(selection: $language) {
+                    Text(verbatim: "English").tag("en")
+                    Text(verbatim: "Deutsch").tag("de")
+                } label: {
+                    SettingsLabel(title: "Language", systemImage: "globe", color: accentShades[5].shade.color)
                 }
-                security
-                backupSection
-                Section {
-                    Picker(selection: $language) {
-                        Text(verbatim: "English").tag("en")
-                        Text(verbatim: "Deutsch").tag("de")
-                    } label: {
-                        SettingsLabel(title: "Language", systemImage: "globe", color: accentShades[5].shade.color)
-                    }
-                    .pickerStyle(.menu)
-                } header: {
-                    Text("Language")
-                } footer: {
-                    Text("System dialogs switch after the next launch.")
+                .pickerStyle(.menu)
+            } header: {
+                Text("Language")
+            } footer: {
+                Text("System dialogs switch after the next launch.")
+            }
+            Section {
+                Button {
+                    touring = true
+                } label: {
+                    SettingsLabel(title: "Welcome Tour", systemImage: "sparkles", color: accentShades[3].shade.color)
                 }
-                Section {
-                    Button {
-                        touring = true
-                    } label: {
-                        SettingsLabel(title: "Welcome Tour", systemImage: "sparkles", color: accentShades[3].shade.color)
+                .tint(Color.primary)
+                LabeledContent {
+                    Text(verbatim: version)
+                } label: {
+                    SettingsLabel(title: "Version", systemImage: "info", color: accentShades[7].shade.color)
+                }
+                if let url = URL(string: "https://github.com/SirOpolov/coinward-ios") {
+                    Link(destination: url) {
+                        SettingsLabel(title: "Source Code", systemImage: "chevron.left.forwardslash.chevron.right", color: accentShades[7].shade.color)
                     }
                     .tint(Color.primary)
-                    LabeledContent {
-                        Text(verbatim: version)
-                    } label: {
-                        SettingsLabel(title: "Version", systemImage: "info", color: accentShades[7].shade.color)
-                    }
-                    if let url = URL(string: "https://github.com/SirOpolov/coinward-ios") {
-                        Link(destination: url) {
-                            SettingsLabel(title: "Source Code", systemImage: "chevron.left.forwardslash.chevron.right", color: accentShades[7].shade.color)
-                        }
-                        .tint(Color.primary)
-                    }
-                } header: {
-                    Text("About")
-                } footer: {
-                    Text("Your data is stored on this iPhone.")
                 }
+            } header: {
+                Text("About")
+            } footer: {
+                Text("Your data is stored on this iPhone.")
             }
-            .brandBackground()
-            .navigationTitle("Settings")
-            .navigationDestination(for: SettingsRoute.self) { route in
-                switch route {
-                case .account: AccountView()
-                case .profiles: ProfilesView()
-                case .profile(let id): ProfileDetailView(profileId: id)
+        }
+        .brandBackground()
+        .navigationTitle("Settings")
+        .sensoryFeedback(.success, trigger: changed)
+        .sheet(isPresented: $touring) {
+            TourView {
+                touring = false
+            }
+        }
+        .sheet(isPresented: $exporting) {
+            BackupExportView()
+        }
+        .alert("Backup Password", isPresented: Binding(get: { sealed != nil }, set: { if !$0 { sealed = nil } }), presenting: sealed) { data in
+            SecureField("Password", text: $password)
+            Button("Open") {
+                open(data)
+            }
+            Button("Cancel", role: .cancel) {
+                password = ""
+            }
+        } message: { _ in
+            Text("Enter the password the backup was created with.")
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            read(result)
+        }
+        .confirmationDialog("Import this backup?", isPresented: Binding(get: { incoming != nil }, set: { if !$0 { incoming = nil } }), titleVisibility: .visible, presenting: incoming) { profiles in
+            Button("Import") {
+                summary = store.restore(profiles)
+                let account = mergeAccount(store.account, incomingAccount)
+                if account != store.account {
+                    store.saveAccount(account)
                 }
+                changed += 1
             }
-            .sensoryFeedback(.success, trigger: changed)
-            .sheet(isPresented: $touring) {
-                TourView {
-                    touring = false
-                }
+        } message: { profiles in
+            profiles.count == 1
+                ? Text("It holds 1 space. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
+                : Text("It holds \(profiles.count) spaces. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
+        }
+        .alert("Backup Imported", isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil } }), presenting: summary) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { result in
+            if result.skipped > 0 {
+                Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date, \(result.skipped) skipped because their file on this iPhone could not be read.")
+            } else {
+                Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date.")
             }
-            .sheet(isPresented: $exporting) {
-                BackupExportView()
-            }
-            .alert("Backup Password", isPresented: Binding(get: { sealed != nil }, set: { if !$0 { sealed = nil } }), presenting: sealed) { data in
-                SecureField("Password", text: $password)
-                Button("Open") {
-                    open(data)
-                }
-                Button("Cancel", role: .cancel) {
-                    password = ""
-                }
-            } message: { _ in
-                Text("Enter the password the backup was created with.")
-            }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-                read(result)
-            }
-            .confirmationDialog("Import this backup?", isPresented: Binding(get: { incoming != nil }, set: { if !$0 { incoming = nil } }), titleVisibility: .visible, presenting: incoming) { profiles in
-                Button("Import") {
-                    summary = store.restore(profiles)
-                    let account = mergeAccount(store.account, incomingAccount)
-                    if account != store.account {
-                        store.saveAccount(account)
-                    }
-                    changed += 1
-                }
-            } message: { profiles in
-                profiles.count == 1
-                    ? Text("It holds 1 space. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
-                    : Text("It holds \(profiles.count) spaces. Spaces on both sides are merged entry by entry: newer changes win and entries deleted in the backup are deleted here too.")
-            }
-            .alert("Backup Imported", isPresented: Binding(get: { summary != nil }, set: { if !$0 { summary = nil } }), presenting: summary) { _ in
-                Button("OK", role: .cancel) {}
-            } message: { result in
-                if result.skipped > 0 {
-                    Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date, \(result.skipped) skipped because their file on this iPhone could not be read.")
-                } else {
-                    Text("\(result.added.count) added, \(result.updated.count) updated, \(result.unchanged) already up to date.")
-                }
-            }
-            .alert("Import Failed", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }), presenting: failure) { _ in
-                Button("OK", role: .cancel) {}
-            } message: { text in
-                Text(verbatim: text)
-            }
+        }
+        .alert("Import Failed", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } }), presenting: failure) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { text in
+            Text(verbatim: text)
         }
     }
 

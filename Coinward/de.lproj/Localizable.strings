@@ -27,7 +27,6 @@
 "Saved" = "Gespart";
 "Left" = "Übrig";
 "Overspent" = "Überzogen";
-"Switch Space" = "Space wechseln";
 "Previous Year" = "Vorheriges Jahr";
 "Next Year" = "Nächstes Jahr";
 "Carried in" = "Übertrag";
@@ -197,7 +196,6 @@
 "Export" = "Exportieren";
 "Export Backup" = "Backup exportieren";
 "Export Month" = "Monat exportieren";
-"Export Year" = "Jahr exportieren";
 "Export failed" = "Export fehlgeschlagen";
 "Extend by 30 Days" = "Um 30 Tage verlängern";
 "Extend by 7 Days" = "Um 7 Tage verlängern";
@@ -313,7 +311,6 @@
 "Category" = "Kategorie";
 "Change Photo" = "Foto ändern";
 "Contact" = "Kontakt";
-"Create, switch and delete spaces, members and their incomes." = "Spaces, Mitglieder und ihre Einkommen anlegen, wechseln und löschen.";
 "Data" = "Daten";
 "Discard Changes" = "Änderungen verwerfen";
 "Discard this plan?" = "Diesen Plan verwerfen?";
@@ -418,3 +415,7 @@
 "Expenses" = "Ausgaben";
 "fixed costs %@" = "Fixkosten %@";
 "expenses %@" = "Ausgaben %@";
+"Users" = "Nutzer";
+"Export Statistics" = "Statistik exportieren";
+"The whole year as PDF or PNG." = "Das ganze Jahr als PDF oder PNG.";
+"This month as PDF or PNG." = "Dieser Monat als PDF oder PNG.";
