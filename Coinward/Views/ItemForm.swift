@@ -55,9 +55,11 @@ struct EntryRow: View {
 struct ItemForm: View {
     let isNew: Bool
     let currency: String
+    var members: [Member] = []
     let suggestions: [String]
     let onSave: (PlanItem) -> Void
     let onDelete: () -> Void
+    @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
     @State private var item: PlanItem
@@ -68,9 +70,10 @@ struct ItemForm: View {
     @State private var touched = false
     @State private var deleting = false
 
-    init(item: PlanItem, isNew: Bool, currency: String, suggestions: [String], onSave: @escaping (PlanItem) -> Void, onDelete: @escaping () -> Void) {
+    init(item: PlanItem, isNew: Bool, currency: String, members: [Member] = [], suggestions: [String], onSave: @escaping (PlanItem) -> Void, onDelete: @escaping () -> Void) {
         self.isNew = isNew
         self.currency = currency
+        self.members = members
         self.suggestions = suggestions
         self.onSave = onSave
         self.onDelete = onDelete
@@ -121,6 +124,14 @@ struct ItemForm: View {
                     TextField("Name", text: $item.entry.name, prompt: Text(namePrompt(item.entry.kind)))
                         .textInputAutocapitalization(.sentences)
                     CategoryField(text: $category, suggestions: suggestions)
+                    if members.count > 1 {
+                        Picker("User", selection: $item.entry.memberId) {
+                            Text("Shared").tag(UUID?.none)
+                            ForEach(members) { member in
+                                Text(verbatim: memberTitle(member, username: store.account.username)).tag(UUID?.some(member.id))
+                            }
+                        }
+                    }
                 } footer: {
                     ErrorText(errors: shown.filter { $0 == .noName || $0 == .noAmount })
                 }

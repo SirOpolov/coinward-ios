@@ -29,7 +29,7 @@ struct PlansView: View {
                         Button {
                             form = item
                         } label: {
-                            ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now))
+                            ItemRow(item: item, currency: profile.currency, isActive: isActive(item.plan, now), member: profile.members.count > 1 ? profile.members.first { $0.id == item.entry.memberId } : nil)
                         }
                         .tint(Color.primary)
                         .disabled(readOnly)
@@ -91,7 +91,7 @@ struct PlansView: View {
         .brandBackground()
         .navigationTitle("Plans")
         .sheet(item: $form) { item in
-            ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, suggestions: rankedCategories(profile)) { saved in
+            ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, members: profile.members, suggestions: rankedCategories(profile)) { saved in
                 if saved != item, store.update(profile.id, { saveItem(saved, in: &$0) }) {
                     changed += 1
                 }
@@ -128,18 +128,19 @@ func planTotal(_ plan: Plan, _ kind: Entry.Kind) -> Int {
     plan.entries.filter { $0.kind == kind }.reduce(0) { $0 + $1.amount }
 }
 
-/// An item in the Plans tab: name, months and category, the amount per month in the colour of its kind. Items that
-/// do not run this month are dimmed.
+/// An item in the Plans tab: name, months, category and user, the amount per month in the colour of its kind. Items
+/// that do not run this month are dimmed.
 struct ItemRow: View {
     let item: PlanItem
     let currency: String
     let isActive: Bool
+    var member: Member?
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: item.entry.name)
-                Text(verbatim: [planRange(item.plan), item.entry.category].compactMap { $0 }.joined(separator: " · "))
+                Text(verbatim: [planRange(item.plan), item.entry.category, member?.name].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

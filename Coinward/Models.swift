@@ -186,6 +186,8 @@ struct Entry: Codable, Identifiable, Hashable {
     var kind: Kind = .spending
     var category: String?
     var amount = 0
+    /// The user the entry belongs to. Nil for an entry the whole space shares.
+    var memberId: UUID?
 
     enum Kind: String, Codable, CaseIterable {
         case income, spending, saving
@@ -328,6 +330,11 @@ func removeMember(_ id: UUID, from profile: inout Profile) {
     profile.settlements.removeAll { $0.from == id || $0.to == id }
     for index in profile.payments.indices where profile.payments[index].memberId == id {
         profile.payments[index].memberId = nil
+    }
+    for plan in profile.plans.indices {
+        for entry in profile.plans[plan].entries.indices where profile.plans[plan].entries[entry].memberId == id {
+            profile.plans[plan].entries[entry].memberId = nil
+        }
     }
 }
 

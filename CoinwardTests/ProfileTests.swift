@@ -61,6 +61,22 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(profile.payments[1].memberId, anna.id)
     }
 
+    func testRemoveMemberSharesTheirPlanEntries() {
+        let gym = Entry(name: "Gym", kind: .spending, amount: 3_000, memberId: ben.id)
+        let rent = Entry(name: "Rent", kind: .spending, amount: 90_000, memberId: anna.id)
+        var profile = Profile(name: "Home", members: [anna, ben], plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [gym, rent])])
+        removeMember(ben.id, from: &profile)
+        XCTAssertNil(profile.plans[0].entries[0].memberId)
+        XCTAssertEqual(profile.plans[0].entries[1].memberId, anna.id)
+    }
+
+    func testOldEntriesAreShared() throws {
+        let json = #"{"id": "\#(UUID().uuidString)", "name": "Rent", "kind": "spending", "amount": 100}"#
+        let entry = try JSONDecoder().decode(Entry.self, from: Data(json.utf8))
+        XCTAssertNil(entry.memberId)
+        XCTAssertEqual(entry.amount, 100)
+    }
+
     func testRemoveMemberKeepsTheLastOne() {
         var profile = Profile(name: "Solo", members: [anna])
         removeMember(anna.id, from: &profile)
