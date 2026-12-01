@@ -206,6 +206,7 @@ struct EntryRow: View {
     let entry: Entry
     let currency: String
     var showsKind = false
+    var signed = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -223,7 +224,7 @@ struct EntryRow: View {
                 }
             }
             Spacer()
-            Text(verbatim: formatCents(entry.amount, currency: currency))
+            Text(verbatim: signed ? signedCents(entry.kind == .income ? entry.amount : -entry.amount, currency: currency) : formatCents(entry.amount, currency: currency))
                 .foregroundStyle(kindColor(entry.kind))
                 .monospacedDigit()
         }

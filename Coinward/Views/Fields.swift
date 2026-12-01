@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// A "YYYY-MM" month chosen with a month menu and a year menu.
 struct MonthField: View {
@@ -248,14 +249,39 @@ extension View {
     /// Exactly one button above the keyboard: the hide keyboard symbol. It hides the keyboard of whichever field is
     /// focused and never saves or closes anything.
     func keyboardDismiss() -> some View {
-        toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") {
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        modifier(KeyboardDismiss())
+    }
+}
+
+/// Shows the hide keyboard button at the bottom edge while the keyboard is open. The bottom safe area follows the
+/// keyboard, so the button floats right above it.
+struct KeyboardDismiss: ViewModifier {
+    @State private var visible = false
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom) {
+                if visible {
+                    HStack {
+                        Spacer()
+                        Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") {
+                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                        }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .buttonStyle(.glass)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
                 }
             }
-        }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                visible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                visible = false
+            }
     }
 }
 

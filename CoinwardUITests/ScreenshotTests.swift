@@ -44,20 +44,49 @@ final class ScreenshotTests: XCTestCase {
         if tap(app.buttons["Add"].firstMatch), tap(app.buttons["New Plan"].firstMatch) {
             sleep(1)
             snap("07-plan-form-\(suffix)")
+            if tap(app.textFields.firstMatch) {
+                snap("07b-plan-form-keyboard-\(suffix)")
+                hideKeyboard()
+            }
             tap(app.buttons["Cancel"].firstMatch)
         }
         tab("Expense")
         sleep(1)
         snap("08-expense-keyboard-\(suffix)")
-        tap(app.buttons["Hide Keyboard"].firstMatch)
+        hideKeyboard()
+        snap("08b-expense-no-keyboard-\(suffix)")
         app.swipeUp()
         snap("09-expense-list-\(suffix)")
         tab("Costs")
         snap("10-costs-\(suffix)")
         tab("Settings")
         snap("11-settings-\(suffix)")
+        if tap(app.buttons["Sam Carter"].firstMatch) || tap(app.staticTexts["Sam Carter"].firstMatch) {
+            snap("13-account-\(suffix)")
+            app.swipeUp()
+            snap("14-account-card-\(suffix)")
+            back()
+        }
         app.swipeUp()
         snap("12-settings-bottom-\(suffix)")
+        if tap(app.buttons["Welcome Tour"].firstMatch) {
+            snap("15-tour-\(suffix)")
+            tap(app.buttons["Next"].firstMatch)
+            snap("16-tour-page-2-\(suffix)")
+            tap(app.buttons["Skip"].firstMatch)
+        }
+    }
+
+    private func hideKeyboard() {
+        let button = app.buttons["Hide Keyboard"]
+        if button.waitForExistence(timeout: 2) {
+            button.tap()
+            sleep(1)
+        }
+        if app.keyboards.count > 0 {
+            app.swipeDown()
+            sleep(1)
+        }
     }
 
     private func tab(_ name: String) {

@@ -25,7 +25,7 @@ func launchStore() -> Store {
 func demoProfile(today: Date) -> Profile {
     let month = isoMonth(today)
     let previous = addMonths(month, -1)
-    let start = addMonths(month, -5)
+    let start = addMonths(month, -10)
     func day(_ value: String, _ number: Int) -> String {
         "\(value)-" + String(format: "%02d", number)
     }
