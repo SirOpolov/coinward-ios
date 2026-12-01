@@ -93,4 +93,35 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(signedCents(-1250, currency: "EUR"), formatCents(-1250, currency: "EUR"))
         XCTAssertEqual(signedCents(0, currency: "EUR"), formatCents(0, currency: "EUR"))
     }
+
+    func testAmountText() {
+        XCTAssertEqual(amountText(1250, separator: ","), "12,50")
+        XCTAssertEqual(amountText(5, separator: "."), "0.05")
+        XCTAssertEqual(amountText(10000, separator: ","), "100,00")
+        XCTAssertEqual(amountText(0, separator: ","), "")
+    }
+
+    func testShiftedAmountTyping() {
+        var text = ""
+        for key in ["1", "2", "5", "0"] {
+            text = shiftedAmount(text + key, separator: ",")
+        }
+        XCTAssertEqual(text, "12,50")
+        XCTAssertEqual(shiftedAmount("12,503", separator: ","), "125,03")
+        XCTAssertEqual(shiftedAmount("0", separator: ","), "")
+    }
+
+    func testShiftedAmountDelete() {
+        XCTAssertEqual(shiftedAmount("12,5", separator: ","), "1,25")
+        XCTAssertEqual(shiftedAmount("1,2", separator: ","), "0,12")
+        XCTAssertEqual(shiftedAmount("0,1", separator: ","), "0,01")
+        XCTAssertEqual(shiftedAmount("0,0", separator: ","), "")
+    }
+
+    func testShiftedAmountPasteAndLimit() {
+        XCTAssertEqual(shiftedAmount("12,50 €", separator: ","), "12,50")
+        XCTAssertEqual(shiftedAmount("1.234,56", separator: ","), "1234,56")
+        XCTAssertEqual(shiftedAmount("123456789012345", separator: "."), "123456789012.34")
+        XCTAssertEqual(parseCents(shiftedAmount("99999999999999", separator: ",")), 99_999_999_999_999)
+    }
 }

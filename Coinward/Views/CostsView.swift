@@ -330,11 +330,8 @@ struct CostForm: View {
             Form {
                 Section {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        TextField("Amount", text: $draft.amount, prompt: Text(verbatim: "0"))
-                            .keyboardType(.decimalPad)
+                        AmountInput(title: "Amount", text: $draft.amount)
                             .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                            .monospacedDigit()
-                            .multilineTextAlignment(.trailing)
                             .focused($focused)
                         Text(verbatim: currencySymbol(profile.currency))
                             .font(.system(.title, design: .rounded, weight: .semibold))
@@ -449,10 +446,7 @@ struct CostForm: View {
             Spacer()
             if selected {
                 if draft.custom {
-                    TextField("Amount", text: Binding(get: { draft.customShares[member.id] ?? "" }, set: { draft.customShares[member.id] = $0 }), prompt: Text(verbatim: "0"))
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .monospacedDigit()
+                    AmountInput(title: "Amount", text: Binding(get: { draft.customShares[member.id] ?? "" }, set: { draft.customShares[member.id] = $0 }))
                         .frame(maxWidth: 110)
                         .accessibilityLabel(Text("Share of \(member.name)"))
                     Text(verbatim: currencySymbol(profile.currency))

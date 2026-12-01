@@ -283,7 +283,6 @@ struct MemberForm: View {
                             TextField("Name", text: $draft.name, prompt: Text("Side job"))
                                 .textInputAutocapitalization(.sentences)
                             AmountField(title: "Amount", text: $draft.amount, currency: currency)
-                                .multilineTextAlignment(.trailing)
                                 .frame(maxWidth: 130)
                         }
                     }
