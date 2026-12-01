@@ -24,7 +24,7 @@ struct OverviewView: View {
     var body: some View {
         let yearTotals = year(profile, selectedYear)
         let monthTotals = yearTotals.months.first { $0.month == selected } ?? month(profile, selected)
-        let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals.withoutCarry)
+        let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals)
         let geometry = ringGeometry(ring)
         NavigationStack {
             List {
@@ -83,7 +83,6 @@ struct OverviewView: View {
                         .accessibilityIdentifier("Payments of the month")
                         if monthTotals.carryIn > 0 || monthTotals.overspendIn > 0 {
                             AmountRow(title: "Earlier months", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn - monthTotals.overspendIn, currency: profile.currency, color: monthTotals.carryIn > 0 ? Color.carryText : Color.overspendText, signed: true)
-                            AmountRow(title: "Left with earlier months", systemImage: "sum", amount: monthTotals.left, currency: profile.currency, color: monthTotals.left < 0 ? Color.overspendText : Color.primary)
                         }
                     }
                 }

@@ -81,7 +81,26 @@ final class RingTests: XCTestCase {
 
     func testZeroIncomeWithCarryOnly() {
         let geometry = ringGeometry(RingTotals(carryIn: 300, spent: 100))
-        assertSegments(geometry.segments, [(.spent, 0, 1.0 / 3.0), (.left, 1.0 / 3.0, 1)])
+        assertSegments(geometry.segments, [(.spent, 0, 1.0 / 3.0), (.carried, 1.0 / 3.0, 1)])
+    }
+
+    func testCarriedMoneyIsGreyAndNewMoneyGreen() {
+        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000)).segments, [(.carried, 0, 0.8), (.left, 0.8, 1)])
+        assertSegments(ringGeometry(RingTotals(income: 750, carryIn: 2500)).segments, [(.carried, 0, 2500.0 / 3250), (.left, 2500.0 / 3250, 1)])
+    }
+
+    func testSpendingUsesCarriedMoneyFirst() {
+        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000, spent: 1000)).segments, [(.spent, 0, 0.4), (.carried, 0.4, 0.8), (.left, 0.8, 1)])
+        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000, spent: 2200)).segments, [(.spent, 0, 0.88), (.left, 0.88, 1)])
+    }
+
+    func testMissingKindsCollapseWhereTheyWouldStart() {
+        let geometry = ringGeometry(RingTotals(income: 1000, spent: 300))
+        XCTAssertEqual(ringArc(geometry, .spent), RingSegment(kind: .spent, start: 0, end: 0.3))
+        XCTAssertEqual(ringArc(geometry, .overspendIn), RingSegment(kind: .overspendIn, start: 0, end: 0))
+        XCTAssertEqual(ringArc(geometry, .saved), RingSegment(kind: .saved, start: 0.3, end: 0.3))
+        XCTAssertEqual(ringArc(geometry, .overspent), RingSegment(kind: .overspent, start: 1, end: 1))
+        XCTAssertEqual(ringArc(RingGeometry(), .left), RingSegment(kind: .left, start: 0, end: 0))
     }
 
     func testSegmentsAreContiguousAndFillTheCircle() {

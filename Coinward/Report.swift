@@ -148,7 +148,7 @@ struct MonthReport: View {
         let totals = month(profile, value)
         let days = timeline(profile.payments, value)
         ReportPage(title: monthName(value), subtitle: profile.name) {
-            ReportRing(totals: RingTotals(totals.withoutCarry), currency: profile.currency)
+            ReportRing(totals: RingTotals(totals), currency: profile.currency)
             if totals.carryIn > 0 || totals.overspendIn > 0 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(verbatim: tr("Earlier Months"))
