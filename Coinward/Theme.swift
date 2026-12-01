@@ -155,3 +155,16 @@ let brandAccentShade = Shade(light: "#6D28D9", dark: "#9575F5")
 
 /// The fixed accent of Coinward as a colour.
 let brandAccent = brandAccentShade.color
+
+/// The app icon as a rounded square, for the welcome screen and the first tour page.
+struct AppLogo: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image("Logo")
+            .resizable()
+            .frame(width: size, height: size)
+            .clipShape(.rect(cornerRadius: size * 0.225, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}

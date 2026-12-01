@@ -65,14 +65,7 @@ struct WelcomeView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 32) {
-                RingArcs(geometry: ringGeometry(RingTotals(income: 2600, carryIn: 900, spent: 1500, saved: 400)), lineWidth: 26)
-                    .frame(width: 190, height: 190)
-                    .overlay {
-                        Image(systemName: "leaf.fill")
-                            .font(.system(size: 44))
-                            .foregroundStyle(Color.income)
-                            .accessibilityHidden(true)
-                    }
+                AppLogo(size: 168)
                 VStack(spacing: 10) {
                     Text(verbatim: "Coinward")
                         .font(.system(size: 46, weight: .bold, design: .rounded))

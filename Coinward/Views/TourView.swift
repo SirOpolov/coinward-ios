@@ -38,16 +38,20 @@ struct TourView: View {
                 ForEach(pages) { item in
                     ScrollView {
                         VStack(spacing: 24) {
-                            Image(systemName: item.systemImage)
-                                .font(.system(size: 64))
-                                .foregroundStyle(item.color)
-                                .frame(width: 140, height: 140)
-                                .background(.white.opacity(0.1), in: .circle)
-                                .overlay {
-                                    Circle()
-                                        .strokeBorder(item.color.opacity(0.6), lineWidth: 2)
-                                }
-                                .accessibilityHidden(true)
+                            if item.id == 0 {
+                                AppLogo(size: 140)
+                            } else {
+                                Image(systemName: item.systemImage)
+                                    .font(.system(size: 64))
+                                    .foregroundStyle(item.color)
+                                    .frame(width: 140, height: 140)
+                                    .background(.white.opacity(0.1), in: .circle)
+                                    .overlay {
+                                        Circle()
+                                            .strokeBorder(item.color.opacity(0.6), lineWidth: 2)
+                                    }
+                                    .accessibilityHidden(true)
+                            }
                             Text(item.title)
                                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                                 .multilineTextAlignment(.center)
