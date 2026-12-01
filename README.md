@@ -20,13 +20,14 @@ A small budget planner for iOS 26 built with SwiftUI. No account, no cloud, no t
 - **Profiles.** One for yourself, your household, someone else's finances or a trip. Rename them, change the currency, switch at any time.
 - **Members.** Everyone in a profile with a colour avatar, a monthly net income and extra incomes like a side job. Your own member is marked "You".
 - **Monthly plans.** Income, fixed costs and savings, each in its own section with its own add button, from a start month to an optional end month. Everything in a plan counts in every month it runs.
-- **Expense tab.** The amount field opens with the keypad, type and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, this month's entries sorted by date, amount or category.
+- **Expense tab.** The amount field opens with the keypad, type and tap Add. Money out or money in, like a refund. Undo right after a typo. Below the input, the entries of a month sorted by date, amount or category. Switch to earlier or later months to edit or delete their entries.
+- **Amounts like a cash register.** Type only digits, the last two are the cents: 1, 2, 5, 0 gives 12,50. No cursor to move.
 - **Category suggestions.** The categories you already use show up as you type, most used first. A name you used before fills in its category.
-- **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime.
+- **Payments.** One-time on any date or recurring every N months, with an optional last month and who paid. Edit or delete them anytime, a recurring payment also in a single month only.
 - **Overview.** Opens on the current month. One ring shows spending, saved, what is left and what was overspent, four tiles show income, spending, saved and left. Tap a month in the grid to see it at the top, or switch to the whole year. The choice stays when you switch tabs.
 - **Carry and overspend.** Each month shows only its own money. What earlier months left or overspent is listed separately and carries into the year.
 - **Month payments.** Fixed costs from your plans and every expense and money in by day.
-- **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up.
+- **Split costs.** For trips and households: who paid what, shared equally or with custom shares to the cent, what everyone gets back or owes, and the fewest transfers to settle up. Add, edit and remove members right there. Removing a member deletes the costs they paid and their transfers and takes their share out of the rest, after a warning.
 - **Settle up.** Payment methods per member: PayPal with the amount filled in, bank transfer with a GiroCode QR code (euro), Revolut, Wise, any payment link, or cash. Mark a transfer as paid once it is done. Money never goes through the app.
 - **Temporary profiles.** Give a trip an end date. After it the profile is read-only until you unlock it.
 - **Account.** Your name, username, contact and photo, plus a card with statistics you pick, like savings of all time or months in plus, to share as an image.
