@@ -529,4 +529,30 @@ final class BudgetTests: XCTestCase {
         XCTAssertTrue(timeline([], "2026-04").isEmpty)
         XCTAssertEqual(timeline([quarterly], "2026-04").reduce(0) { $0 + $1.total }, -month(make(payments: [quarterly]), "2026-04").spent)
     }
+
+    func testPeriodSpentCountsCostsAndExpensesInsideTheTrip() {
+        let you = UUID()
+        var trip = Profile(name: "Trip", expires: "2026-05-10")
+        trip.starts = "2026-05-03"
+        trip.costs = [
+            Cost(name: "Flat", amount: 40_000, date: "2026-05-03", paidBy: you, between: [you]),
+            Cost(name: "Before", amount: 9_999, date: "2026-05-02", paidBy: you, between: [you]),
+            Cost(name: "After", amount: 9_999, date: "2026-05-11", paidBy: you, between: [you]),
+        ]
+        trip.payments = [
+            Payment(name: "Taxi", amount: 2_500, date: "2026-05-10"),
+            Payment(name: "Refund", amount: 1_000, date: "2026-05-05", isIncoming: true),
+            Payment(name: "Phone", amount: 1_500, date: "2026-01-04", every: 1),
+        ]
+        XCTAssertEqual(periodSpent(trip), 40_000 + 2_500 - 1_000 + 1_500)
+    }
+
+    func testPeriodSpentWithoutStartOrEnd() {
+        var trip = Profile(name: "Trip", costs: [Cost(name: "Flat", amount: 500, date: "2026-05-03")])
+        XCTAssertEqual(periodSpent(trip), 0)
+        trip.expires = "2026-06-30"
+        XCTAssertEqual(periodSpent(trip), 500)
+        trip.expires = "broken"
+        XCTAssertEqual(periodSpent(trip), 0)
+    }
 }

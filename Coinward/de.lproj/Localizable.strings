@@ -163,7 +163,7 @@
 "Add Payment Method" = "Zahlungsmethode hinzufügen";
 "Add the people you share costs with, like friends on a trip or your flatmates." = "Füge die Personen hinzu, mit denen du Kosten teilst, etwa Freunde auf einer Reise oder deine Mitbewohner.";
 "Add what someone paid for the group. Coinward works out who owes whom." = "Trage ein, was jemand für die Gruppe bezahlt hat. Coinward rechnet aus, wer wem etwas schuldet.";
-"After its last day the space is read-only, like a finished trip. You can unlock it anytime." = "Nach seinem letzten Tag ist der Space schreibgeschützt, wie eine abgeschlossene Reise. Du kannst ihn jederzeit entsperren.";
+"After its last day the space is read-only, like a finished trip. You can unlock it anytime. The limit counts expenses and shared costs from the first to the last day." = "Nach seinem letzten Tag ist der Space schreibgeschützt, wie eine abgeschlossene Reise. Du kannst ihn jederzeit entsperren. Das Limit zählt Ausgaben und geteilte Kosten vom ersten bis zum letzten Tag.";
 "All Settled" = "Alles ausgeglichen";
 "Asks for %@ when you come back to the app. The app switcher never shows your amounts." = "Fragt nach %@, wenn du zur App zurückkehrst. Der App-Umschalter zeigt nie deine Beträge.";
 "BIC" = "BIC";
@@ -404,3 +404,8 @@
 "Make Personal" = "Zum persönlichen Space machen";
 "Your personal space can't be deleted." = "Deinen persönlichen Space kannst du nicht löschen.";
 "Your personal space never ends and can't be deleted." = "Dein persönlicher Space endet nie und kann nicht gelöscht werden.";
+"Starts on" = "Beginnt am";
+"Spending limit" = "Ausgabenlimit";
+"%@ of %@" = "%@ von %@";
+"%@ left of the limit" = "%@ bis zum Limit übrig";
+"%@ over the limit" = "%@ über dem Limit";

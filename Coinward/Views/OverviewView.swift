@@ -35,6 +35,11 @@ struct OverviewView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 }
+                if let limit = profile.limit, profile.expires != nil {
+                    Section {
+                        LimitView(spent: periodSpent(profile), limit: limit, currency: profile.currency)
+                    }
+                }
                 Section {
                     VStack(spacing: 14) {
                         Picker("Scope", selection: $scope.animation()) {
@@ -362,5 +367,32 @@ struct MonthCell: View {
         case .overspent: return tr("Overspent, left \(amount)")
         case .covered: return tr("left \(amount)")
         }
+    }
+}
+
+/// What a temporary space spent of its limit from its first to its last day, with what is left or how far it is over.
+struct LimitView: View {
+    let spent: Int
+    let limit: Int
+    let currency: String
+
+    var body: some View {
+        let over = spent > limit
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Spending limit")
+                    .font(.headline)
+                Spacer()
+                Text(verbatim: tr("\(formatCents(spent, currency: currency)) of \(formatCents(limit, currency: currency))"))
+                    .monospacedDigit()
+            }
+            ProgressView(value: Double(min(max(spent, 0), limit)), total: Double(max(limit, 1)))
+                .tint(over ? Color.overspend : Color.spending)
+            (over ? Text("\(formatCents(spent - limit, currency: currency)) over the limit") : Text("\(formatCents(limit - spent, currency: currency)) left of the limit"))
+                .font(.subheadline)
+                .foregroundStyle(over ? Color.overspendText : .secondary)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 }

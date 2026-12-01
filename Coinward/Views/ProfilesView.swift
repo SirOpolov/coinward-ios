@@ -149,25 +149,33 @@ struct AddProfileView: View {
     }
 }
 
-/// A sheet to rename a profile, change its currency and set the day it ends.
+/// A sheet to rename a profile, change its currency and make it temporary: a first and a last day and an optional
+/// spending limit for the whole time, like a trip. The personal space is never temporary.
 struct ProfileForm: View {
     let onSave: (Profile) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var profile: Profile
     @State private var ends: Bool
+    @State private var startDate: Date
     @State private var endDate: Date
+    @State private var limit: String
 
     init(profile: Profile, onSave: @escaping (Profile) -> Void) {
         self.onSave = onSave
         _profile = State(initialValue: profile)
         _ends = State(initialValue: profile.expires != nil)
+        _startDate = State(initialValue: profile.starts.flatMap { parseDay($0) } ?? Calendar(identifier: .gregorian).startOfDay(for: .now))
         _endDate = State(initialValue: profile.expires.flatMap { parseDay($0) } ?? addDays(isoDay(.now), 30).flatMap { parseDay($0) } ?? .now)
+        _limit = State(initialValue: (profile.limit ?? 0) > 0 ? centsText(profile.limit ?? 0) : "")
     }
 
     private var result: Profile {
         var saved = profile
         saved.name = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
         saved.expires = ends ? isoDay(endDate) : nil
+        saved.starts = ends ? isoDay(startDate) : nil
+        let cents = isBlank(limit) ? 0 : parseCents(limit) ?? -1
+        saved.limit = ends && cents != 0 ? cents : nil
         return saved
     }
 
@@ -193,10 +201,12 @@ struct ProfileForm: View {
                     Section {
                         Toggle("Temporary", isOn: $ends.animation())
                         if ends {
-                            DatePicker("Ends on", selection: $endDate, in: Calendar(identifier: .gregorian).startOfDay(for: .now)..., displayedComponents: .date)
+                            DatePicker("Starts on", selection: $startDate, displayedComponents: .date)
+                            DatePicker("Ends on", selection: $endDate, in: max(startDate, Calendar(identifier: .gregorian).startOfDay(for: .now))..., displayedComponents: .date)
+                            AmountField(title: "Spending limit", text: $limit, currency: profile.currency)
                         }
                     } footer: {
-                        Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime.")
+                        Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime. The limit counts expenses and shared costs from the first to the last day.")
                     }
                 }
             }

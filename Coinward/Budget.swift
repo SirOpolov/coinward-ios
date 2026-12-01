@@ -386,3 +386,24 @@ func monthState(_ totals: MonthTotals) -> MonthState {
     }
     return own.left < 0 ? .overspent : .covered
 }
+
+/// What a temporary space spent from its first to its last day: shared costs and expenses, less money that came in.
+/// Without a start day it counts from the earliest payment or cost. Zero for a space without an end day.
+func periodSpent(_ profile: Profile) -> Int {
+    guard let end = profile.expires, yearMonth(end) != nil else { return 0 }
+    let first = profile.starts ?? (profile.payments.map(\.date) + profile.costs.map(\.date)).filter { yearMonth($0) != nil }.min() ?? end
+    guard yearMonth(first) != nil else { return 0 }
+    var total = profile.costs.filter { $0.date >= first && $0.date <= end }.reduce(0) { $0 + $1.amount }
+    var value = String(first.prefix(7))
+    let last = String(end.prefix(7))
+    while value <= last {
+        for payment in due(profile.payments, value) {
+            let day = occurrenceDay(payment, value)
+            if day >= first && day <= end {
+                total -= payment.signedAmount
+            }
+        }
+        value = addMonths(value, 1)
+    }
+    return total
+}

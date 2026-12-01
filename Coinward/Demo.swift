@@ -30,7 +30,7 @@ func isDemo() -> Bool {
 }
 
 /// The store of the app. In demo mode it lives in a fresh temporary folder with its own defaults and holds
-/// one demo profile, so real data is never read or written. With `-demoEmpty YES` it starts without any profile,
+/// the demo household as the personal space and a trip, so real data is never read or written. With `-demoEmpty YES` it starts without any profile,
 /// like a fresh install.
 @MainActor
 func launchStore() -> Store {
@@ -42,6 +42,7 @@ func launchStore() -> Store {
     guard !UserDefaults.standard.bool(forKey: "demoEmpty") else { return store }
     let profile = demoProfile(today: .now)
     store.save(profile)
+    store.save(demoTrip(today: .now, you: profile.members[0]))
     store.activeId = profile.id
     store.saveAccount(Account(name: "Sam Carter", username: "samcarter", stats: ["saved", "plusMonths", "streak", "yearLeft"]))
     return store
@@ -75,5 +76,19 @@ func demoProfile(today: Date) -> Profile {
         Cost(name: "Holiday flat", amount: 64_000, date: day(previous, 3), paidBy: you.id, between: [you.id, alex.id]),
         Cost(name: "Train tickets", amount: 12_800, date: day(previous, 4), paidBy: alex.id, between: [you.id, alex.id]),
     ]
-    return Profile(name: "Household", currency: "EUR", members: [you, alex], plans: [plan], payments: payments, costs: costs)
+    return Profile(name: "Household", currency: "EUR", members: [you, alex], plans: [plan], payments: payments, costs: costs, isPersonal: true)
+}
+
+/// A trip that started 5 days before `today` and ends 10 days after it, with a spending limit and shared costs.
+/// `you` is the member marked as you in the household, so the trip counts in the personal space.
+func demoTrip(today: Date, you: Member) -> Profile {
+    let now = isoDay(today)
+    let alex = Member(name: "Alex", color: "orange")
+    let kim = Member(name: "Kim", color: "green")
+    let costs = [
+        Cost(name: "Apartment", amount: 48_000, date: addDays(now, -5) ?? now, paidBy: you.id, between: [you.id, alex.id, kim.id]),
+        Cost(name: "Dinner", amount: 9_600, date: addDays(now, -3) ?? now, paidBy: alex.id, between: [you.id, alex.id, kim.id]),
+        Cost(name: "Museum", amount: 4_500, date: addDays(now, -1) ?? now, paidBy: kim.id, between: [you.id, alex.id, kim.id]),
+    ]
+    return Profile(name: "Lisbon", currency: "EUR", members: [you, alex, kim], costs: costs, expires: addDays(now, 10), starts: addDays(now, -5), limit: 90_000)
 }

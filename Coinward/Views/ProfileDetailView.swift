@@ -37,9 +37,19 @@ struct ProfileDetailView: View {
                 LabeledContent("Currency") {
                     Text(verbatim: profile.currency)
                 }
+                if let starts = profile.starts {
+                    LabeledContent("Starts on") {
+                        Text(verbatim: longDayName(starts))
+                    }
+                }
                 if let expires = profile.expires {
                     LabeledContent("Ends on") {
                         Text(verbatim: longDayName(expires))
+                    }
+                }
+                if let limit = profile.limit {
+                    LabeledContent("Spending limit") {
+                        Text(verbatim: formatCents(limit, currency: profile.currency))
                     }
                 }
                 if profile.id != store.active?.id {
@@ -160,6 +170,8 @@ struct ProfileDetailView: View {
                     copy.name = saved.name
                     copy.currency = saved.currency
                     copy.expires = saved.expires
+                    copy.starts = saved.starts
+                    copy.limit = saved.limit
                 }
                 if done {
                     changed += 1

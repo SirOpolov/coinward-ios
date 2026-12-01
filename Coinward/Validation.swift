@@ -69,6 +69,12 @@ func profileErrors(_ profile: Profile) -> [FormError] {
     if profile.members.contains(where: { isBlank($0.name) }) {
         errors.append(.memberWithoutName)
     }
+    if let starts = profile.starts, let expires = profile.expires, expires < starts {
+        errors.append(.endBeforeStart)
+    }
+    if (profile.limit ?? 0) < 0 {
+        errors.append(.badAmount)
+    }
     if profile.members.filter({ $0.isYou == true }).count > 1 {
         errors.append(.severalYou)
     }
