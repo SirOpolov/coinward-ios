@@ -51,9 +51,14 @@ func decodeAccount(_ data: Data) throws -> Account {
     try JSONDecoder().decode(Account.self, from: data)
 }
 
-/// Profiles sorted by name, ignoring case.
+/// Profiles with the personal space first, then sorted by name, ignoring case.
 func sortedProfiles(_ profiles: [Profile]) -> [Profile] {
-    profiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    profiles.sorted {
+        if ($0.isPersonal == true) != ($1.isPersonal == true) {
+            return $0.isPersonal == true
+        }
+        return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+    }
 }
 
 /// App state on top of a `ProfileStorage`: the profiles, the account, the active profile in `UserDefaults` and
@@ -92,6 +97,11 @@ final class Store {
         profiles.first { $0.id == activeId } ?? profiles.first
     }
 
+    /// The personal space of the account.
+    var personal: Profile? {
+        profiles.first { $0.isPersonal == true }
+    }
+
     /// The profile with this id.
     func profile(_ id: UUID) -> Profile? {
         profiles.first { $0.id == id }
@@ -109,6 +119,7 @@ final class Store {
         } else if !result.cleared.isEmpty {
             error = tr("Payment details in \(result.cleared.joined(separator: ", ")) could not be opened on this iPhone and were removed. Enter them again. A copy of the old file was kept.")
         }
+        keepOnePersonal(preferred: activeId)
     }
 
     /// Saves the profile with a fresh `updatedAt` and puts it into `profiles`. Records that changed since the stored
@@ -135,10 +146,23 @@ final class Store {
         return save(copy)
     }
 
-    /// Sets a new expiry day of a profile, nil keeps it open for good. Works on locked profiles too.
+    /// Sets a new expiry day of a profile, nil keeps it open for good. Works on locked profiles too. The personal
+    /// space never ends, so it always stays open.
     func unlock(_ id: UUID, until day: String?) {
         guard var copy = profile(id) else { return }
-        copy.expires = day
+        copy.expires = copy.isPersonal == true ? nil : day
+        save(copy)
+    }
+
+    /// Makes this profile the personal space: it loses its end date and the old personal space becomes a normal one.
+    func makePersonal(_ id: UUID) {
+        guard var copy = profile(id), copy.isPersonal != true else { return }
+        if var old = personal {
+            old.isPersonal = nil
+            save(old)
+        }
+        copy.isPersonal = true
+        copy.expires = nil
         save(copy)
     }
 
@@ -147,6 +171,7 @@ final class Store {
     /// overwritten.
     @discardableResult
     func restore(_ incoming: [Profile]) -> MergeSummary {
+        let before = personal?.id
         var summary = merge(profiles, incoming)
         let broken = summary.added.filter { storage.contains($0.id) }
         summary.added.removeAll { item in broken.contains { $0.id == item.id } }
@@ -154,6 +179,7 @@ final class Store {
         for profile in summary.added + summary.updated {
             write(profile)
         }
+        keepOnePersonal(preferred: before)
         return summary
     }
 
@@ -171,8 +197,13 @@ final class Store {
         return true
     }
 
-    /// Removes the profile and selects another profile when it was the active one.
+    /// Removes the profile and selects another profile when it was the active one. The personal space is never
+    /// removed, which sets `error`.
     func delete(_ id: UUID) {
+        guard profile(id)?.isPersonal != true else {
+            error = tr("Your personal space can't be deleted.")
+            return
+        }
         do {
             try storage.delete(id)
         } catch {
@@ -185,14 +216,22 @@ final class Store {
         }
     }
 
-    /// Creates, saves and selects a profile with one member marked as "You".
+    /// Creates, saves and selects a profile with one member marked as "You". The first profile is the personal space.
     @discardableResult
     func create(name: String, currency: String) -> Profile {
         let member = Member(name: tr("You"), color: nextColor([]), isYou: true)
         let profile = Profile(name: name, currency: currency, members: [member])
         save(profile)
+        keepOnePersonal(preferred: profile.id)
         activeId = profile.id
         return self.profile(profile.id) ?? profile
+    }
+
+    /// Saves the profiles that must change so exactly one is the personal space.
+    private func keepOnePersonal(preferred: UUID?) {
+        for profile in ensurePersonal(profiles, preferred: preferred) {
+            save(profile)
+        }
     }
 
     @discardableResult

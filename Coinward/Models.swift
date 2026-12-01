@@ -17,9 +17,11 @@ struct Profile: Codable, Identifiable, Hashable {
     var version = profileVersion
     /// Records removed from the profile, so a merge with an older copy does not bring them back.
     var deletions: [Deletion]?
+    /// True for the one personal space of the account: it never ends and cannot be deleted. Nil for every other.
+    var isPersonal: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions
+        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal
     }
 }
 
@@ -54,6 +56,7 @@ extension Profile {
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date(timeIntervalSince1970: 0)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         deletions = try container.decodeIfPresent([Deletion].self, forKey: .deletions)
+        isPersonal = try container.decodeIfPresent(Bool.self, forKey: .isPersonal)
     }
 }
 
@@ -493,4 +496,26 @@ func mergeProfile(_ local: Profile, _ incoming: Profile) -> Profile {
     result.deletions = all.isEmpty ? nil : all
     result.version = profileVersion
     return result
+}
+
+/// The profiles that must change so exactly one of them is the personal space, which never ends. A marked profile
+/// stays personal, `preferred` first when several are marked. Without any, `preferred` becomes personal, or the
+/// first profile without an end date. Empty when nothing changes.
+func ensurePersonal(_ profiles: [Profile], preferred: UUID?) -> [Profile] {
+    guard !profiles.isEmpty else { return [] }
+    let marked = profiles.filter { $0.isPersonal == true }
+    let open = profiles.filter { $0.expires == nil }
+    let keep = marked.first { $0.id == preferred } ?? marked.first ?? open.first { $0.id == preferred } ?? open.first ?? profiles.first { $0.id == preferred } ?? profiles[0]
+    var changed: [Profile] = []
+    for var profile in profiles {
+        let personal = profile.id == keep.id
+        if profile.isPersonal != (personal ? true : nil) || (personal && profile.expires != nil) {
+            profile.isPersonal = personal ? true : nil
+            if personal {
+                profile.expires = nil
+            }
+            changed.append(profile)
+        }
+    }
+    return changed
 }

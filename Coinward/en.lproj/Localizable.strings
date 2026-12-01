@@ -401,3 +401,6 @@
 "Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run." = "Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run.";
 "your account" = "your account";
 "Payment details in %@ could not be opened on this iPhone and were removed. Enter them again. A copy of the old file was kept." = "Payment details in %@ could not be opened on this iPhone and were removed. Enter them again. A copy of the old file was kept.";
+"Make Personal" = "Make Personal";
+"Your personal space can't be deleted." = "Your personal space can't be deleted.";
+"Your personal space never ends and can't be deleted." = "Your personal space never ends and can't be deleted.";
