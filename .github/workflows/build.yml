@@ -15,7 +15,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  test:
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
@@ -24,13 +25,21 @@ jobs:
           brew install xcodegen
           xcodegen generate
       - name: Unit tests
-        if: ${{ !(startsWith(github.ref, 'refs/tags/v') || inputs.screenshots) }}
         run: xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -only-testing:CoinwardTests
-      - name: Unit and screenshot tests
-        if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots }}
-        run: xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+
+  screenshots:
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots }}
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Screenshot tests
+        run: xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -only-testing:CoinwardUITests -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
       - name: Export screenshots
-        if: ${{ always() && (startsWith(github.ref, 'refs/tags/v') || inputs.screenshots) }}
+        if: always()
         run: |
           mkdir -p raw screenshots
           xcrun xcresulttool export attachments --path TestResults.xcresult --output-path raw || true
@@ -47,26 +56,32 @@ jobs:
           PY
           ls screenshots
       - uses: actions/upload-artifact@v7
-        if: ${{ always() && (startsWith(github.ref, 'refs/tags/v') || inputs.screenshots) }}
+        if: always()
         with:
           name: screenshots
           path: screenshots
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
       - name: Build
-        if: startsWith(github.ref, 'refs/tags/v')
         run: xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package IPA
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
           zip -r Coinward.ipa Payload
       - uses: actions/upload-artifact@v7
-        if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: Coinward
           path: Coinward.ipa
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" Coinward.ipa --title "Coinward $GITHUB_REF_NAME" --generate-notes
