@@ -66,6 +66,7 @@ struct OverviewView: View {
                 .listRowBackground(BrandBackground())
                 Section {
                     StatGrid(totals: ring, currency: profile.currency)
+                        .padding(4)
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -95,6 +96,7 @@ struct OverviewView: View {
                             scope = "month"
                         }
                     }
+                    .padding(4)
                 } header: {
                     Text(verbatim: String(selectedYear))
                 }

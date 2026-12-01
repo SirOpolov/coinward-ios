@@ -98,13 +98,16 @@ final class Store {
     }
 
     /// Reads every profile and the account. What cannot be read is reported in `error` and left in the storage
-    /// unchanged, so it is never overwritten: saving only writes the profiles that loaded.
+    /// unchanged, so it is never overwritten: saving only writes the profiles that loaded. Sealed details that cannot
+    /// be opened any more are cleared and reported too.
     func load() {
         let result = storage.load()
         profiles = sortedProfiles(result.profiles)
         account = result.account ?? Account()
         if !result.broken.isEmpty {
             error = tr("Could not read \(result.broken.joined(separator: ", ")). The file was left unchanged.")
+        } else if !result.cleared.isEmpty {
+            error = tr("Payment details in \(result.cleared.joined(separator: ", ")) could not be opened on this iPhone and were removed. Enter them again. A copy of the old file was kept.")
         }
     }
 

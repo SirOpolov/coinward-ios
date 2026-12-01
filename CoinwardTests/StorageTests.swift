@@ -79,6 +79,24 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(FileStorage(directory: directory, key: key).load().profiles, [profile])
     }
 
+    func testDetailsSealedWithAnotherKeyAreClearedAndTheOldFileKept() throws {
+        let profile = profileWithIBAN()
+        try FileStorage(directory: directory, key: key).save(profile)
+        let result = FileStorage(directory: directory, key: SymmetricKey(size: .bits256)).load()
+        XCTAssertEqual(result.broken, [])
+        XCTAssertEqual(result.cleared, ["Home"])
+        XCTAssertEqual(result.profiles.first?.members[0].methods?[0].value, "")
+        XCTAssertEqual(result.profiles.first?.members[0].name, "Anna")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appending(path: "profile-\(profile.id.uuidString).sealed").path(percentEncoded: false)))
+    }
+
+    func testAccountWithoutItsKeyIsNeverOverwritten() throws {
+        let account = Account(name: "Sam", email: "sam@example.com")
+        try FileStorage(directory: directory, key: key).saveAccount(account)
+        XCTAssertThrowsError(try FileStorage(directory: directory, key: nil).saveAccount(Account(name: "Other")))
+        XCTAssertEqual(FileStorage(directory: directory, key: key).load().account, account)
+    }
+
     func testOldFilesAreMigratedAndNewerFilesRefused() throws {
         let old = try decodeProfile(Data("{\"id\": \"\(UUID().uuidString)\", \"name\": \"Old\"}".utf8))
         XCTAssertEqual(old.version, profileVersion)
