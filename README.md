@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Coinward/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="128" height="128" alt="Coinward app icon">
+</p>
+
 <h1 align="center">coinward</h1>
 
 <p align="center">
