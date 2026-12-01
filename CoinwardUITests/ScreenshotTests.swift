@@ -10,16 +10,18 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testLight() {
-        walk(theme: "1", suffix: "light")
+        XCUIDevice.shared.appearance = .light
+        walk(suffix: "light")
     }
 
     func testDark() {
-        walk(theme: "2", suffix: "dark")
+        XCUIDevice.shared.appearance = .dark
+        walk(suffix: "dark")
     }
 
-    private func walk(theme: String, suffix: String) {
+    private func walk(suffix: String) {
         app = XCUIApplication()
-        app.launchArguments = ["-demo", "YES", "-theme", theme, "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
+        app.launchArguments = ["-demo", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
         app.launch()
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
         tab("Overview")
@@ -37,17 +39,16 @@ final class ScreenshotTests: XCTestCase {
         }
         tab("Plans")
         snap("05-plans-\(suffix)")
-        if tap(app.buttons["Living costs"].firstMatch) || tap(app.staticTexts["Living costs"].firstMatch) {
-            snap("06-plan-detail-\(suffix)")
-            back()
+        if tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rent'")).firstMatch) {
+            hideKeyboard()
+            snap("06-plan-item-\(suffix)")
+            tap(app.buttons["Cancel"].firstMatch)
         }
-        if tap(app.buttons["Add"].firstMatch), tap(app.buttons["New Plan"].firstMatch) {
+        if tap(app.buttons["Add Fixed Cost"].firstMatch) {
             sleep(1)
+            snap("07b-plan-form-keyboard-\(suffix)")
+            hideKeyboard()
             snap("07-plan-form-\(suffix)")
-            if tap(app.textFields.firstMatch) {
-                snap("07b-plan-form-keyboard-\(suffix)")
-                hideKeyboard()
-            }
             tap(app.buttons["Cancel"].firstMatch)
         }
         tab("Expense")

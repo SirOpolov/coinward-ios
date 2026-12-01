@@ -103,6 +103,11 @@ func planErrors(_ plan: Plan) -> [FormError] {
     return errors
 }
 
+/// The problems of a plan item: a name, an amount above zero, valid months and an end that is not before the start.
+func itemErrors(_ item: PlanItem) -> [FormError] {
+    entryErrors(item.entry) + planErrors(item.plan).filter { $0 == .badMonth || $0 == .endBeforeStart }
+}
+
 /// The problems of a plan entry: a name and an amount above zero.
 func entryErrors(_ entry: Entry) -> [FormError] {
     var errors: [FormError] = []

@@ -97,6 +97,51 @@ extension Plan {
     }
 }
 
+/// One plan entry with the months it runs: what the Plans tab lists and edits as one item. It is stored as a plan
+/// with this single entry, so older files with several entries per plan keep working.
+struct PlanItem: Identifiable, Equatable {
+    var entry = Entry()
+    var startMonth = ""
+    var endMonth: String?
+
+    var id: UUID { entry.id }
+
+    /// The plan that stores the item: named after the entry, with the item's months and only this entry.
+    var plan: Plan {
+        Plan(name: entry.name, startMonth: startMonth, endMonth: endMonth, entries: [entry])
+    }
+}
+
+/// Every entry of every plan as an item with the months of its plan, in plan and entry order.
+func planItems(_ profile: Profile) -> [PlanItem] {
+    profile.plans.flatMap { plan in
+        plan.entries.map { PlanItem(entry: $0, startMonth: plan.startMonth, endMonth: plan.endMonth) }
+    }
+}
+
+/// Saves an item. An item that is the only entry of its plan updates that plan, an entry of a plan with several
+/// entries moves into a plan of its own so its months can differ, and a new item gets a new plan.
+func saveItem(_ item: PlanItem, in profile: inout Profile) {
+    if let index = profile.plans.firstIndex(where: { $0.entries.contains { $0.id == item.id } }) {
+        if profile.plans[index].entries.count == 1 {
+            var plan = item.plan
+            plan.id = profile.plans[index].id
+            profile.plans[index] = plan
+            return
+        }
+        profile.plans[index].entries.removeAll { $0.id == item.id }
+    }
+    profile.plans.append(item.plan)
+}
+
+/// Removes an item, and its plan when no entry is left in it.
+func removeItem(_ id: UUID, from profile: inout Profile) {
+    for index in profile.plans.indices {
+        profile.plans[index].entries.removeAll { $0.id == id }
+    }
+    profile.plans.removeAll { $0.entries.isEmpty }
+}
+
 /// One line of a plan with its monthly amount in cents.
 struct Entry: Codable, Identifiable, Hashable {
     var id = UUID()
