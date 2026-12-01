@@ -378,3 +378,5 @@
 "Costs and transfers with %@: %lld." = "Costs and transfers with %@: %lld.";
 "Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone." = "Costs they paid and transfers with them are deleted, their share is taken out of the other costs. Balances change. This cannot be undone.";
 "You stay in the profile. To remove yourself, delete the profile." = "You stay in the profile. To remove yourself, delete the profile.";
+"Nothing added in %@." = "Nothing added in %@.";
+"Shows this month" = "Shows this month";
