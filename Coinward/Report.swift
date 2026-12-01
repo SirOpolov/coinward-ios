@@ -279,7 +279,10 @@ struct ExportSheet<Report: View>: View {
                         .resizable()
                         .scaledToFit()
                         .clipShape(.rect(cornerRadius: 8))
-                        .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 8)
+                                .strokeBorder(.separator)
+                        }
                         .padding()
                         .accessibilityLabel(Text("Preview of \(name)"))
                 } else if done {
