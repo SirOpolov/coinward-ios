@@ -33,7 +33,7 @@ struct MonthView: View {
             if !fixed.isEmpty {
                 Section {
                     ForEach(fixed) { entry in
-                        EntryRow(entry: entry, currency: profile.currency, showsKind: false)
+                        EntryRow(entry: entry, currency: profile.currency, signed: true)
                     }
                 } header: {
                     HStack {
@@ -108,7 +108,7 @@ struct MonthView: View {
                 }
             }
         }
-        .navigationTitle(tr("Payments of \(monthName(value))"))
+        .navigationTitle(monthName(value))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
