@@ -164,3 +164,13 @@ func typedAmount(_ text: String, separator: String = appLocale().decimalSeparato
     }
     return decimal ? whole + separator + fraction : whole
 }
+
+/// How a user is shown. You are the registered user once the account has a username: "Name [username]", with the
+/// username as name while yours is empty or still the default "You". Every other user is local and shows its name.
+func memberTitle(_ member: Member, username: String?) -> String {
+    let account = (username ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard member.isYou == true, !account.isEmpty else { return member.name }
+    let name = member.name.trimmingCharacters(in: .whitespacesAndNewlines)
+    let shown = name.isEmpty || name == "You" || name == tr("You") ? account : name
+    return "\(shown) [\(account)]"
+}
