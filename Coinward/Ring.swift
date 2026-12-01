@@ -204,20 +204,21 @@ struct RingView: View {
     }
 }
 
-/// The colours of a ring with their names, only for the parts that are not zero.
+/// The colours of a ring with their names in a fixed grid of two columns. Parts that are zero are dimmed, never
+/// left out, so the legend and the ring above it keep their place when the month changes.
 struct RingLegend: View {
     let geometry: RingGeometry
 
     var body: some View {
-        let kinds = RingSegment.Kind.allCases.filter { kind in
-            geometry.segments.contains { $0.kind == kind }
-        }
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) {
-                items(kinds)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                items(kinds)
+        let kinds = RingSegment.Kind.allCases
+        Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
+            ForEach(0..<(kinds.count + 1) / 2, id: \.self) { row in
+                GridRow {
+                    item(kinds[row * 2])
+                    if row * 2 + 1 < kinds.count {
+                        item(kinds[row * 2 + 1])
+                    }
+                }
             }
         }
         .font(.caption)
@@ -225,14 +226,15 @@ struct RingLegend: View {
         .accessibilityHidden(true)
     }
 
-    private func items(_ kinds: [RingSegment.Kind]) -> some View {
-        ForEach(kinds, id: \.self) { kind in
-            HStack(spacing: 5) {
-                Circle()
-                    .fill(ringColor(kind))
-                    .frame(width: 8, height: 8)
-                Text(verbatim: ringName(kind))
-            }
+    private func item(_ kind: RingSegment.Kind) -> some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(ringColor(kind))
+                .frame(width: 8, height: 8)
+            Text(verbatim: ringName(kind))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
+        .opacity(geometry.segments.contains { $0.kind == kind } ? 1 : 0.35)
     }
 }

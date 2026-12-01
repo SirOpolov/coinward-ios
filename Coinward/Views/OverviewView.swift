@@ -58,17 +58,14 @@ struct OverviewView: View {
                 Section {
                     VStack(spacing: 14) {
                         RingView(totals: ring, currency: profile.currency, title: isYear ? String(selectedYear) : monthName(selected))
-                        if geometry.isEmpty {
-                            Text("Add an income, a plan or an expense to fill the ring.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                        } else {
-                            RingLegend(geometry: geometry)
-                        }
+                        RingLegend(geometry: geometry)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
+                } footer: {
+                    if geometry.isEmpty {
+                        Text("Add an income, a plan or an expense to fill the ring.")
+                    }
                 }
                 .listRowBackground(Color.card)
                 Section {
