@@ -30,16 +30,16 @@ final class RingTests: XCTestCase {
 
     func testNegativeAmountsCountAsZero() {
         XCTAssertTrue(ringGeometry(RingTotals(income: -100, carryIn: -5, overspendIn: -1, spent: -20, saved: -3)).isEmpty)
-        assertSegments(ringGeometry(RingTotals(income: 1000, spent: -500)).segments, [(.left, 0, 1)])
+        assertSegments(ringGeometry(RingTotals(income: 1000, spent: -500)).segments, [(.money, 0, 1)])
     }
 
     func testOnlyIncomeIsAllLeft() {
-        assertSegments(ringGeometry(RingTotals(income: 250_000)).segments, [(.left, 0, 1)])
+        assertSegments(ringGeometry(RingTotals(income: 250_000)).segments, [(.money, 0, 1)])
     }
 
     func testMonthWithLeftOver() {
         let geometry = ringGeometry(RingTotals(income: 1000, spent: 300, saved: 200))
-        assertSegments(geometry.segments, [(.spent, 0, 0.3), (.saved, 0.3, 0.5), (.left, 0.5, 1)])
+        assertSegments(geometry.segments, [(.spent, 0, 0.3), (.saved, 0.3, 0.5), (.money, 0.5, 1)])
     }
 
     func testUserExample() {
@@ -50,12 +50,12 @@ final class RingTests: XCTestCase {
 
     func testCarryInCountsAsMoneyAvailable() {
         let geometry = ringGeometry(RingTotals(income: 800, carryIn: 200, spent: 500))
-        assertSegments(geometry.segments, [(.spent, 0, 0.5), (.left, 0.5, 1)])
+        assertSegments(geometry.segments, [(.spent, 0, 0.5), (.money, 0.5, 1)])
     }
 
     func testOverspendCarriedInComesFirst() {
         let geometry = ringGeometry(RingTotals(income: 1000, overspendIn: 200, spent: 300))
-        assertSegments(geometry.segments, [(.overspendIn, 0, 0.2), (.spent, 0.2, 0.5), (.left, 0.5, 1)])
+        assertSegments(geometry.segments, [(.overspendIn, 0, 0.2), (.spent, 0.2, 0.5), (.money, 0.5, 1)])
     }
 
     func testExactlyUsedUpHasNoLeft() {
@@ -81,17 +81,17 @@ final class RingTests: XCTestCase {
 
     func testZeroIncomeWithCarryOnly() {
         let geometry = ringGeometry(RingTotals(carryIn: 300, spent: 100))
-        assertSegments(geometry.segments, [(.spent, 0, 1.0 / 3.0), (.carried, 1.0 / 3.0, 1)])
+        assertSegments(geometry.segments, [(.spent, 0, 1.0 / 3.0), (.money, 1.0 / 3.0, 1)])
     }
 
-    func testCarriedMoneyIsGreyAndNewMoneyGreen() {
-        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000)).segments, [(.carried, 0, 0.8), (.left, 0.8, 1)])
-        assertSegments(ringGeometry(RingTotals(income: 750, carryIn: 2500)).segments, [(.carried, 0, 2500.0 / 3250), (.left, 2500.0 / 3250, 1)])
+    func testCarriedAndNewMoneyAreOneMoneyArc() {
+        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000)).segments, [(.money, 0, 1)])
+        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000, spent: 1000)).segments, [(.spent, 0, 0.4), (.money, 0.4, 1)])
     }
 
-    func testSpendingUsesCarriedMoneyFirst() {
-        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000, spent: 1000)).segments, [(.spent, 0, 0.4), (.carried, 0.4, 0.8), (.left, 0.8, 1)])
-        assertSegments(ringGeometry(RingTotals(income: 500, carryIn: 2000, spent: 2200)).segments, [(.spent, 0, 0.88), (.left, 0.88, 1)])
+    func testFixedCostsComeBeforeExpenses() {
+        let geometry = ringGeometry(RingTotals(income: 1000, overspendIn: 100, fixed: 400, spent: 200, saved: 100))
+        assertSegments(geometry.segments, [(.overspendIn, 0, 0.1), (.fixed, 0.1, 0.5), (.spent, 0.5, 0.7), (.saved, 0.7, 0.8), (.money, 0.8, 1)])
     }
 
     func testMissingKindsCollapseWhereTheyWouldStart() {
@@ -100,7 +100,7 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(ringArc(geometry, .overspendIn), RingSegment(kind: .overspendIn, start: 0, end: 0))
         XCTAssertEqual(ringArc(geometry, .saved), RingSegment(kind: .saved, start: 0.3, end: 0.3))
         XCTAssertEqual(ringArc(geometry, .overspent), RingSegment(kind: .overspent, start: 1, end: 1))
-        XCTAssertEqual(ringArc(RingGeometry(), .left), RingSegment(kind: .left, start: 0, end: 0))
+        XCTAssertEqual(ringArc(RingGeometry(), .money), RingSegment(kind: .money, start: 0, end: 0))
     }
 
     func testSegmentsAreContiguousAndFillTheCircle() {
@@ -123,21 +123,22 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(lengths[.overspendIn] ?? 0, 0.1, accuracy: 1e-9)
         XCTAssertEqual(lengths[.spent] ?? 0, 0.3, accuracy: 1e-9)
         XCTAssertEqual(lengths[.saved] ?? 0, 0.2, accuracy: 1e-9)
-        XCTAssertEqual(lengths[.left] ?? 0, Double(totals.left) / 5000, accuracy: 1e-9)
+        XCTAssertEqual(lengths[.money] ?? 0, Double(totals.left) / 5000, accuracy: 1e-9)
         XCTAssertNil(lengths[.overspent])
     }
 
-    func testRingTotalsMergeFixedCostsAndExpenses() {
+    func testRingTotalsKeepFixedCostsAndExpensesApart() {
         let month = MonthTotals(month: "2026-03", income: 1000, fixed: 400, saving: 100, spent: 300, carryIn: 50, overspendIn: 20)
         let ring = RingTotals(month)
-        XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, spent: 700, saved: 100))
+        XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, fixed: 400, spent: 300, saved: 100))
         XCTAssertEqual(ring.left, month.left)
 
         let profile = Profile(name: "Test", members: [Member(name: "Anna", income: 1000)], plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(kind: .spending, amount: 100)])], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
         let totals = year(profile, 2026)
         let yearRing = RingTotals(totals)
         XCTAssertEqual(yearRing.income, totals.income)
-        XCTAssertEqual(yearRing.spent, totals.fixed + totals.spent)
+        XCTAssertEqual(yearRing.fixed, totals.fixed)
+        XCTAssertEqual(yearRing.spent, totals.spent)
         XCTAssertEqual(yearRing.saved, totals.saving)
         XCTAssertEqual(yearRing.overspendIn, 500)
         XCTAssertEqual(yearRing.carryIn, 0)

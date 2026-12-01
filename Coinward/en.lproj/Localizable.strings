@@ -298,7 +298,6 @@
 "Shows this month above" = "Shows this month above";
 "Spending" = "Spending";
 "Year" = "Year";
-"spending %@" = "spending %@";
 "%lld months" = "%lld months";
 "1 month" = "1 month";
 "About" = "About";
@@ -365,7 +364,6 @@
 "Only in %@" = "Only in %@";
 "Every Month" = "Every Month";
 "Remove it only from %@ or from every month it is due in." = "Remove it only from %@ or from every month it is due in.";
-"New money" = "New money";
 "Plan your money month by month." = "Plan your money month by month.";
 "Your data is stored on this iPhone." = "Your data is stored on this iPhone.";
 "Add Recurring Payment" = "Add Recurring Payment";
@@ -416,3 +414,7 @@
 "Go to %@" = "Go to %@";
 "Planned" = "Planned";
 "Recurring payments count on their day, every month or every few months." = "Recurring payments count on their day, every month or every few months.";
+"Money" = "Money";
+"Expenses" = "Expenses";
+"fixed costs %@" = "fixed costs %@";
+"expenses %@" = "expenses %@";

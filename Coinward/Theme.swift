@@ -90,6 +90,7 @@ let moneyShades: [(name: String, fill: Shade, text: Shade)] = [
     ("overspend", Shade(light: "#E5484D", dark: "#FF6369"), Shade(light: "#C2272D", dark: "#FF8A8F")),
     ("carry", Shade(light: "#3B82F6", dark: "#5EA0FF"), Shade(light: "#1D5FD0", dark: "#7FB3FF")),
     ("warning", Shade(light: "#C2620A", dark: "#FFA552"), Shade(light: "#A34F00", dark: "#FFB870")),
+    ("fixed", Shade(light: "#8F6200", dark: "#A87412"), Shade(light: "#6B4A00", dark: "#D9A441")),
 ]
 
 /// The shades of a money colour by name.
@@ -101,6 +102,7 @@ func money(_ name: String) -> (fill: Shade, text: Shade) {
 extension Color {
     static let income = money("income").fill.color
     static let spending = money("spending").fill.color
+    static let fixedCost = money("fixed").fill.color
     static let saving = money("saving").fill.color
     static let leftOver = money("left").fill.color
     static let overspend = money("overspend").fill.color
@@ -110,6 +112,7 @@ extension Color {
     static let carriedOverspend = Shade(light: "#F2A9AB", dark: "#8E3236").color
     static let incomeText = money("income").text.color
     static let spendingText = money("spending").text.color
+    static let fixedCostText = money("fixed").text.color
     static let savingText = money("saving").text.color
     static let leftText = money("left").text.color
     static let overspendText = money("overspend").text.color
