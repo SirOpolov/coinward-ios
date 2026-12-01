@@ -48,13 +48,23 @@ struct PlanDetailView: View {
                         }
                     }
                 }
-                LabeledContent {
-                    Text(verbatim: formatCents(net, currency: profile.currency))
-                        .foregroundStyle(net < 0 ? Color.overspendText : Color.primary)
-                        .monospacedDigit()
-                        .bold()
-                } label: {
-                    Label("Left per month", systemImage: "equal.circle")
+                if planTotal(plan, .income) > 0 {
+                    LabeledContent {
+                        Text(verbatim: formatCents(net, currency: profile.currency))
+                            .foregroundStyle(net < 0 ? Color.overspendText : Color.primary)
+                            .monospacedDigit()
+                            .bold()
+                    } label: {
+                        Label("Left per month", systemImage: "equal.circle")
+                    }
+                } else {
+                    LabeledContent {
+                        Text(verbatim: formatCents(-net, currency: profile.currency))
+                            .monospacedDigit()
+                            .bold()
+                    } label: {
+                        Label("Out per month", systemImage: "equal.circle")
+                    }
                 }
             } header: {
                 Text("Per month")
