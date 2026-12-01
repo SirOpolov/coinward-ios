@@ -72,6 +72,24 @@ struct MonthView: View {
                         }
                         .tint(Color.primary)
                         .disabled(readOnly)
+                        .confirmationDialog("Delete this payment?", isPresented: isShowing($deleting, payment.id), titleVisibility: .visible) {
+                            if payment.every != nil {
+                                Button("Only in \(monthName(value))", role: .destructive) {
+                                    skip(payment, from: profile)
+                                }
+                                Button("Every Month", role: .destructive) {
+                                    remove(payment, from: profile)
+                                }
+                            } else {
+                                Button("Delete Payment", role: .destructive) {
+                                    remove(payment, from: profile)
+                                }
+                            }
+                        } message: {
+                            if payment.every != nil {
+                                Text("Remove it only from \(monthName(value)) or from every month it is due in.")
+                            }
+                        }
                         .swipeActions {
                             if !readOnly {
                                 Button {
@@ -136,24 +154,6 @@ struct MonthView: View {
                 remove(payment, from: profile)
             } onSkip: {
                 skip(payment, from: profile)
-            }
-        }
-        .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { payment in
-            if payment.every != nil {
-                Button("Only in \(monthName(value))", role: .destructive) {
-                    skip(payment, from: profile)
-                }
-                Button("Every Month", role: .destructive) {
-                    remove(payment, from: profile)
-                }
-            } else {
-                Button("Delete Payment", role: .destructive) {
-                    remove(payment, from: profile)
-                }
-            }
-        } message: { payment in
-            if payment.every != nil {
-                Text("Remove it only from \(monthName(value)) or from every month it is due in.")
             }
         }
         .sensoryFeedback(.success, trigger: changed)

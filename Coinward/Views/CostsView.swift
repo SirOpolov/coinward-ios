@@ -85,6 +85,13 @@ struct CostsView: View {
                             }
                             .tint(Color.primary)
                             .disabled(readOnly)
+                            .confirmationDialog("Delete this cost?", isPresented: isShowing($deleting, cost.id), titleVisibility: .visible) {
+                                Button("Delete Cost", role: .destructive) {
+                                    remove(cost)
+                                }
+                            } message: {
+                                Text("The balances are worked out again without it.")
+                            }
                             .swipeActions {
                                 if !readOnly {
                                     Button {
@@ -191,22 +198,6 @@ struct CostsView: View {
             .sheet(isPresented: $settling) {
                 SettleView(profileId: profile.id)
             }
-            .confirmationDialog("Delete this cost?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { cost in
-                Button("Delete Cost", role: .destructive) {
-                    remove(cost)
-                }
-            } message: { _ in
-                Text("The balances are worked out again without it.")
-            }
-            .confirmationDialog("Remove this member?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { item in
-                Button("Remove \(item.name)", role: .destructive) {
-                    if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
-                        changed += 1
-                    }
-                }
-            } message: { item in
-                Text(verbatim: removeWarning(item, profile))
-            }
             .sensoryFeedback(.success, trigger: changed)
         }
     }
@@ -223,6 +214,15 @@ struct CostsView: View {
                 }
                 .tint(Color.primary)
                 .disabled(readOnly)
+                .confirmationDialog("Remove this member?", isPresented: isShowing($removing, item.id), titleVisibility: .visible) {
+                    Button("Remove \(item.name)", role: .destructive) {
+                        if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
+                            changed += 1
+                        }
+                    }
+                } message: {
+                    Text(verbatim: removeWarning(item, profile))
+                }
                 .swipeActions {
                     if removable {
                         Button {

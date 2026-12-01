@@ -14,6 +14,13 @@ struct ProfilesView: View {
                 NavigationLink(value: SettingsRoute.profile(profile.id)) {
                     ProfileRow(profile: profile, isActive: active)
                 }
+                .confirmationDialog("Delete this space?", isPresented: isShowing($deleting, profile.id), titleVisibility: .visible) {
+                    Button("Delete \(profile.name)", role: .destructive) {
+                        store.delete(profile.id)
+                    }
+                } message: {
+                    Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
+                }
                 .swipeActions(edge: .leading) {
                     if !active {
                         Button {
@@ -63,13 +70,6 @@ struct ProfilesView: View {
         }
         .sheet(isPresented: $adding) {
             AddProfileView()
-        }
-        .confirmationDialog("Delete this space?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { profile in
-            Button("Delete \(profile.name)", role: .destructive) {
-                store.delete(profile.id)
-            }
-        } message: { _ in
-            Text("Its members, plans and payments are deleted from this iPhone. This cannot be undone.")
         }
         .sensoryFeedback(.selection, trigger: switched)
     }

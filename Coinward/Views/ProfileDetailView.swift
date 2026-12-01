@@ -85,6 +85,15 @@ struct ProfileDetailView: View {
                     }
                     .tint(Color.primary)
                     .disabled(readOnly)
+                    .confirmationDialog("Remove this member?", isPresented: isShowing($removing, item.id), titleVisibility: .visible) {
+                        Button("Remove \(item.name)", role: .destructive) {
+                            if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
+                                changed += 1
+                            }
+                        }
+                    } message: {
+                        Text(verbatim: removeWarning(item, profile))
+                    }
                     .swipeActions {
                         if removable {
                             Button {
@@ -178,15 +187,6 @@ struct ProfileDetailView: View {
                     changed += 1
                 }
             }
-        }
-        .confirmationDialog("Remove this member?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { item in
-            Button("Remove \(item.name)", role: .destructive) {
-                if store.update(profile.id, { removeMember(item.id, from: &$0) }) {
-                    changed += 1
-                }
-            }
-        } message: { item in
-            Text(verbatim: removeWarning(item, profile))
         }
         .confirmationDialog("Delete this space?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete \(profile.name)", role: .destructive) {

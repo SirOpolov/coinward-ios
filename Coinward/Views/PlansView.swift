@@ -40,6 +40,15 @@ struct PlansView: View {
                             }
                             .tint(Color.primary)
                             .disabled(readOnly)
+                            .confirmationDialog("Delete this entry?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
+                                Button("Delete \(item.entry.name)", role: .destructive) {
+                                    if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
+                                        changed += 1
+                                    }
+                                }
+                            } message: {
+                                Text("It is removed from every month it runs in.")
+                            }
                             .swipeActions {
                                 if !readOnly {
                                     Button {
@@ -94,6 +103,13 @@ struct PlansView: View {
                         }
                         .tint(Color.primary)
                         .disabled(readOnly)
+                        .confirmationDialog("Delete this payment?", isPresented: isShowing($deletingPayment, item.id), titleVisibility: .visible) {
+                            Button("Delete Payment", role: .destructive) {
+                                store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
+                            }
+                        } message: {
+                            Text("It is removed from every month it is due in.")
+                        }
                         .swipeActions {
                             if !readOnly {
                                 Button {
@@ -139,22 +155,6 @@ struct PlansView: View {
                 } onDelete: {
                     store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
                 }
-            }
-            .confirmationDialog("Delete this entry?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible, presenting: deleting) { item in
-                Button("Delete \(item.entry.name)", role: .destructive) {
-                    if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
-                        changed += 1
-                    }
-                }
-            } message: { _ in
-                Text("It is removed from every month it runs in.")
-            }
-            .confirmationDialog("Delete this payment?", isPresented: Binding(get: { deletingPayment != nil }, set: { if !$0 { deletingPayment = nil } }), titleVisibility: .visible, presenting: deletingPayment) { item in
-                Button("Delete Payment", role: .destructive) {
-                    store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
-                }
-            } message: { _ in
-                Text("It is removed from every month it is due in.")
             }
             .sensoryFeedback(.success, trigger: changed)
         }
