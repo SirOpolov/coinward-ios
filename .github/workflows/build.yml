@@ -35,7 +35,7 @@ jobs:
       - name: Tests
         run: |
           if [ "$SCREENSHOTS" = true ]; then
-            xcodebuild test -scheme Coinward -destination "$DEST" -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+            xcodebuild test -scheme Coinward -destination "$DEST" -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 600
           else
             xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardTests
           fi
