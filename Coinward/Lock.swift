@@ -49,10 +49,10 @@ struct LockScreen: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemBackground))
+        .background(Color.appBackground)
     }
 }
 
@@ -63,7 +63,7 @@ struct PrivacyCover: View {
             .font(.system(size: 64))
             .foregroundStyle(.tint)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color(uiColor: .systemBackground))
+            .background(Color.appBackground)
             .accessibilityHidden(true)
     }
 }

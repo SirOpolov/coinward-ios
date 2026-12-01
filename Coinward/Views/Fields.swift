@@ -72,7 +72,7 @@ struct Avatar: View {
 
     var body: some View {
         Circle()
-            .fill(memberColor(member.color).gradient)
+            .fill(memberColor(member.color))
             .frame(width: size, height: size)
             .overlay {
                 Text(verbatim: initials(member.name))
@@ -111,7 +111,7 @@ struct ColorPalette: View {
                     selection = color
                 } label: {
                     Circle()
-                        .fill(memberColor(color).gradient)
+                        .fill(memberColor(color))
                         .frame(width: 34, height: 34)
                         .overlay {
                             if selected {
@@ -284,7 +284,7 @@ struct KeyboardDismiss: ViewModifier {
                         .labelStyle(.iconOnly)
                         .font(.title3)
                         .frame(minWidth: 44, minHeight: 44)
-                        .buttonStyle(.glass)
+                        .buttonStyle(.bordered)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)

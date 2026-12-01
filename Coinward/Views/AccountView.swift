@@ -138,7 +138,7 @@ struct ShowcaseCard: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(Color.card, in: .rect(cornerRadius: 14))
+                        .background(Color.card, in: .rect(cornerRadius: 12))
                     }
                 }
             }
@@ -148,7 +148,7 @@ struct ShowcaseCard: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity)
-        .background(TintShapeStyle.tint.opacity(0.12), in: .rect(cornerRadius: 24))
+        .background(TintShapeStyle.tint.opacity(0.12), in: .rect(cornerRadius: 16))
         .accessibilityElement(children: .combine)
     }
 }
