@@ -24,8 +24,13 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
+      - name: Pick simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(ids[0] if ids else '')")
+          if [ -z "$id" ]; then echo "No iPhone simulator on this runner"; xcrun simctl list devices; exit 1; fi
+          echo "DEST=id=$id" >> "$GITHUB_ENV"
       - name: Unit tests
-        run: xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -only-testing:CoinwardTests
+        run: xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardTests
 
   screenshots:
     if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots }}
@@ -36,8 +41,13 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate
+      - name: Pick simulator
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(ids[0] if ids else '')")
+          if [ -z "$id" ]; then echo "No iPhone simulator on this runner"; xcrun simctl list devices; exit 1; fi
+          echo "DEST=id=$id" >> "$GITHUB_ENV"
       - name: Screenshot tests
-        run: xcodebuild test -scheme Coinward -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -only-testing:CoinwardUITests -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+        run: xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardUITests -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
       - name: Export screenshots
         if: always()
         run: |
