@@ -14,42 +14,67 @@ on:
 permissions:
   contents: write
 
-jobs:
-  test:
-    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v7
-      - name: Generate project
-        run: |
-          brew install xcodegen
-          xcodegen generate
-      - name: Pick simulator
-        run: |
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(ids[0] if ids else '')")
-          if [ -z "$id" ]; then echo "No iPhone simulator on this runner"; xcrun simctl list devices; exit 1; fi
-          echo "DEST=id=$id" >> "$GITHUB_ENV"
-      - name: Unit tests
-        run: xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardTests
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
-  screenshots:
-    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots }}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: check
+        run: |
+          if [ "$GITHUB_REF_TYPE" = branch ] && git tag --points-at "$GITHUB_SHA" | grep -q '^v'; then
+            echo "Commit is tagged, the tag run covers it"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: macos-26
+    env:
+      TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+      SCREENSHOTS: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.screenshots == true }}
     steps:
       - uses: actions/checkout@v7
       - name: Generate project
         run: |
           brew install xcodegen
           xcodegen generate
+      - name: Release build
+        if: env.TAG == 'true'
+        run: |
+          xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
+          zip -r Coinward.ipa Payload
+      - name: Release
+        if: env.TAG == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" Coinward.ipa --title "Coinward $GITHUB_REF_NAME" --generate-notes
       - name: Pick simulator
         run: |
           id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]; print(ids[0] if ids else '')")
           if [ -z "$id" ]; then echo "No iPhone simulator on this runner"; xcrun simctl list devices; exit 1; fi
           echo "DEST=id=$id" >> "$GITHUB_ENV"
-      - name: Screenshot tests
-        run: xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardUITests -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+      - name: Tests
+        run: |
+          if [ "$SCREENSHOTS" = true ]; then
+            xcodebuild test -scheme Coinward -destination "$DEST" -resultBundlePath TestResults.xcresult -test-timeouts-enabled YES -default-test-execution-time-allowance 300
+          else
+            xcodebuild test -scheme Coinward -destination "$DEST" -only-testing:CoinwardTests
+          fi
       - name: Export screenshots
-        if: always()
+        if: always() && env.SCREENSHOTS == 'true'
         run: |
           mkdir -p raw screenshots
           xcrun xcresulttool export attachments --path TestResults.xcresult --output-path raw || true
@@ -66,32 +91,7 @@ jobs:
           PY
           ls screenshots
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && env.SCREENSHOTS == 'true'
         with:
           name: screenshots
           path: screenshots
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v7
-      - name: Generate project
-        run: |
-          brew install xcodegen
-          xcodegen generate
-      - name: Build
-        run: xcodebuild build -scheme Coinward -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-      - name: Package IPA
-        run: |
-          mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
-          zip -r Coinward.ipa Payload
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Coinward
-          path: Coinward.ipa
-      - name: Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" Coinward.ipa --title "Coinward $GITHUB_REF_NAME" --generate-notes
