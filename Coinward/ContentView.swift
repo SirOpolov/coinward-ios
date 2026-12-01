@@ -101,7 +101,7 @@ struct WelcomeView: View {
                 } label: {
                     Text("Create Profile")
                         .bold()
-                        .foregroundStyle(Shade(light: brandStops[1], dark: brandStops[1]).color)
+                        .foregroundStyle(Color.brandGround)
                         .frame(maxWidth: .infinity, minHeight: 50)
                 }
                 .buttonStyle(.borderedProminent)
@@ -113,7 +113,7 @@ struct WelcomeView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(BrandBackground().ignoresSafeArea())
+        .background(Color.brandGround.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .keyboardDismiss()
     }

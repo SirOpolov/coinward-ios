@@ -63,7 +63,7 @@ struct OverviewView: View {
                     .padding(.vertical, 20)
                     .environment(\.colorScheme, .dark)
                 }
-                .listRowBackground(BrandBackground())
+                .listRowBackground(Color.brandGround)
                 Section {
                     StatGrid(totals: ring, currency: profile.currency)
                         .padding(4)
