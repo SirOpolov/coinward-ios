@@ -1,27 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <defs>
-    <clipPath id="body"><path d="M300 600 C300 488 400 430 520 430 C600 430 650 452 690 488 C760 500 790 540 790 600 C790 660 760 700 700 712 C650 752 590 770 520 770 C400 770 300 712 300 600 Z"/></clipPath>
-  </defs>
   <rect width="1024" height="1024" fill="#2E1065"/>
-  <path d="M512 130 C615 188 725 212 836 214 L836 498 C836 700 700 830 512 906 C324 830 188 700 188 498 L188 214 C299 212 409 188 512 130 Z" fill="#5B21B6" stroke="#C4B5FD" stroke-width="18" stroke-linejoin="round"/>
-  <path d="M512 130 C615 188 725 212 836 214 L836 498 C836 700 700 830 512 906 Z" fill="#4C1D95"/>
-  <path d="M512 130 C615 188 725 212 836 214 L836 498 C836 700 700 830 512 906 C324 830 188 700 188 498 L188 214 C299 212 409 188 512 130 Z" fill="none" stroke="#C4B5FD" stroke-width="18" stroke-linejoin="round"/>
-  <g transform="translate(512 600) scale(0.84) translate(-545 -600)">
-    <path d="M300 612 C262 600 250 560 272 540 C290 524 316 536 312 556 C309 572 290 572 288 560" fill="none" stroke="#DDD6FE" stroke-width="16" stroke-linecap="round"/>
-    <rect x="404" y="676" width="56" height="112" rx="22" fill="#C4B5FD"/>
-    <rect x="652" y="676" width="56" height="112" rx="22" fill="#C4B5FD"/>
-    <rect x="352" y="680" width="62" height="118" rx="24" fill="#EDE9FE"/>
-    <rect x="600" y="680" width="62" height="118" rx="24" fill="#EDE9FE"/>
-    <path d="M616 470 L646 372 L708 452 Z" fill="#F5F3FF" stroke="#F5F3FF" stroke-width="26" stroke-linejoin="round"/>
-    <path d="M300 600 C300 488 400 430 520 430 C600 430 650 452 690 488 C760 500 790 540 790 600 C790 660 760 700 700 712 C650 752 590 770 520 770 C400 770 300 712 300 600 Z" fill="#EDE9FE"/>
-    <path d="M280 600 C560 680 700 650 800 600 L800 800 L280 800 Z" fill="#DDD6FE" clip-path="url(#body)"/>
-    <ellipse cx="788" cy="600" rx="44" ry="56" fill="#C4B5FD"/>
-    <ellipse cx="780" cy="584" rx="9" ry="14" fill="#4C1D95"/>
-    <ellipse cx="800" cy="616" rx="9" ry="14" fill="#4C1D95"/>
-    <circle cx="702" cy="556" r="15" fill="#2E1065"/>
-    <rect x="452" y="452" width="120" height="20" rx="10" fill="#4C1D95"/>
-  </g>
-  <circle cx="512" cy="372" r="86" fill="#F5B83D"/>
-  <circle cx="512" cy="372" r="64" fill="none" stroke="#C98500" stroke-width="10"/>
-  <text x="512" y="406" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="94" fill="#8A5A00">€</text>
+  <path d="M629.4 339.3 A250 250 0 1 1 368.6 764.8" fill="none" stroke="#C4B5FD" stroke-width="110"/>
+  <path d="M348.0 748.7 A250 250 0 0 1 280.2 466.3" fill="none" stroke="#8B5CF6" stroke-width="110"/>
+  <path d="M291.3 442.6 A250 250 0 0 1 394.6 339.3" fill="none" stroke="#5EEAD4" stroke-width="110"/>
+  <circle cx="512" cy="300" r="118" fill="#2E1065"/>
+  <circle cx="512" cy="300" r="96" fill="#F5B83D"/>
+  <circle cx="512" cy="300" r="72" fill="none" stroke="#C98500" stroke-width="12"/>
+  <text x="512" y="338" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="104" fill="#8A5A00">€</text>
 </svg>
