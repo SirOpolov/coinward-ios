@@ -81,9 +81,11 @@ func demoProfile(today: Date) -> Profile {
 
 /// A trip that started 5 days before `today` and ends 10 days after it, with a spending limit and shared costs of
 /// `today`, so the shown month of the personal space lists it under other spaces.
-/// `you` is the member marked as you in the household, so the trip counts in the personal space.
-func demoTrip(today: Date, you: Member) -> Profile {
+/// `household` is the member marked as you in the household, copied without the income, so the trip counts in the personal
+/// space and only holds trip money.
+func demoTrip(today: Date, you household: Member) -> Profile {
     let now = isoDay(today)
+    let you = Member(id: household.id, name: household.name, color: household.color, isYou: true)
     let alex = Member(name: "Alex", color: "orange")
     let kim = Member(name: "Kim", color: "green")
     let costs = [

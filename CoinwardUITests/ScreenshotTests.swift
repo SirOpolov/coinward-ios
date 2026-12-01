@@ -17,17 +17,22 @@ final class ScreenshotTests: XCTestCase {
         walk(suffix: "dark")
     }
 
-    func testFirstLaunch() {
-        for suffix in ["light", "dark"] {
-            app = XCUIApplication()
-            app.launchArguments = ["-demo", "YES", "-demoScheme", suffix, "-demoEmpty", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "NO"]
-            app.launch()
-            sleep(2)
-            snap("00-tour-first-\(suffix)")
-            tap(app.buttons["Skip"].firstMatch)
-            snap("00b-welcome-\(suffix)")
-            app.terminate()
-        }
+    func testFirstLaunchLight() {
+        firstLaunch(suffix: "light")
+    }
+
+    func testFirstLaunchDark() {
+        firstLaunch(suffix: "dark")
+    }
+
+    private func firstLaunch(suffix: String) {
+        app = XCUIApplication()
+        app.launchArguments = ["-demo", "YES", "-demoScheme", suffix, "-demoEmpty", "YES", "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "NO"]
+        app.launch()
+        sleep(2)
+        snap("00-tour-first-\(suffix)")
+        tap(app.buttons["Skip"].firstMatch)
+        snap("00b-welcome-\(suffix)")
     }
 
     private func walk(suffix: String) {
