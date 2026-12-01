@@ -13,6 +13,7 @@ struct PaymentDraft: Equatable {
     var hasEnd = false
     var end = isoMonth(.now)
     var incoming = false
+    var skips: [String]?
 }
 
 extension PaymentDraft {
@@ -30,7 +31,8 @@ extension PaymentDraft {
             every: max(payment.every ?? 1, 1),
             hasEnd: payment.end != nil,
             end: payment.end ?? isoMonth(date),
-            incoming: payment.isIncoming == true
+            incoming: payment.isIncoming == true,
+            skips: payment.skips
         )
     }
 
@@ -53,7 +55,8 @@ extension PaymentDraft {
             end: repeats && hasEnd ? end : nil,
             memberId: memberId,
             category: cleanCategory.isEmpty ? nil : cleanCategory,
-            isIncoming: incoming ? true : nil
+            isIncoming: incoming ? true : nil,
+            skips: repeats ? skips : nil
         )
     }
 }
@@ -149,23 +152,28 @@ struct PaymentFields: View {
     }
 }
 
-/// A sheet to add or edit a payment, with delete for stored payments.
+/// A sheet to add or edit a payment, with delete for stored payments. With `skipMonth` and `onSkip`, a recurring
+/// payment can also be deleted from that month only.
 struct PaymentForm: View {
     let profile: Profile
     let isNew: Bool
     let onSave: (Payment) -> Void
     let onDelete: (() -> Void)?
+    let skipMonth: String?
+    let onSkip: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
     @State private var draft: PaymentDraft
     @State private var original: PaymentDraft
     @State private var deleting = false
 
-    init(payment: Payment, profile: Profile, isNew: Bool, onSave: @escaping (Payment) -> Void, onDelete: (() -> Void)? = nil) {
+    init(payment: Payment, profile: Profile, isNew: Bool, skipMonth: String? = nil, onSave: @escaping (Payment) -> Void, onDelete: (() -> Void)? = nil, onSkip: (() -> Void)? = nil) {
         self.profile = profile
         self.isNew = isNew
         self.onSave = onSave
         self.onDelete = onDelete
+        self.skipMonth = skipMonth
+        self.onSkip = onSkip
         var draft = PaymentDraft(payment)
         if isNew && draft.memberId == nil {
             draft.memberId = defaultMember(profile)?.id
@@ -220,13 +228,28 @@ struct PaymentForm: View {
                 }
             }
             .confirmationDialog("Delete this payment?", isPresented: $deleting, titleVisibility: .visible) {
-                Button("Delete Payment", role: .destructive) {
-                    onDelete?()
-                    dismiss()
+                if original.repeats, let skipMonth, let onSkip {
+                    Button("Only in \(monthName(skipMonth))", role: .destructive) {
+                        onSkip()
+                        dismiss()
+                    }
+                    Button("Every Month", role: .destructive) {
+                        onDelete?()
+                        dismiss()
+                    }
+                } else {
+                    Button("Delete Payment", role: .destructive) {
+                        onDelete?()
+                        dismiss()
+                    }
                 }
             } message: {
-                if draft.repeats {
-                    Text("It is removed from every month it is due in.")
+                if original.repeats {
+                    if let skipMonth, onSkip != nil {
+                        Text("Remove it only from \(monthName(skipMonth)) or from every month it is due in.")
+                    } else {
+                        Text("It is removed from every month it is due in.")
+                    }
                 }
             }
             .onAppear {

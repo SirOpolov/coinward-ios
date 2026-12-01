@@ -135,7 +135,8 @@ func isActive(_ plan: Plan, _ value: String) -> Bool {
 /// The payments due in month `value`.
 ///
 /// One-time payments are due in the month of their date. Recurring payments are due every `every` months
-/// from the month of their date until their `end` month inclusive. `every` below 1 counts as one-time.
+/// from the month of their date until their `end` month inclusive, except in their `skips` months. `every` below 1
+/// counts as one-time.
 /// Payments with a malformed date are never due.
 func due(_ payments: [Payment], _ value: String) -> [Payment] {
     let index = monthIndex(value)
@@ -145,8 +146,19 @@ func due(_ payments: [Payment], _ value: String) -> [Payment] {
         guard let every = payment.every, every > 0 else { return start == index }
         guard start <= index else { return false }
         if let end = payment.end, yearMonth(end) != nil, monthIndex(end) < index { return false }
-        return (index - start) % every == 0
+        return (index - start) % every == 0 && !(payment.skips ?? []).contains { monthIndex($0) == index }
     }
+}
+
+/// The payment without its occurrence in month `value`: the month is added to `skips` once.
+func skipping(_ payment: Payment, _ value: String) -> Payment {
+    var result = payment
+    var skips = payment.skips ?? []
+    if !skips.contains(value) {
+        skips.append(value)
+    }
+    result.skips = skips.sorted()
+    return result
 }
 
 /// The earliest month with a plan or a payment, where carry chains start. Nil for a profile with neither.

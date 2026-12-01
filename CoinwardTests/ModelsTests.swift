@@ -69,6 +69,20 @@ final class ModelsTests: XCTestCase {
         XCTAssertEqual(payment.signedAmount, -500)
     }
 
+    func testOldPaymentsHaveNoSkips() throws {
+        let json = """
+        {"id": "\(UUID().uuidString)", "payments": [{"id": "\(UUID().uuidString)", "name": "Rent", "amount": 500, "date": "2026-01-02", "every": 1}]}
+        """
+        let payment = try XCTUnwrap(decodeProfile(Data(json.utf8)).payments.first)
+        XCTAssertNil(payment.skips)
+        XCTAssertEqual(payment.every, 1)
+    }
+
+    func testSkipsRoundTrip() throws {
+        let profile = Profile(name: "Home", payments: [Payment(name: "Rent", amount: 500, date: "2026-01-02", every: 1, skips: ["2026-03"])])
+        XCTAssertEqual(try decodeProfile(encodeProfile(profile)).payments.first?.skips, ["2026-03"])
+    }
+
     func testMoneyInRoundTrips() throws {
         let profile = Profile(name: "In", payments: [Payment(name: "Refund", amount: 5_000, date: "2026-01-02", isIncoming: true)])
         let decoded = try decodeProfile(encodeProfile(profile))

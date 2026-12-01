@@ -380,3 +380,6 @@
 "You stay in the profile. To remove yourself, delete the profile." = "Du bleibst im Profil. Um dich selbst zu entfernen, lösche das Profil.";
 "Nothing added in %@." = "Nichts eingetragen im %@.";
 "Shows this month" = "Zeigt diesen Monat";
+"Only in %@" = "Nur im %@";
+"Every Month" = "In jedem Monat";
+"Remove it only from %@ or from every month it is due in." = "Nur aus %@ entfernen oder aus jedem Monat, in dem sie fällig ist.";

@@ -114,6 +114,26 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(dueMonths(pay(100, "soon"), ["2026-01"]), [])
     }
 
+    func testSkippedMonthsAreNotDue() {
+        let rent = skipping(pay(100, "2026-05-01", every: 1), "2026-06")
+        XCTAssertEqual(rent.skips, ["2026-06"])
+        XCTAssertEqual(dueMonths(rent, ["2026-05", "2026-06", "2026-07"]), ["2026-05", "2026-07"])
+    }
+
+    func testSkippingTwiceKeepsOneMonth() {
+        let rent = skipping(skipping(skipping(pay(100, "2026-05-01", every: 1), "2026-08"), "2026-06"), "2026-08")
+        XCTAssertEqual(rent.skips, ["2026-06", "2026-08"])
+    }
+
+    func testSkippedMonthLowersTheTotals() {
+        let profile = make(income: 100_000, payments: [pay(5_000, "2026-05-01", every: 1)])
+        var skipped = profile
+        skipped.payments[0] = skipping(skipped.payments[0], "2026-06")
+        XCTAssertEqual(month(profile, "2026-06").spent, 5_000)
+        XCTAssertEqual(month(skipped, "2026-06").spent, 0)
+        XCTAssertEqual(month(skipped, "2026-07").carryIn - month(profile, "2026-07").carryIn, 5_000)
+    }
+
     func testDueKeepsOrderAndFilters() {
         let a = pay(1, "2026-01-01")
         let b = pay(2, "2026-02-01")
