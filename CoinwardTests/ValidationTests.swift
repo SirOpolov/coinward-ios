@@ -128,4 +128,17 @@ final class ValidationTests: XCTestCase {
         XCTAssertEqual(paymentErrors(Payment(amount: 0, date: "nope", every: 0, end: "bad")), [.noAmount, .badDate, .badInterval, .badMonth])
         XCTAssertEqual(paymentErrors(Payment(amount: 0, date: "nope", every: 1, end: "2020-01")), [.noAmount, .badDate])
     }
+
+    func testTemporaryProfileErrors() {
+        let members = [Member(name: "Anna", isYou: true)]
+        var trip = Profile(name: "Trip", members: members, expires: "2026-05-10")
+        trip.starts = "2026-05-03"
+        trip.limit = 90_000
+        XCTAssertEqual(profileErrors(trip), [])
+        trip.starts = "2026-05-11"
+        XCTAssertEqual(profileErrors(trip), [.endBeforeStart])
+        trip.starts = "2026-05-10"
+        trip.limit = -1
+        XCTAssertEqual(profileErrors(trip), [.badAmount])
+    }
 }

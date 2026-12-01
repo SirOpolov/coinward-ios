@@ -163,7 +163,7 @@
 "Add Payment Method" = "Add Payment Method";
 "Add the people you share costs with, like friends on a trip or your flatmates." = "Add the people you share costs with, like friends on a trip or your flatmates.";
 "Add what someone paid for the group. Coinward works out who owes whom." = "Add what someone paid for the group. Coinward works out who owes whom.";
-"After its last day the space is read-only, like a finished trip. You can unlock it anytime." = "After its last day the space is read-only, like a finished trip. You can unlock it anytime.";
+"After its last day the space is read-only, like a finished trip. You can unlock it anytime. The limit counts expenses and shared costs from the first to the last day." = "After its last day the space is read-only, like a finished trip. You can unlock it anytime. The limit counts expenses and shared costs from the first to the last day.";
 "All Settled" = "All Settled";
 "Asks for %@ when you come back to the app. The app switcher never shows your amounts." = "Asks for %@ when you come back to the app. The app switcher never shows your amounts.";
 "BIC" = "BIC";
@@ -404,3 +404,8 @@
 "Make Personal" = "Make Personal";
 "Your personal space can't be deleted." = "Your personal space can't be deleted.";
 "Your personal space never ends and can't be deleted." = "Your personal space never ends and can't be deleted.";
+"Starts on" = "Starts on";
+"Spending limit" = "Spending limit";
+"%@ of %@" = "%@ of %@";
+"%@ left of the limit" = "%@ left of the limit";
+"%@ over the limit" = "%@ over the limit";

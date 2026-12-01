@@ -19,9 +19,13 @@ struct Profile: Codable, Identifiable, Hashable {
     var deletions: [Deletion]?
     /// True for the one personal space of the account: it never ends and cannot be deleted. Nil for every other.
     var isPersonal: Bool?
+    /// ISO date "YYYY-MM-DD" a temporary space starts on, like the first day of a trip.
+    var starts: String?
+    /// What a temporary space may spend from `starts` to `expires`, in cents. Nil for no limit.
+    var limit: Int?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal
+        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal, starts, limit
     }
 }
 
@@ -57,6 +61,8 @@ extension Profile {
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? 1
         deletions = try container.decodeIfPresent([Deletion].self, forKey: .deletions)
         isPersonal = try container.decodeIfPresent(Bool.self, forKey: .isPersonal)
+        starts = try container.decodeIfPresent(String.self, forKey: .starts)
+        limit = try container.decodeIfPresent(Int.self, forKey: .limit)
     }
 }
 
