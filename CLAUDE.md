@@ -12,7 +12,7 @@ SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.
 ## Build and test
 - Do not expect a local Swift or Xcode toolchain. CI (`.github/workflows/build.yml`, one `macos-26` job) is the build.
 - Edit `project.yml`, never the Xcode project: XcodeGen generates it (`*.xcodeproj` and `Coinward/Info.plist` are gitignored).
-- Every push to main runs the unit tests, then builds `Coinward.ipa` and publishes it as a GitHub release. Batch commits and push once.
+- Every push to main runs the unit tests, then builds `Coinward.ipa` and uploads it with its `version` as the run artifact `ipa`. Batch commits and push once.
 - Never cancel a run (the README badge turns red). Never dispatch a run while a push run is going.
 - After a push, watch it: `gh run list --limit 1`, `gh run watch <id> --exit-status`, on failure `gh run view <id> --log-failed`.
 - For UI work, run `gh workflow run build.yml -f screenshots=true` (all tests, no release), download with `gh run download <id> -n screenshots` and check the light and dark screenshots before calling it done. `CoinwardUITests/ScreenshotTests.swift` uses `-demo YES`, `-demoEmpty YES` and `-demoScheme` (see `Coinward/Demo.swift`).
@@ -42,4 +42,10 @@ SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.
 - Update `README.md` when a user facing feature changes.
 
 ## Releases
-CI releases every push to main as the next patch after the latest `v*` tag. For a minor or major release, raise `MARKETING_VERSION` in `project.yml` before pushing. Never push tags by hand. Check with `gh release list --limit 1`.
+CI cannot create tags (a tag ruleset blocks it), so releases are made locally with `gh` from a green push run. CI versions each build as the next patch after the latest `v*` tag; for a minor or major release, raise `MARKETING_VERSION` in `project.yml` before pushing. Release a run:
+```
+gh run download <id> -n ipa -D ipa
+gh release create "v$(cat ipa/version)" ipa/Coinward.ipa --target <sha> --title "Coinward v$(cat ipa/version)" --generate-notes
+rm -rf ipa
+```
+Never push tags by hand. Check with `gh release list --limit 1`.

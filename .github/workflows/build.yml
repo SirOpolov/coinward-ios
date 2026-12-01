@@ -11,7 +11,7 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -80,8 +80,11 @@ jobs:
           mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/Coinward.app Payload/
           zip -r Coinward.ipa Payload
-      - name: Release
+          echo "$VERSION" > version
+      - uses: actions/upload-artifact@v7
         if: env.RELEASE == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$VERSION" Coinward.ipa --target "$GITHUB_SHA" --title "Coinward v$VERSION" --generate-notes
+        with:
+          name: ipa
+          path: |
+            Coinward.ipa
+            version
