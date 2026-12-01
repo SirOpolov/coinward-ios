@@ -1,19 +1,13 @@
 import SwiftUI
 
-/// What comes in, goes out and is saved every month, each item with its own months, grouped by kind, and the
-/// recurring payments. One tap on an add button and one Save adds an item.
+/// What comes in, goes out and is saved every month, each item with its own months, grouped by kind. One tap on an
+/// add button and one Save adds an item.
 struct PlansView: View {
     let profile: Profile
     @Environment(Store.self) private var store
     @State private var form: PlanItem?
     @State private var deleting: PlanItem?
-    @State private var payment: Payment?
-    @State private var deletingPayment: Payment?
     @State private var changed = 0
-
-    private var recurring: [Payment] {
-        profile.payments.filter { $0.every != nil }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
 
     var body: some View {
         let now = isoMonth(.now)
@@ -94,45 +88,6 @@ struct PlansView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Section {
-                    ForEach(recurring) { item in
-                        Button {
-                            payment = item
-                        } label: {
-                            PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
-                        }
-                        .tint(Color.primary)
-                        .disabled(readOnly)
-                        .confirmationDialog("Delete this payment?", isPresented: isShowing($deletingPayment, item.id), titleVisibility: .visible) {
-                            Button("Delete Payment", role: .destructive) {
-                                store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
-                            }
-                        } message: {
-                            Text("It is removed from every month it is due in.")
-                        }
-                        .swipeActions {
-                            if !readOnly {
-                                Button {
-                                    deletingPayment = item
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-                                .tint(Color.red)
-                            }
-                        }
-                    }
-                    if !readOnly {
-                        Button {
-                            payment = Payment(date: isoDay(.now), every: 1)
-                        } label: {
-                            Label("Add Recurring Payment", systemImage: "plus.circle.fill")
-                        }
-                    }
-                } header: {
-                    Label("Recurring Payments", systemImage: "repeat")
-                } footer: {
-                    Text("Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months.")
-                }
             }
             .brandBackground()
             .navigationTitle("Plans")
@@ -145,15 +100,6 @@ struct PlansView: View {
                     if store.update(profile.id, { removeItem(item.id, from: &$0) }) {
                         changed += 1
                     }
-                }
-            }
-            .sheet(item: $payment) { item in
-                PaymentForm(payment: item, profile: profile, isNew: !profile.payments.contains(where: { $0.id == item.id })) { saved in
-                    if store.update(profile.id, { upsert(saved, in: &$0.payments) }) {
-                        changed += 1
-                    }
-                } onDelete: {
-                    store.update(profile.id) { $0.payments.removeAll { $0.id == item.id } }
                 }
             }
             .sensoryFeedback(.success, trigger: changed)

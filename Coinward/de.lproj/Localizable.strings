@@ -375,7 +375,6 @@
 "Salary" = "Gehalt";
 "Rent" = "Miete";
 "Emergency fund" = "Notgroschen";
-"Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months." = "Einkommen, Fixkosten und Sparbeträge zählen in jedem Monat von ihrem Start bis zu ihrem Ende. Wiederkehrende Zahlungen zählen an ihrem Tag, jeden Monat oder alle paar Monate.";
 "Plan the month, track what you spend, keep what is left." = "Plane den Monat, behalte im Blick, was du ausgibst, und behalte, was übrig ist.";
 "A space was saved by a newer version of Coinward. Update the app to open it." = "Ein Space wurde mit einer neueren Coinward-Version gespeichert. Aktualisiere die App, um ihn zu öffnen.";
 "Payment details could not be opened on this iPhone." = "Zahlungsdaten konnten auf diesem iPhone nicht geöffnet werden.";
@@ -416,3 +415,4 @@
 "Last month spent more than there was. It is taken from this month and lowers Left." = "Im Vormonat wurde mehr ausgegeben als da war. Das fehlt in diesem Monat und senkt Übrig.";
 "Go to %@" = "Zu %@";
 "Planned" = "Geplant";
+"Recurring payments count on their day, every month or every few months." = "Wiederkehrende Zahlungen zählen an ihrem Tag, jeden Monat oder alle paar Monate.";

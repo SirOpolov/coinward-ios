@@ -375,7 +375,6 @@
 "Salary" = "Salary";
 "Rent" = "Rent";
 "Emergency fund" = "Emergency fund";
-"Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months." = "Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months.";
 "Plan the month, track what you spend, keep what is left." = "Plan the month, track what you spend, keep what is left.";
 "A space was saved by a newer version of Coinward. Update the app to open it." = "A space was saved by a newer version of Coinward. Update the app to open it.";
 "Payment details could not be opened on this iPhone." = "Payment details could not be opened on this iPhone.";
@@ -416,3 +415,4 @@
 "Last month spent more than there was. It is taken from this month and lowers Left." = "Last month spent more than there was. It is taken from this month and lowers Left.";
 "Go to %@" = "Go to %@";
 "Planned" = "Planned";
+"Recurring payments count on their day, every month or every few months." = "Recurring payments count on their day, every month or every few months.";

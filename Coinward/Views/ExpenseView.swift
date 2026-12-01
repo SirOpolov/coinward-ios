@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The quickest way to log money out or in: the date is today and the payer is you, so tapping the amount, typing it
 /// and tapping Add is enough. The keyboard only opens when the amount field is tapped. Below the input, the one-time entries of a
-/// month, this month by default, sorted by date, amount or category.
+/// month, this month by default, sorted by date, amount or category, and the recurring payments.
 struct ExpenseView: View {
     let profile: Profile
     @Environment(Store.self) private var store
@@ -19,6 +19,10 @@ struct ExpenseView: View {
 
     private var errors: [FormError] {
         paymentErrors(draft.payment)
+    }
+
+    private var recurring: [Payment] {
+        profile.payments.filter { $0.every != nil }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     private var order: ExpenseSort {
@@ -104,6 +108,45 @@ struct ExpenseView: View {
                         listHeader
                     }
                 }
+                Section {
+                    ForEach(recurring) { item in
+                        Button {
+                            form = item
+                        } label: {
+                            PaymentRow(payment: item, member: profile.members.first(where: { $0.id == item.memberId }), currency: profile.currency, showsPayer: profile.members.count > 1, detail: recurringText(item))
+                        }
+                        .tint(Color.primary)
+                        .disabled(readOnly)
+                        .confirmationDialog("Delete this payment?", isPresented: isShowing($deleting, item.id), titleVisibility: .visible) {
+                            Button("Delete Payment", role: .destructive) {
+                                remove(item)
+                            }
+                        } message: {
+                            Text("It is removed from every month it is due in.")
+                        }
+                        .swipeActions {
+                            if !readOnly {
+                                Button {
+                                    deleting = item
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(Color.red)
+                            }
+                        }
+                    }
+                    if !readOnly {
+                        Button {
+                            form = Payment(date: isoDay(.now), every: 1)
+                        } label: {
+                            Label("Add Recurring Payment", systemImage: "plus.circle.fill")
+                        }
+                    }
+                } header: {
+                    Label("Recurring Payments", systemImage: "repeat")
+                } footer: {
+                    Text("Recurring payments count on their day, every month or every few months.")
+                }
             }
             .brandBackground()
             .navigationTitle("Expense")
@@ -111,7 +154,7 @@ struct ExpenseView: View {
             .keyboardDismiss()
             .sensoryFeedback(.success, trigger: added)
             .sheet(item: $form) { payment in
-                PaymentForm(payment: payment, profile: profile, isNew: false) { saved in
+                PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id })) { saved in
                     _ = store.update(profile.id) { upsert(saved, in: &$0.payments) }
                 } onDelete: {
                     remove(payment)
