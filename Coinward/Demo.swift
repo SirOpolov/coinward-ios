@@ -1,13 +1,26 @@
 import SwiftUI
 
-/// The colour scheme the screenshot tests ask for with `-demoScheme dark` or `light`, nil outside demo mode so the
-/// app always follows the iPhone.
-func demoScheme() -> ColorScheme? {
-    guard isDemo() else { return nil }
+/// The interface style the screenshot tests ask for with `-demoScheme dark` or `light`. Unspecified outside demo
+/// mode, so the app always follows the iPhone.
+func demoStyle() -> UIUserInterfaceStyle {
+    guard isDemo() else { return .unspecified }
     switch UserDefaults.standard.string(forKey: "demoScheme") {
     case "dark": return .dark
     case "light": return .light
-    default: return nil
+    default: return .unspecified
+    }
+}
+
+/// Sets `demoStyle` once on every window of the app. Used instead of `preferredColorScheme`, which kept the app busy
+/// and stalled the screenshot tests.
+@MainActor
+func applyDemoStyle() {
+    let style = demoStyle()
+    guard style != .unspecified else { return }
+    for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+        for window in scene.windows {
+            window.overrideUserInterfaceStyle = style
+        }
     }
 }
 

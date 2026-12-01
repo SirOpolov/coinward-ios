@@ -79,6 +79,7 @@ final class Shield {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
         let window = window ?? UIWindow(windowScene: scene)
         window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
+        window.overrideUserInterfaceStyle = demoStyle()
         window.rootViewController = UIHostingController(rootView: content)
         window.isHidden = false
         self.window = window
