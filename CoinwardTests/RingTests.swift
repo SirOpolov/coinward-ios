@@ -189,4 +189,14 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(RingTotals(income: 1000, spent: 1000).overspent, 0)
         XCTAssertEqual(RingTotals(income: 1000, spent: 300).overspent, 0)
     }
+
+    func testRingBandInsetsCornersAndSkipsEmptySegments() {
+        let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
+        XCTAssertTrue(RingBand(start: 0.3, end: 0.3, lineWidth: 20, corner: 4).path(in: rect).isEmpty)
+        let quarter = RingBand(start: 0, end: 0.25, lineWidth: 20, corner: 4).path(in: rect).boundingRect
+        XCTAssertEqual(quarter.maxX, 205.9, accuracy: 0.1)
+        XCTAssertEqual(quarter.minY, -5.9, accuracy: 0.1)
+        let full = RingBand(start: 0, end: 1, lineWidth: 20, corner: 4).path(in: rect).boundingRect
+        XCTAssertEqual(full.width, 212, accuracy: 0.5)
+    }
 }
