@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#04211A"/>
+      <stop offset="0.55" stop-color="#0A4535"/>
+      <stop offset="1" stop-color="#0F7464"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6EE7B7"/>
+      <stop offset="1" stop-color="#2BB58A"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE08A"/>
+      <stop offset="1" stop-color="#E9A21F"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <path d="M512 150 C610 205 715 228 820 230 L820 500 C820 690 690 815 512 890 C334 815 204 690 204 500 L204 230 C309 228 414 205 512 150 Z" fill="url(#shield)"/>
+  <path d="M512 150 C610 205 715 228 820 230 L820 500 C820 690 690 815 512 890 C334 815 204 690 204 500 L204 230 C309 228 414 205 512 150 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="10"/>
+  <g fill="#063328">
+    <ellipse cx="500" cy="590" rx="190" ry="140"/>
+    <path d="M572 478 C576 430 600 402 632 398 C646 420 646 452 628 486 Z"/>
+    <rect x="395" y="690" width="52" height="80" rx="18"/>
+    <rect x="545" y="690" width="52" height="80" rx="18"/>
+    <ellipse cx="690" cy="600" rx="52" ry="46"/>
+    <path d="M312 560 C270 540 262 600 296 604 C320 606 316 572 300 576" fill="none" stroke="#063328" stroke-width="16" stroke-linecap="round"/>
+  </g>
+  <circle cx="610" cy="545" r="13" fill="#6EE7B7"/>
+  <ellipse cx="704" cy="600" rx="8" ry="12" fill="#2BB58A"/>
+  <ellipse cx="680" cy="600" rx="8" ry="12" fill="#2BB58A"/>
+  <rect x="455" y="462" width="96" height="18" rx="9" fill="#2BB58A"/>
+  <circle cx="503" cy="355" r="88" fill="url(#coin)"/>
+  <circle cx="503" cy="355" r="66" fill="none" stroke="#B9770A" stroke-opacity="0.55" stroke-width="10"/>
+  <text x="503" y="388" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="96" fill="#8A5A00">€</text>
+</svg>
