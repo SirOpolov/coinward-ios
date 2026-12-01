@@ -80,7 +80,7 @@ struct StartView: View {
                 case .expenses: ExpenseView(profile: profile)
                 case .split: CostsView(profile: profile)
                 case .spaces: ProfilesView()
-                case .users: ProfileDetailView(profileId: profile.id)
+                case .users: UsersView(profile: profile)
                 case .settings: SettingsView()
                 }
             }
