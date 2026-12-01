@@ -39,8 +39,9 @@ final class ScreenshotTests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-demo", "YES", "-demoScheme", suffix, "-language", "en", "-AppleLanguages", "(en)", "-lock", "NO", "-tourSeen", "YES"]
         app.launch()
-        _ = app.tabBars.firstMatch.waitForExistence(timeout: 10)
-        tab("Overview")
+        _ = app.buttons["start-overview"].waitForExistence(timeout: 10)
+        snap("00c-start-\(suffix)")
+        open("overview")
         snap("01-overview-\(suffix)")
         app.swipeUp()
         snap("02-overview-bottom-\(suffix)")
@@ -62,8 +63,18 @@ final class ScreenshotTests: XCTestCase {
             }
             tap(app.buttons["Month"])
         }
-        tab("Plans")
+        open("plans")
         snap("05-plans-\(suffix)")
+        let rent = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rent'")).firstMatch
+        if rent.waitForExistence(timeout: 2) {
+            rent.swipeLeft()
+            sleep(1)
+            if tap(app.buttons["Delete"].firstMatch) {
+                snap("05b-swipe-delete-\(suffix)")
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+                sleep(1)
+            }
+        }
         if tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rent'")).firstMatch) {
             hideKeyboard()
             snap("06-plan-item-\(suffix)")
@@ -76,35 +87,23 @@ final class ScreenshotTests: XCTestCase {
             snap("07-plan-form-\(suffix)")
             tap(app.buttons["Cancel"].firstMatch)
         }
-        tab("Expense")
+        open("expenses")
         sleep(1)
         snap("08-expense-opened-\(suffix)")
         hideKeyboard()
         snap("08b-expense-no-keyboard-\(suffix)")
         app.swipeUp()
         snap("09-expense-list-\(suffix)")
-        tab("Costs")
+        open("split")
         snap("10-costs-\(suffix)")
-        tab("Settings")
+        open("users")
+        snap("10b-users-\(suffix)")
+        open("settings")
         snap("11-settings-\(suffix)")
         if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Sam Carter'")).firstMatch) || tap(app.staticTexts["Sam Carter"].firstMatch) {
             snap("13-account-\(suffix)")
             app.swipeUp()
             snap("14-account-card-\(suffix)")
-            back()
-        }
-        if tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Spaces'")).firstMatch) || tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Profiles'")).firstMatch) {
-            snap("17-spaces-\(suffix)")
-            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Household'")).firstMatch) {
-                snap("18-space-detail-\(suffix)")
-                back()
-                snap("19-spaces-after-back-\(suffix)")
-            }
-            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Lisbon'")).firstMatch) {
-                snap("20-trip-detail-\(suffix)")
-                tap(app.buttons["Use this space"].firstMatch)
-                back()
-            }
             back()
         }
         app.swipeUp()
@@ -115,8 +114,24 @@ final class ScreenshotTests: XCTestCase {
             snap("16-tour-page-2-\(suffix)")
             tap(app.buttons["Skip"].firstMatch)
         }
-        tab("Overview")
-        snap("21-trip-overview-\(suffix)")
+        open("spaces")
+        do {
+            snap("17-spaces-\(suffix)")
+            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Household'")).firstMatch) {
+                snap("18-space-detail-\(suffix)")
+                back()
+                snap("19-spaces-after-back-\(suffix)")
+            }
+            if tap(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Lisbon'")).firstMatch) {
+                snap("20-trip-detail-\(suffix)")
+                tap(app.buttons["Use this space"].firstMatch)
+                sleep(1)
+            }
+        }
+        home()
+        snap("21-trip-start-\(suffix)")
+        open("overview")
+        snap("22-trip-overview-\(suffix)")
     }
 
     private func hideKeyboard() {
@@ -131,14 +146,23 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
-    private func tab(_ name: String) {
-        let button = app.tabBars.buttons[name]
+    /// Goes back to the start menu and opens one of its screens by its route name.
+    private func open(_ route: String) {
+        home()
+        let button = app.buttons["start-\(route)"]
         for _ in 0..<3 where !(button.exists && button.isHittable) {
-            app.swipeDown()
+            app.swipeUp()
             sleep(1)
         }
-        if button.waitForExistence(timeout: 3), button.isHittable {
-            button.tap()
+        tap(button)
+    }
+
+    private func home() {
+        for _ in 0..<4 where !app.buttons["start-overview"].exists {
+            back()
+        }
+        for _ in 0..<2 {
+            app.swipeDown()
         }
         sleep(1)
     }
