@@ -79,7 +79,7 @@ jobs:
           mkdir -p raw screenshots
           xcrun xcresulttool export attachments --path TestResults.xcresult --output-path raw || true
           python3 - <<'PY'
-          import json, os, shutil
+          import json, os, re, shutil
           try:
               manifest = json.load(open("raw/manifest.json"))
           except Exception:
@@ -87,7 +87,8 @@ jobs:
           for test in manifest:
               for item in test.get("attachments", []):
                   name = item.get("suggestedHumanReadableName", item["exportedFileName"]).split("_")[0]
-                  shutil.copy(os.path.join("raw", item["exportedFileName"]), os.path.join("screenshots", name + ".png"))
+                  if re.fullmatch(r"\d\d[a-z]?-[a-z0-9-]+", name):
+                      shutil.copy(os.path.join("raw", item["exportedFileName"]), os.path.join("screenshots", name + ".png"))
           PY
           ls screenshots
       - uses: actions/upload-artifact@v7
