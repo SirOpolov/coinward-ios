@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The quickest way to log money out or in: the amount field is focused with the decimal pad open, the date is today
-/// and the payer is you, so typing the amount and tapping Add is enough. Below the input, this month's entries,
-/// sorted by date, amount or category.
+/// and the payer is you, so typing the amount and tapping Add is enough. Below the input, the one-time entries of a
+/// month, this month by default, sorted by date, amount or category.
 struct ExpenseView: View {
     let profile: Profile
     @Environment(Store.self) private var store
@@ -14,6 +14,7 @@ struct ExpenseView: View {
     @State private var added = 0
     @State private var form: Payment?
     @State private var deleting: Payment?
+    @State private var month = isoMonth(.now)
 
     private var errors: [FormError] {
         paymentErrors(draft.payment)
@@ -25,8 +26,7 @@ struct ExpenseView: View {
 
     var body: some View {
         let readOnly = isReadOnly(profile)
-        let current = isoMonth(.now)
-        let items = monthExpenses(profile, current, sort: order)
+        let items = monthExpenses(profile, month, sort: order)
         NavigationStack {
             Form {
                 if readOnly {
@@ -73,7 +73,7 @@ struct ExpenseView: View {
                 }
                 if items.isEmpty {
                     Section {
-                        Text("Nothing added this month yet.")
+                        month == isoMonth(.now) ? Text("Nothing added this month yet.") : Text("Nothing added in \(monthName(month)).")
                             .foregroundStyle(.secondary)
                     } header: {
                         listHeader
@@ -132,13 +132,35 @@ struct ExpenseView: View {
         }
     }
 
-    /// "This month" with the sort menu.
+    /// The month of the list with buttons to the previous and next month, a tap on its name goes back to this month,
+    /// and the sort menu.
     private var listHeader: some View {
-        HStack {
-            Text("This month")
+        HStack(spacing: 4) {
+            Button("Previous Month", systemImage: "chevron.left") {
+                month = addMonths(month, -1)
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: 32, minHeight: 44)
+            Button {
+                month = isoMonth(.now)
+            } label: {
+                Group {
+                    if month == isoMonth(.now) {
+                        Text("This month")
+                    } else {
+                        Text(verbatim: monthName(month))
+                    }
+                }
                 .font(.headline)
                 .foregroundStyle(.primary)
                 .textCase(nil)
+            }
+            .accessibilityHint(Text("Shows this month"))
+            Button("Next Month", systemImage: "chevron.right") {
+                month = addMonths(month, 1)
+            }
+            .labelStyle(.iconOnly)
+            .frame(minWidth: 32, minHeight: 44)
             Spacer()
             Menu {
                 Picker("Sort", selection: $sort) {
@@ -177,8 +199,9 @@ struct ExpenseView: View {
         }
     }
 
-    /// Points the payer at a current member and, while nothing was typed, the date at today.
+    /// Shows this month, points the payer at a current member and, while nothing was typed, the date at today.
     private func refresh() {
+        month = isoMonth(.now)
         draft.memberId = memberOrDefault(draft.memberId, profile)
         if draft.isUntouched {
             draft.date = .now
