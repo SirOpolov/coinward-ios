@@ -339,7 +339,6 @@
 "Nothing added this month yet." = "Nothing added this month yet.";
 "Ocean" = "Ocean";
 "Oldest first" = "Oldest first";
-"One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything." = "One file with every profile and your account, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.";
 "Phone" = "Phone";
 "Remove" = "Remove";
 "Savings" = "Savings";
@@ -383,3 +382,19 @@
 "Emergency fund" = "Emergency fund";
 "Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months." = "Income, fixed costs and savings count in every month from their start to their end. Recurring payments count on their day, every month or every few months.";
 "Plan the month, track what you spend, keep what is left." = "Plan the month, track what you spend, keep what is left.";
+"A profile was saved by a newer version of Coinward. Update the app to open it." = "A profile was saved by a newer version of Coinward. Update the app to open it.";
+"Payment details could not be opened on this iPhone." = "Payment details could not be opened on this iPhone.";
+"The backup could not be sealed." = "The backup could not be sealed.";
+"Wrong password, or the file is damaged." = "Wrong password, or the file is damaged.";
+"Backup Password" = "Backup Password";
+"Open" = "Open";
+"Enter the password the backup was created with." = "Enter the password the backup was created with.";
+"One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything." = "One file with every profile and your account, encrypted with a password, to keep in Files or iCloud Drive. Importing adds new profiles and updates older ones. It never deletes anything.";
+"Use at least %lld characters." = "Use at least %lld characters.";
+"The passwords do not match." = "The passwords do not match.";
+"Password" = "Password";
+"Repeat Password" = "Repeat Password";
+"Nobody can open the file without this password, not even you. Keep it somewhere safe." = "Nobody can open the file without this password, not even you. Keep it somewhere safe.";
+"Share Backup" = "Share Backup";
+"Create Backup" = "Create Backup";
+"Export Failed" = "Export Failed";

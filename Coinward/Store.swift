@@ -9,11 +9,34 @@ func encodeProfile(_ profile: Profile) throws -> Data {
     return try encoder.encode(profile)
 }
 
-/// A profile from JSON written by `encodeProfile` of this or any older app version.
+/// A profile from JSON written by `encodeProfile` of this or any older app version, migrated to `profileVersion`.
+/// Throws for a file of a newer app version.
 func decodeProfile(_ data: Data) throws -> Profile {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
-    return try decoder.decode(Profile.self, from: data)
+    return try migrate(decoder.decode(Profile.self, from: data))
+}
+
+/// A profile of an older file format brought to `profileVersion`, one version step after the other. Throws for
+/// a profile of a newer app version, which must not be read or overwritten here.
+func migrate(_ profile: Profile) throws -> Profile {
+    guard profile.version <= profileVersion else {
+        throw StorageError(message: tr("A profile was saved by a newer version of Coinward. Update the app to open it."))
+    }
+    var result = profile
+    if result.version < 2 {
+        result.version = 2
+    }
+    return result
+}
+
+/// A storage problem with a message for the user.
+struct StorageError: LocalizedError {
+    let message: String
+
+    var errorDescription: String? {
+        message
+    }
 }
 
 /// The account as JSON with sorted keys.
@@ -33,8 +56,9 @@ func sortedProfiles(_ profiles: [Profile]) -> [Profile] {
     profiles.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 }
 
-/// App state. One JSON file per profile in Application Support, the account in `account.json` next to them,
-/// the active profile in `UserDefaults`. Only `load()`, `save(_:)`, `saveAccount(_:)` and `delete(_:)` touch the disk.
+/// App state on top of a `ProfileStorage`: the profiles, the account, the active profile in `UserDefaults` and
+/// the last error. Only `load()`, `save(_:)`, `restore(_:)`, `saveAccount(_:)` and `delete(_:)` reach the storage,
+/// so a cloud storage can replace the files later without touching any view.
 @MainActor
 @Observable
 final class Store {
@@ -47,15 +71,20 @@ final class Store {
         }
     }
 
-    private let directory: URL
+    private let storage: ProfileStorage
     private let defaults: UserDefaults
 
-    /// Tests pass their own directory and defaults, the app uses Application Support and the standard defaults.
-    init(directory: URL = .applicationSupportDirectory, defaults: UserDefaults = .standard) {
-        self.directory = directory
+    /// The app uses files in Application Support and the standard defaults, tests pass their own.
+    init(storage: ProfileStorage = FileStorage(directory: .applicationSupportDirectory), defaults: UserDefaults = .standard) {
+        self.storage = storage
         self.defaults = defaults
         activeId = defaults.string(forKey: "activeProfile").flatMap { UUID(uuidString: $0) }
         load()
+    }
+
+    /// A store on files in `directory`.
+    convenience init(directory: URL, defaults: UserDefaults = .standard) {
+        self.init(storage: FileStorage(directory: directory), defaults: defaults)
     }
 
     /// The selected profile, or the first one when none is selected.
@@ -68,39 +97,24 @@ final class Store {
         profiles.first { $0.id == id }
     }
 
-    /// Reads every `profile-<id>.json`. A file that cannot be read or decoded is skipped, left on disk unchanged
-    /// and reported in `error`, so it is never overwritten: saving only writes the profiles that loaded.
+    /// Reads every profile and the account. What cannot be read is reported in `error` and left in the storage
+    /// unchanged, so it is never overwritten: saving only writes the profiles that loaded.
     func load() {
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        var loaded: [Profile] = []
-        var broken: [String] = []
-        for url in files where url.lastPathComponent.hasPrefix("profile-") && url.pathExtension == "json" {
-            do {
-                let profile = try decodeProfile(Data(contentsOf: url))
-                loaded.append(profile)
-            } catch {
-                broken.append(url.lastPathComponent)
-            }
-        }
-        profiles = sortedProfiles(loaded)
-        let accountURL = directory.appending(path: "account.json")
-        if let data = try? Data(contentsOf: accountURL) {
-            if let decoded = try? decodeAccount(data) {
-                account = decoded
-            } else {
-                broken.append(accountURL.lastPathComponent)
-            }
-        }
-        if !broken.isEmpty {
-            error = tr("Could not read \(broken.joined(separator: ", ")). The file was left unchanged.")
+        let result = storage.load()
+        profiles = sortedProfiles(result.profiles)
+        account = result.account ?? Account()
+        if !result.broken.isEmpty {
+            error = tr("Could not read \(result.broken.joined(separator: ", ")). The file was left unchanged.")
         }
     }
 
-    /// Writes the profile atomically with a fresh `updatedAt` and puts it into `profiles`. False when writing failed.
+    /// Saves the profile with a fresh `updatedAt` and puts it into `profiles`. Records that changed since the stored
+    /// version get the same time, records that are gone are noted as deleted. False when saving failed.
     @discardableResult
     func save(_ profile: Profile) -> Bool {
-        var saved = profile
-        saved.updatedAt = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down))
+        let now = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down))
+        var saved = stamped(profile, since: self.profile(profile.id), at: now)
+        saved.updatedAt = now
         return write(saved)
     }
 
@@ -125,13 +139,13 @@ final class Store {
         save(copy)
     }
 
-    /// Merges profiles from a backup: new ones are added, newer ones replace the stored ones, everything else stays.
-    /// Imported profiles keep their `updatedAt`. A profile whose file is on disk but could not be read is skipped,
-    /// so its file is never overwritten.
+    /// Merges profiles from a backup: new ones are added, profiles on both sides are merged record by record,
+    /// everything else stays. A profile that is in the storage but could not be read is skipped, so it is never
+    /// overwritten.
     @discardableResult
     func restore(_ incoming: [Profile]) -> MergeSummary {
         var summary = merge(profiles, incoming)
-        let broken = summary.added.filter { FileManager.default.fileExists(atPath: file($0.id).path(percentEncoded: false)) }
+        let broken = summary.added.filter { storage.contains($0.id) }
         summary.added.removeAll { item in broken.contains { $0.id == item.id } }
         summary.skipped = broken.count
         for profile in summary.added + summary.updated {
@@ -140,18 +154,12 @@ final class Store {
         return summary
     }
 
-    /// Writes the account atomically and keeps it. False when writing failed. An account file that could not be read
-    /// is never overwritten.
+    /// Saves the account and keeps it. False when saving failed. An account that could not be read is never
+    /// overwritten.
     @discardableResult
     func saveAccount(_ updated: Account) -> Bool {
-        let url = directory.appending(path: "account.json")
-        if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)), (try? decodeAccount(Data(contentsOf: url))) == nil {
-            error = tr("Could not read \(url.lastPathComponent). The file was left unchanged.")
-            return false
-        }
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try encodeAccount(updated).write(to: url, options: [.atomic, .completeFileProtection])
+            try storage.saveAccount(updated)
         } catch {
             self.error = error.localizedDescription
             return false
@@ -160,16 +168,13 @@ final class Store {
         return true
     }
 
-    /// Removes the profile file and selects another profile when it was the active one.
+    /// Removes the profile and selects another profile when it was the active one.
     func delete(_ id: UUID) {
-        let url = file(id)
-        if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-            do {
-                try FileManager.default.removeItem(at: url)
-            } catch {
-                self.error = error.localizedDescription
-                return
-            }
+        do {
+            try storage.delete(id)
+        } catch {
+            self.error = error.localizedDescription
+            return
         }
         profiles.removeAll { $0.id == id }
         if activeId == id {
@@ -190,8 +195,7 @@ final class Store {
     @discardableResult
     private func write(_ profile: Profile) -> Bool {
         do {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try encodeProfile(profile).write(to: file(profile.id), options: [.atomic, .completeFileProtection])
+            try storage.save(profile)
         } catch {
             self.error = error.localizedDescription
             return false
@@ -200,9 +204,5 @@ final class Store {
         list.append(profile)
         profiles = sortedProfiles(list)
         return true
-    }
-
-    private func file(_ id: UUID) -> URL {
-        directory.appending(path: "profile-\(id.uuidString).json")
     }
 }

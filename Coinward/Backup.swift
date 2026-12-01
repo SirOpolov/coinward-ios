@@ -1,3 +1,5 @@
+import CommonCrypto
+import CryptoKit
 import Foundation
 
 /// All profiles and the account in one JSON file. `version` grows when the file format changes, new fields stay optional.
@@ -31,16 +33,18 @@ func decodeBackup(_ data: Data) throws -> [Profile] {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
     do {
-        return try decoder.decode(Backup.self, from: data).profiles
+        return try decoder.decode(Backup.self, from: data).profiles.map(migrate)
+    } catch let error as StorageError {
+        throw error
     } catch {
         guard let profile = try? decodeProfile(data) else { throw error }
         return [profile]
     }
 }
 
-/// Merges `incoming` profiles into `local` by id. A profile the iPhone does not have is added, a profile with a newer
-/// `updatedAt` replaces the local one, and a profile that is the same age or older is left alone. When the backup
-/// holds one id twice, the newest copy counts. Nothing is ever deleted.
+/// Merges `incoming` profiles into `local` by id. A profile the iPhone does not have is added, a profile on both sides
+/// is merged record by record with `mergeProfile` and counts as updated when that changed anything. When the backup
+/// holds one id twice, the newest copy counts. Only records deleted after their last change go away.
 func merge(_ local: [Profile], _ incoming: [Profile]) -> MergeSummary {
     var newest: [Profile] = []
     for profile in incoming {
@@ -55,8 +59,9 @@ func merge(_ local: [Profile], _ incoming: [Profile]) -> MergeSummary {
     var summary = MergeSummary()
     for profile in newest {
         if let existing = local.first(where: { $0.id == profile.id }) {
-            if profile.updatedAt > existing.updatedAt {
-                summary.updated.append(profile)
+            let merged = mergeProfile(existing, profile)
+            if merged != existing {
+                summary.updated.append(merged)
             } else {
                 summary.unchanged += 1
             }
@@ -81,9 +86,62 @@ func mergeAccount(_ local: Account, _ incoming: Account?) -> Account {
 }
 
 /// Writes all profiles and the account as "Coinward Backup YYYY-MM-DD.json" into the temporary folder for sharing
-/// and returns its URL. An empty account is left out.
-func writeBackup(_ profiles: [Profile], account: Account = Account()) throws -> URL {
+/// and returns its URL. With a password the file is sealed with `sealBackup`. An empty account is left out.
+func writeBackup(_ profiles: [Profile], account: Account = Account(), password: String? = nil) throws -> URL {
     let url = URL.temporaryDirectory.appending(path: "Coinward Backup \(isoDay(.now)).json")
-    try encodeBackup(Backup(profiles: profiles, account: account.isEmpty ? nil : account)).write(to: url, options: [.atomic, .completeFileProtection])
+    var data = try encodeBackup(Backup(profiles: profiles, account: account.isEmpty ? nil : account))
+    if let password {
+        data = try sealBackup(data, password: password)
+    }
+    try data.write(to: url, options: [.atomic, .completeFileProtection])
     return url
+}
+
+/// A backup sealed with a password: AES-GCM with a key derived from the password by PBKDF2-SHA256 with `rounds`
+/// rounds and a random `salt`. Without the password the file reveals nothing but its own format.
+struct SealedBackup: Codable {
+    var format = "coinward-sealed-backup"
+    var version = 1
+    var salt: Data
+    var rounds: Int
+    var box: Data
+}
+
+/// The shortest password a sealed backup accepts.
+let minimumPasswordLength = 8
+
+/// The 256 bit key of a password and salt after PBKDF2-SHA256.
+func passwordKey(_ password: String, salt: Data, rounds: Int) -> SymmetricKey {
+    let secret = Array(password.utf8)
+    var derived = [UInt8](repeating: 0, count: 32)
+    _ = salt.withUnsafeBytes { saltBytes in
+        CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), secret.map { Int8(bitPattern: $0) }, secret.count,
+                             saltBytes.bindMemory(to: UInt8.self).baseAddress, salt.count,
+                             CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256), UInt32(rounds), &derived, derived.count)
+    }
+    return SymmetricKey(data: derived)
+}
+
+/// Backup JSON sealed with a password as `SealedBackup` JSON.
+func sealBackup(_ data: Data, password: String, rounds: Int = 600_000) throws -> Data {
+    let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
+    guard let box = try AES.GCM.seal(data, using: passwordKey(password, salt: salt, rounds: rounds)).combined else {
+        throw StorageError(message: tr("The backup could not be sealed."))
+    }
+    return try JSONEncoder().encode(SealedBackup(salt: salt, rounds: rounds, box: box))
+}
+
+/// True when the file is a sealed backup that needs a password.
+func isSealedBackup(_ data: Data) -> Bool {
+    (try? JSONDecoder().decode(SealedBackup.self, from: data))?.format == "coinward-sealed-backup"
+}
+
+/// The backup JSON inside a sealed backup. Throws for a wrong password or a damaged file.
+func openBackup(_ data: Data, password: String) throws -> Data {
+    let sealed = try JSONDecoder().decode(SealedBackup.self, from: data)
+    do {
+        return try AES.GCM.open(AES.GCM.SealedBox(combined: sealed.box), using: passwordKey(password, salt: sealed.salt, rounds: sealed.rounds))
+    } catch {
+        throw StorageError(message: tr("Wrong password, or the file is damaged."))
+    }
 }
