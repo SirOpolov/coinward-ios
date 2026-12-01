@@ -28,6 +28,7 @@ struct OverviewView: View {
         let months = isYear ? (1...12).map { ym(year: selectedYear, month: $0) } : [selected]
         let others = profile.isPersonal == true ? countedSpaces(profile, store.profiles).filter { shareTotal($0, months: months) != 0 } : []
         let ring = isYear ? RingTotals(yearTotals) : RingTotals(monthTotals)
+        let breakdown = shown.members.count > 1 ? memberBreakdown(shown, months: months) : []
         let geometry = ringGeometry(ring)
         List {
             if isReadOnly(profile) {
@@ -73,6 +74,17 @@ struct OverviewView: View {
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
+            if !breakdown.isEmpty {
+                Section {
+                    ForEach(breakdown, id: \.memberId) { line in
+                        MemberTotalsRow(line: line, member: shown.members.first { $0.id == line.memberId }, currency: profile.currency)
+                    }
+                } header: {
+                    Text("By user")
+                } footer: {
+                    Text("Where the money in the ring comes from and goes to. Users switched off in Users are left out.")
+                }
+            }
             Section {
                 if isYear {
                     AmountRow(title: "Saved all time", systemImage: "building.columns", amount: savedTotal(shown, upTo: savedUntil), currency: profile.currency, color: .savingText)
@@ -422,6 +434,41 @@ struct LimitView: View {
                 .foregroundStyle(over ? Color.overspendText : .secondary)
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One user's part of the ring: avatar and name, then the amounts that are not zero. Without a member it is the line
+/// of the plan entries the whole space shares.
+struct MemberTotalsRow: View {
+    let line: MemberTotals
+    let member: Member?
+    let currency: String
+
+    var body: some View {
+        let parts = [(tr("Income"), line.income), (tr("Fixed costs"), line.fixed), (tr("Expenses"), line.spent), (tr("Saved"), line.saving)]
+            .filter { $0.1 != 0 }
+            .map { "\($0.0) \(formatCents($0.1, currency: currency))" }
+        HStack(spacing: 12) {
+            if let member {
+                Avatar(member: member)
+            } else {
+                Image(systemName: "person.2.fill")
+                    .foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                if let member {
+                    MemberName(member: member)
+                } else {
+                    Text("Shared")
+                }
+                Text(verbatim: parts.isEmpty ? tr("Nothing yet") : parts.joined(separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 }

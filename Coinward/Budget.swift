@@ -457,8 +457,74 @@ func shareTotal(_ space: Profile, months: [String]) -> Int {
     }
 }
 
-/// The profile as the overview, the start menu and exports show it: the personal space with the share of the other
-/// spaces. Only for showing, never saved.
+/// The profile as the overview and the start menu show it: the personal space with the share of the other spaces,
+/// without the members switched off for the overview. Only for showing, never saved.
 func overviewProfile(_ profile: Profile, _ profiles: [Profile]) -> Profile {
-    withOtherSpaces(profile, profiles)
+    withoutHiddenMembers(withOtherSpaces(profile, profiles))
+}
+
+/// The profile without the members whose `inOverview` is false: their incomes, their plan entries and the payments
+/// they made no longer count. Payments without a payer belong to `defaultMember`.
+func withoutHiddenMembers(_ profile: Profile) -> Profile {
+    let hidden = Set(profile.members.filter { $0.inOverview == false }.map(\.id))
+    guard !hidden.isEmpty else { return profile }
+    var result = profile
+    result.members.removeAll { hidden.contains($0.id) }
+    for index in result.plans.indices {
+        result.plans[index].entries.removeAll { entry in entry.memberId.map { hidden.contains($0) } ?? false }
+    }
+    result.payments.removeAll { payment in memberOrDefault(payment.memberId, profile).map { hidden.contains($0) } ?? false }
+    return result
+}
+
+/// What one member brought in and used: incomes, plan entries and payments. `memberId` is nil for the plan entries
+/// the whole space shares.
+struct MemberTotals: Equatable {
+    var memberId: UUID?
+    var income = 0
+    var fixed = 0
+    var spent = 0
+    var saving = 0
+}
+
+/// The months split by member, in member order, then one shared line for plan entries without a member when there
+/// are any. Payments without a payer count for `defaultMember`. All lines together add up to the month totals.
+func memberBreakdown(_ profile: Profile, months: [String]) -> [MemberTotals] {
+    var lines = profile.members.map { MemberTotals(memberId: $0.id) }
+    var shared = MemberTotals()
+    for value in months {
+        for (index, member) in profile.members.enumerated() {
+            lines[index].income += member.income + (member.incomes ?? []).reduce(0) { $0 + $1.amount }
+        }
+        for plan in profile.plans where isActive(plan, value) {
+            for entry in plan.entries {
+                if let index = lines.firstIndex(where: { $0.memberId != nil && $0.memberId == entry.memberId }) {
+                    lines[index] = adding(entry, to: lines[index])
+                } else {
+                    shared = adding(entry, to: shared)
+                }
+            }
+        }
+        for payment in due(profile.payments, value) {
+            let payer = memberOrDefault(payment.memberId, profile)
+            guard let index = lines.firstIndex(where: { $0.memberId == payer }) else { continue }
+            if payment.isIncoming == true {
+                lines[index].income += payment.amount
+            } else {
+                lines[index].spent += payment.amount
+            }
+        }
+    }
+    return shared == MemberTotals() ? lines : lines + [shared]
+}
+
+/// The line with a plan entry added under its kind.
+func adding(_ entry: Entry, to line: MemberTotals) -> MemberTotals {
+    var result = line
+    switch entry.kind {
+    case .income: result.income += entry.amount
+    case .spending: result.fixed += entry.amount
+    case .saving: result.saving += entry.amount
+    }
+    return result
 }
