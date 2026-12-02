@@ -50,7 +50,7 @@ struct ExpenseView: View {
                             .bold()
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.brandGround)
+                    .prominentTint()
                     .disabled(!errors.isEmpty)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)

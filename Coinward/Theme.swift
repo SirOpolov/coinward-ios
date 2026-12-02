@@ -106,16 +106,31 @@ let accentShades: [(key: String, shade: Shade)] = [
     ("Graphite", Shade(light: "#57534E", dark: "#57534E")),
 ]
 
-/// The accent of Coinward: near-black in light mode, white in dark mode. It marks the selected tab, switches that
-/// are on and tappable text, nothing else. Filled buttons use `brandGround` as their tint instead.
+/// The default accent of Coinward: near-black in light mode, white in dark mode. It marks the selected tab, switches
+/// that are on and tappable text, nothing else. Filled buttons use `brandGround` when this accent is active.
 let brandAccentShade = Shade(light: "#1C1B1F", dark: "#FFFFFF")
 
-/// The fixed accent of Coinward as a colour.
+/// The default accent as a colour, for renders and swipe actions that always show the brand look.
 let brandAccent = brandAccentShade.color
 
-/// The look of Coinward for glass-skeleton: the violet accent that cannot be changed and the app background behind
-/// every list, the lock screen and the privacy cover.
-let coinwardBrand = Brand(name: "Coinward", accent: brandAccentShade, background: appBackgroundShade, accentPolicy: .fixed)
+/// The look of Coinward for glass-skeleton: the neutral accent as default with selectable swatches, and the app
+/// background behind every list, the lock screen and the privacy cover.
+let coinwardBrand = Brand(name: "Coinward", accent: brandAccentShade, background: appBackgroundShade, accentPolicy: .selectable(accentSwatches))
+
+struct ProminentTint: ViewModifier {
+    @Environment(\.brand) private var brand
+    @AppStorage(accentKey) private var accent = ""
+
+    func body(content: Content) -> some View {
+        content.tint(resolvedAccent(brand, stored: accent) == brand.accent ? .brandGround : nil)
+    }
+}
+
+extension View {
+    func prominentTint() -> some View {
+        modifier(ProminentTint())
+    }
+}
 
 /// The app icon as a rounded square, for the welcome screen and the first tour page.
 struct AppLogo: View {
