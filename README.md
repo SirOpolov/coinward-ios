@@ -37,7 +37,7 @@ A small budget planner for iOS 26 built with SwiftUI, without third-party librar
 **👥 Spaces and users**
 - Spaces for you, a household or a trip. One personal space that counts your share of all others.
 - Trips with first and last day and a spending limit, read-only afterwards.
-- Users with incomes and payment methods, each can be left out of the overview.
+- Users with payment methods, each can be left out of the overview. Mark yourself to count your share toward your personal space.
 
 **💸 Split**
 - Who paid what, equal or custom shares, and the fewest transfers to settle up.

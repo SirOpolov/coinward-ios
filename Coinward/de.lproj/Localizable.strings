@@ -80,8 +80,6 @@
 "New Member" = "Neues Mitglied";
 "Edit Member" = "Mitglied bearbeiten";
 "Color" = "Farbe";
-"Monthly Net Income" = "Monatliches Nettoeinkommen";
-"Counts as income in every month. Leave it empty for trip friends who only share costs." = "Zählt in jedem Monat als Einkommen. Leer lassen für Reisebegleitung, die nur Kosten teilt.";
 "Blue" = "Blau";
 "Green" = "Grün";
 "Orange" = "Orange";
@@ -117,7 +115,6 @@
 "Enter a valid amount." = "Gib einen gültigen Betrag ein.";
 "Enter an amount above zero." = "Gib einen Betrag über null ein.";
 "Entries" = "Einträge";
-"Every income needs a name and an amount." = "Jedes Einkommen braucht einen Namen und einen Betrag.";
 "Every member needs a name." = "Jedes Mitglied braucht einen Namen.";
 "Income %@" = "Einkommen %@";
 "saved %@" = "gespart %@";
@@ -125,11 +122,9 @@
 "overspend carried in %@" = "übertragene Überziehung %@";
 "overspent by %@" = "überzogen um %@";
 "left %@" = "übrig %@";
-"Incomes count in every month. Trip friends who only share costs need none." = "Einkommen zählen in jedem Monat. Reisebegleitung, die nur Kosten teilt, braucht keins.";
 "It is removed from every month it is due in." = "Sie wird aus jedem Monat entfernt, in dem sie fällig ist.";
 "Left per month" = "Übrig pro Monat";
 "Overspent, left %@" = "Überzogen, übrig %@";
-"Monthly extras like a side job or child benefit." = "Monatliche Extras wie ein Nebenjob oder Kindergeld.";
 "Months" = "Monate";
 "New Payment" = "Neue Zahlung";
 "New Recurring Payment" = "Neue wiederkehrende Zahlung";
@@ -137,7 +132,6 @@
 "No data" = "Keine Daten";
 "Nobody" = "Niemand";
 "Only one member can be you." = "Nur ein Mitglied kann du sein.";
-"Other Incomes" = "Weitere Einkommen";
 "Payments of this member stay in the space without a payer." = "Zahlungen dieses Mitglieds bleiben ohne Zahler im Space.";
 "Payments of this month show up here, grouped by day." = "Die Zahlungen dieses Monats erscheinen hier, nach Tagen gruppiert.";
 "Plan what comes in, what goes out and what you save each month." = "Plane, was jeden Monat reinkommt, was rausgeht und was du sparst.";
@@ -146,10 +140,7 @@
 "Remove this member?" = "Dieses Mitglied entfernen?";
 "The interval must be at least one month." = "Das Intervall muss mindestens einen Monat betragen.";
 "Saved all time" = "Insgesamt gespart";
-"Side job" = "Nebenjob";
 "Count toward My Space" = "Auf meinen Space anrechnen";
-"Together %@ per month. Incomes count in every month." = "Zusammen %@ pro Monat. Einkommen zählen in jedem Monat.";
-"Together %@ per month." = "Zusammen %@ pro Monat.";
 "Undo" = "Widerrufen";
 "What for?" = "Wofür?";
 "This user is you: your share of costs and what you pay here count in your personal space." = "Dieser Nutzer bist du: Dein Anteil an Kosten und was du hier bezahlst, zählen in deinem persönlichen Space.";
@@ -422,7 +413,8 @@
 "Shared" = "Gemeinsam";
 "User" = "Nutzer";
 "Counts in the overview" = "Zählt in der Übersicht";
-"When off, their income, plan entries and payments are left out of the ring and the tiles of this space." = "Wenn aus, zählen Einkommen, Planeinträge und Zahlungen dieser Person nicht im Ring und in den Kacheln dieses Space.";
+"When off, their plan entries and payments are left out of the ring and the tiles of this space." = "Wenn aus, zählen Planeinträge und Zahlungen dieser Person nicht im Ring und in den Kacheln dieses Space.";
 "By user" = "Nach Nutzer";
 "Where the money in the ring comes from and goes to. Users switched off in Users are left out." = "Woher das Geld im Ring kommt und wohin es geht. In Nutzer ausgeschaltete Personen fehlen.";
 "Nothing yet" = "Noch nichts";
+"Add incomes in the plan and assign them to a user." = "Einkommen trägst du im Plan ein und ordnest sie einem Nutzer zu.";

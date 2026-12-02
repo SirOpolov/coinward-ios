@@ -2,8 +2,8 @@ import Foundation
 
 /// The numbers of one month in cents.
 ///
-/// Income rule: every member's monthly `income` and named `incomes` count in every month,
-/// plan income entries and incoming payments due that month add to it. `fixed` is the spending of the active plans,
+/// Income rule: plan income entries of the active plans and incoming payments due that month. Member incomes of
+/// files before version 3 count in every month until `migrate` moves them into plans. `fixed` is the spending of the active plans,
 /// deducted in every month a plan runs, `spent` the outgoing payments due that month. `left` subtracts fixed costs,
 /// spending and saving.
 struct MonthTotals: Equatable {

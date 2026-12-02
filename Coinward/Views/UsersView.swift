@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The users of a space with their incomes and payment methods: tap to edit, swipe to remove anyone but you, and a
+/// The users of a space with their payment methods: tap to edit, swipe to remove anyone but you, and a
 /// row to add one.
 struct UsersView: View {
     let profile: Profile
@@ -10,7 +10,6 @@ struct UsersView: View {
     @State private var changed = 0
 
     var body: some View {
-        let income = profile.members.reduce(0) { $0 + totalIncome($1) }
         let readOnly = isReadOnly(profile)
         List {
             if readOnly {
@@ -26,7 +25,7 @@ struct UsersView: View {
                     Button {
                         member = item
                     } label: {
-                        MemberRow(member: item, currency: profile.currency)
+                        MemberRow(member: item)
                     }
                     .tint(Color.primary)
                     .disabled(readOnly)
@@ -86,17 +85,13 @@ struct UsersView: View {
             } header: {
                 Text("Members")
             } footer: {
-                if income > 0 {
-                    Text("Together \(formatCents(income, currency: profile.currency)) per month. Incomes count in every month.")
-                } else {
-                    Text("Incomes count in every month. Trip friends who only share costs need none.")
-                }
+                Text("Add incomes in the plan and assign them to a user.")
             }
         }
         .brandBackground()
         .navigationTitle("Users")
         .sheet(item: $member) { item in
-            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
+            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id })) { saved in
                 if store.update(profile.id, { saveMember(saved, in: &$0) }) {
                     changed += 1
                 }
