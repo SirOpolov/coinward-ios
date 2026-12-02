@@ -1,77 +1,15 @@
 import SwiftUI
 import UIKit
 import GlassUI
+import GlassExport
 
-/// A file name without characters that file systems reject.
-func fileName(_ text: String) -> String {
-    let clean = text.map { "/\\:?*\"<>|".contains($0) ? "-" : String($0) }.joined().trimmingCharacters(in: .whitespacesAndNewlines)
-    return clean.isEmpty ? "Coinward" : clean
-}
-
-/// Renders a view as a PNG file in the temporary folder at twice its size. Nil when rendering or writing fails.
-@MainActor
-func renderPNG<V: View>(_ view: V, name: String) -> URL? {
-    let renderer = ImageRenderer(content: view)
-    renderer.scale = 2
-    guard let data = renderer.uiImage?.pngData() else { return nil }
-    let url = URL.temporaryDirectory.appending(path: "\(fileName(name)).png")
-    do {
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
-    } catch {
-        return nil
-    }
-    return url
-}
-
-/// Renders a view as a one page PDF in the temporary folder, the page as large as the view. Text and shapes stay
-/// sharp at any zoom. Nil when the file cannot be created.
-@MainActor
-func renderPDF<V: View>(_ view: V, name: String) -> URL? {
-    let url = URL.temporaryDirectory.appending(path: "\(fileName(name)).pdf")
-    let renderer = ImageRenderer(content: view)
-    var written = false
-    renderer.render { size, draw in
-        var box = CGRect(origin: .zero, size: size)
-        guard let consumer = CGDataConsumer(url: url as CFURL), let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return }
-        context.beginPDFPage(nil)
-        draw(context)
-        context.endPDFPage()
-        context.closePDF()
-        written = true
-    }
-    return written ? url : nil
-}
-
-/// An exported page: white, as wide as A4, with a title, the content and the export date.
-struct ReportPage<Content: View>: View {
-    let title: String
-    let subtitle: String
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: subtitle)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                Text(verbatim: title)
-                    .font(.largeTitle.bold())
-            }
-            content
-            Divider()
-            Text(verbatim: tr("Created with Coinward on \(longDayName(isoDay(.now)))"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding(40)
-        .frame(width: 595, alignment: .leading)
-        .background(Color.white)
-        .environment(\.colorScheme, .light)
-    }
+/// The footer of every Coinward report: the app and the day of the export.
+func reportFooter() -> String {
+    tr("Created with Coinward on \(longDayName(isoDay(.now)))")
 }
 
 /// One line of a report: an optional colour dot, a name and an amount.
-struct ReportLine: View {
+struct AmountLine: View {
     let title: String
     let amount: Int
     let currency: String
@@ -120,21 +58,21 @@ struct ReportRing: View {
             }
             .frame(width: 200, height: 200)
             VStack(alignment: .leading, spacing: 10) {
-                ReportLine(title: tr("Income"), amount: totals.income, currency: currency, color: .clear, textColor: .incomeText)
+                AmountLine(title: tr("Income"), amount: totals.income, currency: currency, color: .clear, textColor: .incomeText)
                 if totals.carryIn > 0 {
-                    ReportLine(title: tr("Carried in"), amount: totals.carryIn, currency: currency, color: .clear, textColor: .carryText)
+                    AmountLine(title: tr("Carried in"), amount: totals.carryIn, currency: currency, color: .clear, textColor: .carryText)
                 }
                 if totals.overspendIn > 0 {
-                    ReportLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: currency, color: ringColor(.overspendIn), textColor: .overspendText)
+                    AmountLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: currency, color: ringColor(.overspendIn), textColor: .overspendText)
                 }
-                ReportLine(title: ringName(.fixed), amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
-                ReportLine(title: ringName(.spent), amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
-                ReportLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
+                AmountLine(title: ringName(.fixed), amount: totals.fixed, currency: currency, color: .fixedCost, textColor: .fixedCostText)
+                AmountLine(title: ringName(.spent), amount: totals.spent, currency: currency, color: .spending, textColor: .spendingText)
+                AmountLine(title: ringName(.saved), amount: totals.saved, currency: currency, color: .saving, textColor: .savingText)
                 Divider()
                 if totals.left < 0 {
-                    ReportLine(title: ringName(.overspent), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
+                    AmountLine(title: ringName(.overspent), amount: totals.overspent, currency: currency, color: .overspend, textColor: .overspendText, bold: true)
                 } else {
-                    ReportLine(title: tr("Left"), amount: totals.left, currency: currency, color: .income, bold: true)
+                    AmountLine(title: tr("Left"), amount: totals.left, currency: currency, color: .income, bold: true)
                 }
             }
         }
@@ -149,19 +87,19 @@ struct MonthReport: View {
     var body: some View {
         let totals = month(profile, value)
         let days = timeline(profile.payments, value)
-        ReportPage(title: monthName(value), subtitle: profile.name) {
+        ReportPage(title: monthName(value), subtitle: profile.name, footer: reportFooter()) {
             ReportRing(totals: RingTotals(totals), currency: profile.currency)
             if totals.carryIn > 0 || totals.overspendIn > 0 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(verbatim: tr("Earlier Months"))
                         .font(.title3.bold())
                     if totals.carryIn > 0 {
-                        ReportLine(title: tr("Carried in"), amount: totals.carryIn, currency: profile.currency, textColor: .carryText)
+                        AmountLine(title: tr("Carried in"), amount: totals.carryIn, currency: profile.currency, textColor: .carryText)
                     }
                     if totals.overspendIn > 0 {
-                        ReportLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: profile.currency, color: ringColor(.overspendIn), textColor: .overspendText)
+                        AmountLine(title: ringName(.overspendIn), amount: totals.overspendIn, currency: profile.currency, color: ringColor(.overspendIn), textColor: .overspendText)
                     }
-                    ReportLine(title: tr("Left with earlier months"), amount: totals.left, currency: profile.currency, textColor: totals.left < 0 ? Color.overspendText : Color.primary, bold: true)
+                    AmountLine(title: tr("Left with earlier months"), amount: totals.left, currency: profile.currency, textColor: totals.left < 0 ? Color.overspendText : Color.primary, bold: true)
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
@@ -228,9 +166,9 @@ struct YearReport: View {
         let totals = year(profile, value)
         let now = isoMonth(.now)
         let until = value >= (yearMonth(now)?.year ?? value) ? ym(year: value, month: 12) : now
-        ReportPage(title: String(value), subtitle: profile.name) {
+        ReportPage(title: String(value), subtitle: profile.name, footer: reportFooter()) {
             ReportRing(totals: RingTotals(totals), currency: profile.currency)
-            ReportLine(title: tr("Saved all time"), amount: savedTotal(profile, upTo: until), currency: profile.currency, color: .saving, textColor: .savingText)
+            AmountLine(title: tr("Saved all time"), amount: savedTotal(profile, upTo: until), currency: profile.currency, color: .saving, textColor: .savingText)
             Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {
                 GridRow {
                     Text(verbatim: tr("Month"))
@@ -257,83 +195,5 @@ struct YearReport: View {
                 }
             }
         }
-    }
-}
-
-/// A sheet that renders a report once, shows a preview and shares it as PDF or PNG.
-struct ExportSheet<Report: View>: View {
-    let name: String
-    let report: Report
-    @Environment(\.dismiss) private var dismiss
-    @State private var format = "pdf"
-    @State private var pdf: URL?
-    @State private var png: URL?
-    @State private var preview: UIImage?
-    @State private var done = false
-
-    var body: some View {
-        let file = format == "pdf" ? pdf : png
-        NavigationStack {
-            ScrollView {
-                if let preview {
-                    Image(uiImage: preview)
-                        .resizable()
-                        .scaledToFit()
-                        .clipShape(.rect(cornerRadius: 8))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(.separator)
-                        }
-                        .padding()
-                        .accessibilityLabel(Text("Preview of \(name)"))
-                } else if done {
-                    ContentUnavailableView("Export failed", systemImage: "exclamationmark.triangle", description: Text("The report could not be created. Try again."))
-                } else {
-                    ProgressView()
-                        .padding(60)
-                }
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle("Export")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 12) {
-                    Picker("Format", selection: $format) {
-                        Text(verbatim: "PDF").tag("pdf")
-                        Text(verbatim: "PNG").tag("png")
-                    }
-                    .pickerStyle(.segmented)
-                    if let file {
-                        ShareLink(item: file) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                }
-                .padding()
-            }
-            .sensoryFeedback(.selection, trigger: format)
-            .task {
-                render()
-            }
-        }
-    }
-
-    private func render() {
-        let page = report.environment(\.locale, appLocale())
-        pdf = renderPDF(page, name: name)
-        png = renderPNG(page, name: name)
-        preview = png.flatMap { UIImage(contentsOfFile: $0.path(percentEncoded: false)) }
-        done = true
     }
 }

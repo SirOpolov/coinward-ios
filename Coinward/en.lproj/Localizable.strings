@@ -183,14 +183,11 @@
 "Equally" = "Equally";
 "Everyone is settled." = "Everyone is settled.";
 "Everyone pays the same. Cents that do not divide evenly go to the first members." = "Everyone pays the same. Cents that do not divide evenly go to the first members.";
-"Export" = "Export";
 "Export Backup" = "Export Backup";
 "Export Month" = "Export Month";
-"Export failed" = "Export failed";
 "Extend by 30 Days" = "Extend by 30 Days";
 "Extend by 7 Days" = "Extend by 7 Days";
 "For cash or anything else. Mark it as paid by hand." = "For cash or anything else. Mark it as paid by hand.";
-"Format" = "Format";
 "How to pay" = "How to pay";
 "IBAN" = "IBAN";
 "Import" = "Import";
@@ -220,7 +217,6 @@
 "Payment Methods" = "Payment Methods";
 "Payment link" = "Payment link";
 "Payments" = "Payments";
-"Preview of %@" = "Preview of %@";
 "Privacy" = "Privacy";
 "QR code for the bank transfer" = "QR code for the bank transfer";
 "QR codes for bank transfers work in euros only." = "QR codes for bank transfers work in euros only.";
@@ -231,7 +227,6 @@
 "Scan it in your banking app. Name, IBAN, amount and reference are filled in." = "Scan it in your banking app. Name, IBAN, amount and reference are filled in.";
 "Set a passcode in the iPhone settings to lock the app." = "Set a passcode in the iPhone settings to lock the app.";
 "Settle Up" = "Settle Up";
-"Share" = "Share";
 "Share of %@" = "Share of %@";
 "Shared Between" = "Shared Between";
 "Shared cost" = "Shared cost";
@@ -249,7 +244,6 @@
 "The balances are worked out again without it." = "The balances are worked out again without it.";
 "The fewest transfers that settle all costs. Tap one to pay it." = "The fewest transfers that settle all costs. Tap one to pay it.";
 "The link fills in the amount." = "The link fills in the amount.";
-"The report could not be created. Try again." = "The report could not be created. Try again.";
 "The shares add up to the amount." = "The shares add up to the amount.";
 "The shares must add up to the amount." = "The shares must add up to the amount.";
 "This file is no Coinward backup." = "This file is no Coinward backup.";

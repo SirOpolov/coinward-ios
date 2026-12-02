@@ -268,7 +268,7 @@ struct BackupExportView: View {
                     if shown.isEmpty {
                         Text("Nobody can open the file without this password, not even you. Keep it somewhere safe.")
                     } else {
-                        ErrorText(errors: shown)
+                        ErrorText(messages(shown))
                     }
                 }
                 Section {

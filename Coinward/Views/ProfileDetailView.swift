@@ -177,7 +177,7 @@ struct MemberForm: View {
                     Toggle("Count toward My Space", isOn: Binding(get: { member.isYou == true }, set: { member.isYou = $0 ? true : nil }))
                 } footer: {
                     if shown.contains(.noName) {
-                        ErrorText(errors: [.noName])
+                        ErrorText(messages([.noName]))
                     } else {
                         Text("This user is you: your share of costs and what you pay here count in your personal space.")
                     }
