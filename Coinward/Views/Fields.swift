@@ -1,6 +1,6 @@
 import SwiftUI
 import Combine
-import GlassCore
+import GlassUI
 
 /// A "YYYY-MM" month chosen with a month menu and a year menu.
 struct MonthField: View {
@@ -262,71 +262,6 @@ struct LockedBanner: View {
 /// True when the profile is past its end date today and must not be changed.
 func isReadOnly(_ profile: Profile) -> Bool {
     isLocked(profile, today: isoDay(.now))
-}
-
-extension View {
-    /// Exactly one button above the keyboard: the hide keyboard symbol. It hides the keyboard of whichever field is
-    /// focused and never saves or closes anything.
-    func keyboardDismiss() -> some View {
-        modifier(KeyboardDismiss())
-    }
-}
-
-/// Shows the hide keyboard button at the bottom edge while the keyboard is open. The bottom safe area follows the
-/// keyboard, so the button floats right above it.
-struct KeyboardDismiss: ViewModifier {
-    @State private var visible = false
-
-    func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .bottom) {
-                if visible {
-                    HStack {
-                        Spacer()
-                        Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") {
-                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                        }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-                visible = true
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                visible = false
-            }
-    }
-}
-
-/// A settings row label with a white symbol on a coloured rounded square, like the iOS Settings app.
-struct SettingsLabel: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    let color: Color
-
-    var body: some View {
-        Label {
-            Text(title)
-        } icon: {
-            Image(systemName: systemImage)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 29, height: 29)
-                .background(color, in: .rect(cornerRadius: 7))
-        }
-    }
-}
-
-/// True while `item` holds the record with `id`, so a dialog on that record's row opens anchored at the row.
-/// Closing the dialog clears `item`.
-func isShowing<T: Identifiable>(_ item: Binding<T?>, _ id: T.ID) -> Binding<Bool> {
-    Binding(get: { item.wrappedValue?.id == id }, set: { if !$0 { item.wrappedValue = nil } })
 }
 
 /// A user's name as `memberTitle` shows it, with the account username for you.

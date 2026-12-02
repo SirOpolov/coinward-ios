@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The users of a space with their payment methods: tap to edit, swipe to remove anyone but you, and a
 /// row to add one.
@@ -89,7 +89,7 @@ struct UsersView: View {
                 Text("Add incomes in the plan and assign them to a user.")
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Users")
         .sheet(item: $member) { item in
             MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id })) { saved in
