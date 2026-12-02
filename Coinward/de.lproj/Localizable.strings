@@ -147,12 +147,12 @@
 "The interval must be at least one month." = "Das Intervall muss mindestens einen Monat betragen.";
 "Saved all time" = "Insgesamt gespart";
 "Side job" = "Nebenjob";
-"This is me" = "Das bin ich";
+"Count toward My Space" = "Auf meinen Space anrechnen";
 "Together %@ per month. Incomes count in every month." = "Zusammen %@ pro Monat. Einkommen zählen in jedem Monat.";
 "Together %@ per month." = "Zusammen %@ pro Monat.";
 "Undo" = "Widerrufen";
 "What for?" = "Wofür?";
-"Your own member is marked as You." = "Dein eigenes Mitglied ist als Du markiert.";
+"This user is you: your share of costs and what you pay here count in your personal space." = "Dieser Nutzer bist du: Dein Anteil an Kosten und was du hier bezahlst, zählen in deinem persönlichen Space.";
 "%@ from %@" = "%@ ab %@";
 "%@ from %@ to %@" = "%@ von %@ bis %@";
 "%@ copy" = "%@ Kopie";

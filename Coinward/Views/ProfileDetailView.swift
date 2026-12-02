@@ -199,12 +199,12 @@ struct MemberForm: View {
                 Section {
                     TextField("Name", text: $member.name)
                         .textInputAutocapitalization(.words)
-                    Toggle("This is me", isOn: Binding(get: { member.isYou == true }, set: { member.isYou = $0 ? true : nil }))
+                    Toggle("Count toward My Space", isOn: Binding(get: { member.isYou == true }, set: { member.isYou = $0 ? true : nil }))
                 } footer: {
                     if shown.contains(.noName) {
                         ErrorText(errors: [.noName])
                     } else {
-                        Text("Your own member is marked as You.")
+                        Text("This user is you: your share of costs and what you pay here count in your personal space.")
                     }
                 }
                 Section("Color") {
