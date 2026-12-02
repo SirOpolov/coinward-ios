@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 @main
 struct CoinwardApp: App {

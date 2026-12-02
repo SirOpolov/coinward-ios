@@ -17,7 +17,7 @@
 
 ---
 
-A small budget planner for iOS 26 built with SwiftUI, without third-party libraries.
+A small budget planner for iOS 26 built with SwiftUI and [glass-skeleton](https://github.com/SirOpolov/glass-skeleton).
 
 ## Features
 

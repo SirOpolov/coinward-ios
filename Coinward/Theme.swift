@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import GlassCore
 
 /// Member colours in the order new members get them.
 let memberColors = ["blue", "green", "orange", "purple", "pink", "teal", "indigo", "brown"]
@@ -39,11 +40,8 @@ func nextColor(_ used: [String]) -> String {
     memberColors.first { !used.contains($0) } ?? memberColors[0]
 }
 
-/// A colour for light and dark mode as "#RRGGBB" strings.
-struct Shade: Equatable {
-    let light: String
-    let dark: String
-
+extension Shade {
+    /// The SwiftUI colour that switches between `light` and `dark` with the interface style.
     var color: Color {
         let lightColor = uiColor(light)
         let darkColor = uiColor(dark)
@@ -53,29 +51,10 @@ struct Shade: Equatable {
     }
 }
 
-/// The colour of "#RRGGBB" or "RRGGBB", nil for anything else.
-func rgb(_ hex: String) -> (red: Double, green: Double, blue: Double)? {
-    let clean = hex.trimmingCharacters(in: CharacterSet(charactersIn: "# "))
-    guard clean.count == 6, let value = Int(clean, radix: 16) else { return nil }
-    return (Double((value >> 16) & 255) / 255, Double((value >> 8) & 255) / 255, Double(value & 255) / 255)
-}
-
 /// The UIKit colour of "#RRGGBB", black for anything else.
 func uiColor(_ hex: String) -> UIColor {
     let value = rgb(hex) ?? (0, 0, 0)
     return UIColor(red: value.red, green: value.green, blue: value.blue, alpha: 1)
-}
-
-/// The contrast ratio of two "#RRGGBB" colours after WCAG 2.2, from 1 to 21.
-func contrastRatio(_ first: String, _ second: String) -> Double {
-    func luminance(_ hex: String) -> Double {
-        let value = rgb(hex) ?? (0, 0, 0)
-        let channel = { (part: Double) in part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4) }
-        return 0.2126 * channel(value.red) + 0.7152 * channel(value.green) + 0.0722 * channel(value.blue)
-    }
-    let a = luminance(first)
-    let b = luminance(second)
-    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
 }
 
 /// Cards, tiles and month cells in light and dark mode, the `surface` token of the brand book.

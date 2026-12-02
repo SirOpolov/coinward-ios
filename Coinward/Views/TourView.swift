@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// True when the welcome tour opens by itself: on a fresh install, never for someone who already has profiles.
 func shouldShowTour(seen: Bool, hasProfiles: Bool) -> Bool {

@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import GlassCore
 
 /// The profile as JSON with ISO 8601 dates and sorted keys.
 func encodeProfile(_ profile: Profile) throws -> Data {

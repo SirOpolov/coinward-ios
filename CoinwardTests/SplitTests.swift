@@ -1,5 +1,6 @@
 import XCTest
 @testable import Coinward
+import GlassCore
 
 /// A member id that sorts by its number.
 private func memberId(_ number: Int) -> UUID {

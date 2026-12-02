@@ -1,5 +1,6 @@
 import XCTest
 @testable import Coinward
+import GlassCore
 
 final class ValidationTests: XCTestCase {
     private func validPlan() -> Plan {
@@ -11,12 +12,6 @@ final class ValidationTests: XCTestCase {
             XCTAssertFalse(error.message.isEmpty, "\(error)")
         }
         XCTAssertEqual(Set(FormError.allCases.map(\.message)).count, FormError.allCases.count)
-    }
-
-    func testIsBlank() {
-        XCTAssertTrue(isBlank(""))
-        XCTAssertTrue(isBlank("  \n\t"))
-        XCTAssertFalse(isBlank(" a "))
     }
 
     func testValidProfile() {

@@ -1,5 +1,6 @@
 import XCTest
 @testable import Coinward
+import GlassCore
 
 final class PaymentDraftTests: XCTestCase {
     func testRoundTripOneTime() {

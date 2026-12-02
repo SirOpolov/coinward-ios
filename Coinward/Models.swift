@@ -1,4 +1,5 @@
 import Foundation
+import GlassCore
 
 /// One budget: a person, a couple, a household or a trip. Stored as one JSON file.
 struct Profile: Codable, Identifiable, Hashable {

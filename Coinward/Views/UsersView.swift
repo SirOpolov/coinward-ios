@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// The users of a space with their payment methods: tap to edit, swipe to remove anyone but you, and a
 /// row to add one.

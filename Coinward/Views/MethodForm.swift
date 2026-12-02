@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// A payment method in a list: its symbol, name and username, IBAN or text.
 struct MethodRow: View {

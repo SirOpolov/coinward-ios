@@ -2,7 +2,7 @@
 
 Instructions for agents, not a README: keep this file as rules for working on the repo without breaking it. When a change affects it (new files, build, workflow, conventions), update it in the same commit.
 
-SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.siropolov.coinward`. "Space" in the UI is `Profile` in code.
+SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` package (`project.yml`). Bundle id `de.siropolov.coinward`. "Space" in the UI is `Profile` in code.
 
 ## Rules
 - The repo is public. Never write private, personal or unreleased information into code, comments, commits, the README or this file.
@@ -12,7 +12,7 @@ SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.
 ## Build and test
 - Do not expect a local Swift or Xcode toolchain. CI (`.github/workflows/build.yml`, one `macos-26` job) is the build.
 - Edit `project.yml`, never the Xcode project: XcodeGen generates it (`*.xcodeproj` and `Coinward/Info.plist` are gitignored).
-- Every push to main runs the unit tests, then builds `Coinward.ipa` and uploads it with its `version` as the run artifact `ipa`. Batch commits and push once.
+- Pull requests run the unit tests. Every push to main runs the unit tests, then builds `Coinward.ipa` and uploads it with its `version` as the run artifact `ipa`. Batch commits and push once.
 - Never cancel a run (the README badge turns red). Never dispatch a run while a push run is going.
 - After a push, watch it: `gh run list --limit 1`, `gh run watch <id> --exit-status`, on failure `gh run view <id> --log-failed`.
 - For UI work, run `gh workflow run build.yml -f screenshots=true` (all tests, no release), download with `gh run download <id> -n screenshots` and check the light and dark screenshots before calling it done. `CoinwardUITests/ScreenshotTests.swift` uses `-demo YES`, `-demoEmpty YES` and `-demoScheme` (see `Coinward/Demo.swift`).
@@ -20,6 +20,7 @@ SwiftUI iPhone app, Swift 5, iOS 26, no third-party dependencies. Bundle id `de.
 - Never name a type `Coinward`. Never give a global helper the name of a `View` method (`colorScheme`, `tint`, ...): the view member wins inside views.
 
 ## Where code goes
+- Language, `tr`, amounts (`formatCents`, `parseCents`, `typedAmount`, `completedAmount`, `amountText`, `currencySymbol`), `Shade`, `rgb`, `contrastRatio`, `isBlank` and `initials` come from `GlassCore`. Use them, never copy package code into the app. Generic changes belong in glass-skeleton, released as a new tag first. Files that use them `import GlassCore`.
 - `Coinward/Models.swift`: Codable model structs and their pure mutations (`saveItem`, `saveMember`, `removeMember`, `upsert`, ...).
 - `Coinward/Store.swift`: app state. The only code that talks to `ProfileStorage`.
 - `Coinward/Storage.swift`: file storage and field sealing.
