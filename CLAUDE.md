@@ -10,7 +10,7 @@ SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` 
 - Never add a license.
 
 ## Build and test
-- Do not expect a local Swift or Xcode toolchain. CI (`.github/workflows/build.yml`, one `macos-26` job) is the build.
+- Do not expect a local Swift or Xcode toolchain. CI (`.github/workflows/build.yml`, one `macos-26` job) is the build. Its `concurrency` group keeps it to one macOS runner at a time: runs queue, and a newer queued run replaces an older queued one.
 - Edit `project.yml`, never the Xcode project: XcodeGen generates it (`*.xcodeproj` and `Coinward/Info.plist` are gitignored).
 - Pull requests run the unit tests. Every push to main runs the unit tests, then builds `Coinward.ipa` and uploads it with its `version` as the run artifact `ipa`. Batch commits and push once.
 - Never cancel a run (the README badge turns red). Never dispatch a run while a push run is going.
