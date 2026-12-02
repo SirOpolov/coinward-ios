@@ -106,9 +106,9 @@ let accentShades: [(key: String, shade: Shade)] = [
     ("Graphite", Shade(light: "#57534E", dark: "#57534E")),
 ]
 
-/// The accent of Coinward: violet 600, a light violet in dark mode. It marks the primary action, the selected tab and
-/// switches that are on, nothing else. It cannot be changed.
-let brandAccentShade = Shade(light: "#7C3AED", dark: "#A07CF8")
+/// The accent of Coinward: near-black in light mode, white in dark mode. It marks the primary action, the selected
+/// tab and switches that are on, nothing else. It cannot be changed.
+let brandAccentShade = Shade(light: "#1C1B1F", dark: "#FFFFFF")
 
 /// The fixed accent of Coinward as a colour.
 let brandAccent = brandAccentShade.color

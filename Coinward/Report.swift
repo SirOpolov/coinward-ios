@@ -10,7 +10,7 @@ struct ReportBranding: View {
             AppLogo(size: 40)
             Text(verbatim: "Coinward")
                 .font(.title2.bold())
-                .foregroundStyle(brandAccent)
+                .foregroundStyle(Color.brandGround)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
