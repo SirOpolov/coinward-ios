@@ -14,7 +14,6 @@ struct OverviewView: View {
     @SceneStorage("overviewScope") private var scope = "month"
     @SceneStorage("overviewMonth") private var storedMonth = ""
     @State private var exporting = false
-    @State private var editingCarry: String?
 
     private var selected: String {
         overviewMonth(storedMonth, today: isoMonth(.now))
@@ -111,28 +110,20 @@ struct OverviewView: View {
             if !isYear && !isFuture(selected, now: isoMonth(.now)) {
                 let hasOverride = profile.carryOverrides?[selected] != nil
                 Section {
-                    Button {
-                        editingCarry = selected
-                    } label: {
-                        if monthTotals.carryIn > 0 {
-                            AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
-                        } else if monthTotals.overspendIn > 0 {
-                            AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
-                        } else {
-                            AmountRow(title: "Carry", systemImage: "arrow.turn.down.right", amount: 0, currency: profile.currency, color: .secondary)
-                        }
+                    CarryRow(carry: monthTotals.carryIn - monthTotals.overspendIn, override: profile.carryOverrides?[selected], currency: profile.currency) { cents in
+                        store.update(profile.id) { setCarry(cents, for: selected, in: &$0) }
                     }
-                    .buttonStyle(.plain)
+                    .id(selected)
                     .disabled(isReadOnly(profile))
                 } footer: {
                     if hasOverride {
-                        Text("Set by you. Tap to change.")
+                        Text("Set by you. Set it to 0 to remove it.")
                     } else if monthTotals.carryIn > 0 {
                         Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
                     } else if monthTotals.overspendIn > 0 {
                         Text("Last month spent more than there was. It is taken from this month and lowers Left.")
                     } else {
-                        Text("What is left from earlier months. Tap to set it.")
+                        Text("What is left from earlier months. Enter it to set it.")
                     }
                 }
             }
@@ -190,24 +181,6 @@ struct OverviewView: View {
         .listSectionSpacing(16)
         .glassBackground()
         .navigationTitle("Overview")
-        .sheet(isPresented: Binding(get: { editingCarry != nil }, set: { if !$0 { editingCarry = nil } })) {
-            if let month = editingCarry {
-                CarrySheet(override: profile.carryOverrides?[month], currency: profile.currency) { value in
-                    store.update(profile.id) { copy in
-                        if let value {
-                            var overrides = copy.carryOverrides ?? [:]
-                            overrides[month] = value
-                            copy.carryOverrides = overrides
-                        } else {
-                            copy.carryOverrides?.removeValue(forKey: month)
-                            if copy.carryOverrides?.isEmpty == true {
-                                copy.carryOverrides = nil
-                            }
-                        }
-                    }
-                }
-            }
-        }
         .sheet(isPresented: $exporting) {
             if isYear {
                 ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
@@ -479,21 +452,24 @@ struct LimitView: View {
     }
 }
 
-/// A sheet to set or clear the carry override for one month.
-struct CarrySheet: View {
-    let override: Int?
+/// The carry of one month as an amount field in the row. Saves when editing ends or the sign flips, zero removes
+/// the override. The prompt shows the carry the month has without one.
+struct CarryRow: View {
+    let carry: Int
     let currency: String
-    let onSave: (Int?) -> Void
-    @Environment(\.dismiss) private var dismiss
+    let onSave: (Int) -> Void
     @State private var text: String
     @State private var negative: Bool
+    @State private var saved: Int?
+    @FocusState private var editing: Bool
 
-    init(override: Int?, currency: String, onSave: @escaping (Int?) -> Void) {
-        self.override = override
+    init(carry: Int, override: Int?, currency: String, onSave: @escaping (Int) -> Void) {
+        self.carry = carry
         self.currency = currency
         self.onSave = onSave
         _text = State(initialValue: override.map { centsText(abs($0)) } ?? "")
-        _negative = State(initialValue: (override ?? 0) < 0)
+        _negative = State(initialValue: (override ?? carry) < 0)
+        _saved = State(initialValue: override)
     }
 
     private var cents: Int {
@@ -501,52 +477,67 @@ struct CarrySheet: View {
         return negative ? -raw : raw
     }
 
+    private var color: Color {
+        if carry > 0 { return .carryText }
+        if carry < 0 { return .overspendText }
+        return .secondary
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    HStack {
-                        AmountField("Amount", text: $text, currency: currency)
-                        Button {
-                            negative.toggle()
-                        } label: {
-                            Text(verbatim: negative ? "\u{2212}" : "+")
-                                .font(.title2.monospaced().bold())
-                                .foregroundStyle(negative ? Color.overspendText : Color.incomeText)
-                                .frame(width: 44, height: 44)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
+        LabeledContent {
+            HStack(spacing: 4) {
+                TextField("Carry", text: Binding(get: { editing ? typedAmount(text) : completedAmount(text) }, set: { text = typedAmount($0) }), prompt: Text(verbatim: completedAmount(centsText(abs(carry)))))
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .monospacedDigit()
+                    .focused($editing)
+                Text(verbatim: currencySymbol(currency))
+                    .foregroundStyle(.secondary)
+                Button {
+                    negative.toggle()
+                    if !isBlank(text) {
+                        save()
                     }
-                } footer: {
-                    negative
-                        ? Text("You owe more than you have. This counts as overspend.")
-                        : Text("What you actually have at the start of this month.")
+                } label: {
+                    Text(verbatim: negative ? "\u{2212}" : "+")
+                        .font(.title2.monospaced().bold())
+                        .foregroundStyle(negative ? Color.overspendText : Color.incomeText)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
                 }
-                if override != nil {
-                    Section {
-                        Button("Remove Override") {
-                            onSave(nil)
-                            dismiss()
-                        }
-                    }
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(negative ? Text("Overspent last month") : Text("Left over from last month"))
             }
-            .navigationTitle("Carry")
-            .navigationBarTitleDisplayMode(.inline)
-            .keyboardDismiss()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+        } label: {
+            Label {
+                if carry > 0 {
+                    Text("Left over from last month")
+                } else if carry < 0 {
+                    Text("Overspent last month")
+                } else {
+                    Text("Carry")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        onSave(cents)
-                        dismiss()
-                    }
-                }
+            } icon: {
+                Image(systemName: carry < 0 ? "exclamationmark.triangle" : "arrow.turn.down.right")
+                    .foregroundStyle(color)
             }
         }
+        .onChange(of: editing) { _, now in
+            if !now {
+                save()
+            }
+        }
+        .onDisappear(perform: save)
+    }
+
+    private func save() {
+        let value = cents == 0 ? nil : cents
+        guard value != saved else { return }
+        saved = value
+        if value == nil {
+            text = ""
+        }
+        onSave(cents)
     }
 }
 
