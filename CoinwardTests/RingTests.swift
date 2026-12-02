@@ -133,7 +133,7 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, fixed: 400, spent: 300, saved: 100))
         XCTAssertEqual(ring.left, month.left)
 
-        let profile = Profile(name: "Test", members: [Member(name: "Anna", income: 1000)], plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(kind: .spending, amount: 100)])], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
+        let profile = Profile(name: "Test", plans: [Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(kind: .income, amount: 1000), Entry(kind: .spending, amount: 100)])], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
         let totals = year(profile, 2026)
         let yearRing = RingTotals(totals)
         XCTAssertEqual(yearRing.income, totals.income)
@@ -180,7 +180,7 @@ final class RingTests: XCTestCase {
     }
 
     func testMonthStatesThroughAYear() {
-        let profile = Profile(name: "Test", members: [Member(name: "Anna", income: 1000)], payments: [Payment(name: "Car", amount: 2500, date: "2026-03-10")])
+        let profile = Profile(name: "Test", plans: [Plan(name: "Salary", startMonth: "2026-01", entries: [Entry(kind: .income, amount: 1000)])], payments: [Payment(name: "Car", amount: 2500, date: "2026-03-10")])
         let states = year(profile, 2026).months.map(monthState)
         XCTAssertEqual(Array(states.prefix(6)), [.covered, .covered, .overspent, .covered, .covered, .covered])
     }
@@ -191,13 +191,21 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(RingTotals(income: 1000, spent: 300).overspent, 0)
     }
 
-    func testRingBandInsetsCornersAndSkipsEmptySegments() {
+    func testRingBandKeepsTheLengthOfItsAmount() {
         let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
-        XCTAssertTrue(RingBand(start: 0.3, end: 0.3, lineWidth: 20, corner: 4).path(in: rect).isEmpty)
-        let quarter = RingBand(start: 0, end: 0.25, lineWidth: 20, corner: 4).path(in: rect).boundingRect
-        XCTAssertEqual(quarter.maxX, 205.9, accuracy: 0.1)
-        XCTAssertEqual(quarter.minY, -5.9, accuracy: 0.1)
-        let full = RingBand(start: 0, end: 1, lineWidth: 20, corner: 4).path(in: rect).boundingRect
-        XCTAssertEqual(full.width, 212, accuracy: 0.5)
+        XCTAssertTrue(RingBand(start: 0.3, end: 0.3, lineWidth: 20, corner: 4, gap: 0).path(in: rect).isEmpty)
+        let quarter = RingBand(start: 0, end: 0.25, lineWidth: 20, corner: 4, gap: 0).path(in: rect).boundingRect
+        XCTAssertEqual(quarter.minX, 100, accuracy: 0.5)
+        XCTAssertEqual(quarter.maxY, 100, accuracy: 0.5)
+        XCTAssertEqual(quarter.maxX, 210, accuracy: 1.5)
+        XCTAssertEqual(quarter.minY, -10, accuracy: 1.5)
+        let tiny = RingBand(start: 0, end: 0.002, lineWidth: 20, corner: 4, gap: 0).path(in: rect).boundingRect
+        XCTAssertFalse(tiny.isEmpty)
+        XCTAssertGreaterThanOrEqual(tiny.minX, 99.5)
+        XCTAssertLessThanOrEqual(tiny.maxX, 101.5)
+        let cut = RingBand(start: 0, end: 0.25, lineWidth: 20, corner: 4, gap: 10).path(in: rect).boundingRect
+        XCTAssertLessThan(cut.maxY, 95)
+        let full = RingBand(start: 0, end: 1, lineWidth: 20, corner: 4, gap: 3).path(in: rect).boundingRect
+        XCTAssertEqual(full.width, 220, accuracy: 0.5)
     }
 }

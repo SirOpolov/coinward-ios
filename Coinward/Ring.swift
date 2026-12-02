@@ -149,13 +149,15 @@ func ringName(_ kind: RingSegment.Kind) -> String {
 }
 
 /// One ring segment from `start` to `end` as a band with slightly rounded corners, both fractions of the full
-/// circle from 12 o'clock. The band is inset by `corner` and stroked back out with round joins by
-/// `RingArcs`, which rounds its corners. Empty segments draw nothing, a full one is a plain band.
+/// circle from 12 o'clock. A gap of `gap` points is cut from its end and its corners are rounded by up to `corner`
+/// points, both shrink for short segments, so every segment keeps the length of its amount. Empty segments draw
+/// nothing, a full one is a plain band.
 struct RingBand: Shape {
     var start: Double
     var end: Double
     let lineWidth: CGFloat
     let corner: CGFloat
+    let gap: CGFloat
 
     var animatableData: AnimatablePair<Double, Double> {
         get { AnimatablePair(start, end) }
@@ -165,20 +167,26 @@ struct RingBand: Shape {
     func path(in rect: CGRect) -> Path {
         let center = CGPoint(x: rect.midX, y: rect.midY)
         let radius = min(rect.width, rect.height) / 2
-        let band = lineWidth - 2 * corner
-        guard end > start, radius > 0, band > 0 else { return Path() }
+        guard end > start, radius > 0, lineWidth > 0 else { return Path() }
         if end - start >= 1 {
             return Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
-                .strokedPath(StrokeStyle(lineWidth: band))
+                .strokedPath(StrokeStyle(lineWidth: lineWidth))
         }
-        let inset = Double(corner / radius)
+        let inner = radius - lineWidth / 2
+        let angle = (end - start) * 2 * .pi
+        let cut = min(Double(gap / radius), angle / 2)
+        let length = (angle - cut) * Double(inner)
+        let rounding = min(corner, lineWidth / 2, CGFloat(length / 2))
+        let inset = Double(rounding / radius)
         let from = start * 2 * .pi - .pi / 2 + inset
-        let to = max(from, end * 2 * .pi - .pi / 2 - inset)
+        let to = max(from, end * 2 * .pi - .pi / 2 - cut - inset)
+        let band = lineWidth - 2 * rounding
         var path = Path()
         path.addArc(center: center, radius: radius + band / 2, startAngle: .radians(from), endAngle: .radians(to), clockwise: false)
         path.addArc(center: center, radius: radius - band / 2, startAngle: .radians(to), endAngle: .radians(from), clockwise: true)
         path.closeSubpath()
-        return path
+        guard rounding > 0 else { return path }
+        return path.union(path.strokedPath(StrokeStyle(lineWidth: 2 * rounding, lineJoin: .round)))
     }
 }
 
@@ -189,16 +197,14 @@ struct RingArcs: View {
     var lineWidth: CGFloat = 22
 
     var body: some View {
-        let spacing = geometry.segments.count > 1 ? 0.004 : 0
-        let corner = lineWidth * 0.2
+        let gap = geometry.segments.count > 1 ? max(lineWidth * 0.12, 1.5) : 0
         ZStack {
             Circle()
                 .stroke(Color.secondary.opacity(0.15), lineWidth: lineWidth)
             ForEach(RingSegment.Kind.allCases, id: \.self) { kind in
                 let segment = ringArc(geometry, kind)
-                RingBand(start: segment.start, end: max(segment.start, segment.end - spacing), lineWidth: lineWidth, corner: corner)
+                RingBand(start: segment.start, end: segment.end, lineWidth: lineWidth, corner: lineWidth * 0.2, gap: gap)
                     .fill(ringColor(kind))
-                    .stroke(ringColor(kind), style: StrokeStyle(lineWidth: 2 * corner, lineJoin: .round))
             }
         }
         .padding(lineWidth / 2)
