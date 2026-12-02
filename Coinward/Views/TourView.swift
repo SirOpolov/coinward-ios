@@ -15,17 +15,18 @@ struct TourPage: Identifiable {
     let text: LocalizedStringKey
 }
 
-/// Four pages that explain Coinward: what it is, plans, expenses and the overview, and sharing costs.
+/// Five pages that explain Coinward: what it is, plans, expenses, sharing costs, and spaces with carry.
 /// Skip leaves at any time, the last page ends with Get Started.
 struct TourView: View {
     let onFinish: () -> Void
     @State private var page = 0
 
     private let pages = [
-        TourPage(id: 0, systemImage: "chart.pie.fill", color: .income, title: "Welcome to Coinward", text: "Plan your money month by month."),
-        TourPage(id: 1, systemImage: "list.clipboard.fill", color: .spending, title: "Plans", text: "Add your income, fixed costs like rent, and your savings, each with its own start and end. They count in every month they run."),
-        TourPage(id: 2, systemImage: "creditcard.fill", color: .saving, title: "Expenses and Overview", text: "Add what you spend, or money that comes in, in the Expense tab. The ring shows each month: spending, saved, left or overspent."),
-        TourPage(id: 3, systemImage: "person.2.fill", color: .carry, title: "Share Costs", text: "On a trip or in a household, split costs between members and settle up with PayPal, a bank transfer or cash."),
+        TourPage(id: 0, systemImage: "chart.pie.fill", color: .income, title: "Welcome to Coinward", text: "Plan the month, track what you spend, keep what is left. Start with a plan: add your income and biggest fixed costs."),
+        TourPage(id: 1, systemImage: "list.clipboard.fill", color: .spending, title: "Plans", text: "Your income, fixed costs and savings, each with a start and end month. They count automatically in every month they run."),
+        TourPage(id: 2, systemImage: "creditcard.fill", color: .saving, title: "Expenses", text: "Track what you spend and what comes in. The Overview ring shows each month at a glance: spending, saved and what is left."),
+        TourPage(id: 3, systemImage: "person.2.fill", color: .carry, title: "Split Costs", text: "Add members to share costs on a trip or in a household. Coinward works out who owes whom. Settle with PayPal, bank transfer or cash."),
+        TourPage(id: 4, systemImage: "square.stack.3d.up.fill", color: .fixedCost, title: "Spaces and More", text: "One budget per space. Set the carry to match your real balance. All data stays on this iPhone, with Face ID lock and backups."),
     ]
 
     var body: some View {

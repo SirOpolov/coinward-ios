@@ -200,13 +200,29 @@ func totals(_ profile: Profile, _ value: String, previous: Int) -> MonthTotals {
     return result
 }
 
+/// The carry into month `value`: the override when one is set, zero in manual carry mode, otherwise the
+/// chained leftover from the month before.
+func carryInto(_ profile: Profile, _ value: String, chained: Int) -> Int {
+    if let override = profile.carryOverrides?[value] {
+        return override
+    }
+    return profile.manualCarry == true ? 0 : chained
+}
+
 /// What was left at the end of the month before `value`, chained month by month from the profile's first month.
-/// Zero when `value` is not after the first month, so the work is bounded by the months that hold data.
+/// An override for `value` replaces the chain, manual carry mode defaults to zero.
 func leftBefore(_ profile: Profile, _ value: String) -> Int {
+    if profile.carryOverrides?[value] != nil {
+        return profile.carryOverrides![value]!
+    }
+    if profile.manualCarry == true {
+        return 0
+    }
     guard let start = firstMonth(profile) else { return 0 }
     var left = 0
     for offset in stride(from: 0, to: monthsBetween(start, value), by: 1) {
-        left = totals(profile, addMonths(start, offset), previous: left).left
+        let m = addMonths(start, offset)
+        left = totals(profile, m, previous: carryInto(profile, m, chained: left)).left
     }
     return left
 }
@@ -226,6 +242,8 @@ func year(_ profile: Profile, _ value: Int) -> YearTotals {
         let name = ym(year: value, month: number)
         if first.map({ monthIndex(name) <= $0 }) ?? true {
             previous = 0
+        } else if number > 1 {
+            previous = carryInto(profile, name, chained: previous)
         }
         let current = totals(profile, name, previous: previous)
         months.append(current)

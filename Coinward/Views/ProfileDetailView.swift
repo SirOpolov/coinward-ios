@@ -102,6 +102,7 @@ struct ProfileDetailView: View {
                     copy.starts = saved.starts
                     copy.limit = saved.limit
                     copy.isCounted = saved.isCounted
+                    copy.manualCarry = saved.manualCarry
                 }
                 if done {
                     changed += 1

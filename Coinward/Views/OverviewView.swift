@@ -10,6 +10,7 @@ struct OverviewView: View {
     @SceneStorage("overviewScope") private var scope = "month"
     @SceneStorage("overviewMonth") private var storedMonth = ""
     @State private var exporting = false
+    @State private var editingCarry = false
 
     private var selected: String {
         overviewMonth(storedMonth, today: isoMonth(.now))
@@ -103,17 +104,32 @@ struct OverviewView: View {
                     .accessibilityIdentifier("Payments of the month")
                 }
             }
-            if !isYear && !isFuture(selected, now: isoMonth(.now)) && (monthTotals.carryIn > 0 || monthTotals.overspendIn > 0) {
+            if !isYear && !isFuture(selected, now: isoMonth(.now)) {
+                let hasOverride = profile.carryOverrides?[selected] != nil
                 Section {
-                    if monthTotals.carryIn > 0 {
-                        AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
-                    } else {
-                        AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
+                    Button {
+                        editingCarry = true
+                    } label: {
+                        if monthTotals.carryIn > 0 {
+                            AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
+                        } else if monthTotals.overspendIn > 0 {
+                            AmountRow(title: "Overspent last month", systemImage: "exclamationmark.triangle", amount: monthTotals.overspendIn, currency: profile.currency, color: .overspendText)
+                        } else {
+                            AmountRow(title: "Carry", systemImage: "arrow.turn.down.right", amount: 0, currency: profile.currency, color: .secondary)
+                        }
                     }
+                    .tint(.primary)
+                    .disabled(isReadOnly(profile))
                 } footer: {
-                    monthTotals.carryIn > 0
-                        ? Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
-                        : Text("Last month spent more than there was. It is taken from this month and lowers Left.")
+                    if hasOverride {
+                        Text("Set by you. Tap to change.")
+                    } else if monthTotals.carryIn > 0 {
+                        Text("Money not spent until the end of last month, all months before added up. It moves into this month and is part of Left.")
+                    } else if monthTotals.overspendIn > 0 {
+                        Text("Last month spent more than there was. It is taken from this month and lowers Left.")
+                    } else {
+                        Text("What is left from earlier months. Tap to set it.")
+                    }
                 }
             }
             if !others.isEmpty {
@@ -169,6 +185,22 @@ struct OverviewView: View {
         .listSectionSpacing(16)
         .glassBackground()
         .navigationTitle("Overview")
+        .sheet(isPresented: $editingCarry) {
+            CarrySheet(override: profile.carryOverrides?[selected], currency: profile.currency) { value in
+                store.update(profile.id) { copy in
+                    if let value {
+                        var overrides = copy.carryOverrides ?? [:]
+                        overrides[selected] = value
+                        copy.carryOverrides = overrides
+                    } else {
+                        copy.carryOverrides?.removeValue(forKey: selected)
+                        if copy.carryOverrides?.isEmpty == true {
+                            copy.carryOverrides = nil
+                        }
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $exporting) {
             if isYear {
                 ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
@@ -437,6 +469,56 @@ struct LimitView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A sheet to set or clear the carry override for one month.
+struct CarrySheet: View {
+    let override: Int?
+    let currency: String
+    let onSave: (Int?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+
+    init(override: Int?, currency: String, onSave: @escaping (Int?) -> Void) {
+        self.override = override
+        self.currency = currency
+        self.onSave = onSave
+        _text = State(initialValue: override.map { centsText($0) } ?? "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    AmountField("Amount", text: $text, currency: currency)
+                } footer: {
+                    Text("What you actually have at the start of this month.")
+                }
+                if override != nil {
+                    Section {
+                        Button("Remove Override") {
+                            onSave(nil)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Carry")
+            .navigationBarTitleDisplayMode(.inline)
+            .keyboardDismiss()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        onSave(isBlank(text) ? 0 : (parseCents(text) ?? 0))
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }
 

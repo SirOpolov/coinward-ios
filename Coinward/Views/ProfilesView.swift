@@ -198,6 +198,11 @@ struct ProfileForm: View {
                 } footer: {
                     Text("Amounts stay as they are, nothing is converted.")
                 }
+                Section {
+                    Toggle("Manual carry", isOn: Binding(get: { profile.manualCarry == true }, set: { profile.manualCarry = $0 ? true : nil }))
+                } footer: {
+                    Text("Carry starts at zero each month. Set it yourself when you know what you have.")
+                }
                 if profile.isPersonal != true {
                     Section {
                         Toggle("Count in my personal space", isOn: Binding(get: { profile.isCounted != false }, set: { profile.isCounted = $0 ? nil : false }))

@@ -629,6 +629,50 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(lines.reduce(0) { $0 + $1.saving }, totals.saving)
     }
 
+    func testManualCarryDefaultsToZero() {
+        var profile = make(income: 1000, plans: [plan("2026-01")], payments: [pay(300, "2026-01-05")])
+        profile.manualCarry = true
+        XCTAssertEqual(month(profile, "2026-01").left, 700)
+        XCTAssertEqual(month(profile, "2026-02").carryIn, 0)
+        XCTAssertEqual(month(profile, "2026-02").left, 1000)
+        XCTAssertEqual(month(profile, "2026-03").carryIn, 0)
+    }
+
+    func testCarryOverrideInAutoMode() {
+        var profile = make(income: 1000, plans: [plan("2026-01")], payments: [pay(300, "2026-01-05")])
+        profile.carryOverrides = ["2026-02": 200]
+        XCTAssertEqual(month(profile, "2026-02").carryIn, 200)
+        XCTAssertEqual(month(profile, "2026-02").left, 1200)
+        XCTAssertEqual(month(profile, "2026-03").carryIn, 1200)
+    }
+
+    func testCarryOverrideInManualMode() {
+        var profile = make(income: 1000, plans: [plan("2026-01")])
+        profile.manualCarry = true
+        profile.carryOverrides = ["2026-06": 50000]
+        XCTAssertEqual(month(profile, "2026-05").carryIn, 0)
+        XCTAssertEqual(month(profile, "2026-06").carryIn, 50000)
+        XCTAssertEqual(month(profile, "2026-06").left, 51000)
+        XCTAssertEqual(month(profile, "2026-07").carryIn, 0)
+    }
+
+    func testCarryOverrideResetsChain() {
+        var profile = make(income: 1000, plans: [plan("2026-01")], payments: [pay(1500, "2026-01-05")])
+        profile.carryOverrides = ["2026-03": 100]
+        XCTAssertEqual(month(profile, "2026-02").overspendIn, 500)
+        XCTAssertEqual(month(profile, "2026-03").carryIn, 100)
+        XCTAssertEqual(month(profile, "2026-03").overspendIn, 0)
+        XCTAssertEqual(month(profile, "2026-04").carryIn, 1100)
+    }
+
+    func testManualCarryYearMatchesMonth() {
+        var profile = make(income: 1000, plans: [plan("2026-01")])
+        profile.manualCarry = true
+        profile.carryOverrides = ["2026-06": 300]
+        let totals = year(profile, 2026)
+        XCTAssertEqual(totals.months, (1...12).map { month(profile, ym(year: 2026, month: $0)) })
+    }
+
     func testHiddenMembersAreLeftOutOfTheOverview() {
         let anna = Member(name: "Anna", income: 2_000, isYou: true)
         var ben = Member(name: "Ben", income: 1_000)

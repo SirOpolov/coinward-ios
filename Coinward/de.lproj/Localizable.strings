@@ -408,3 +408,16 @@
 "Where the money in the ring comes from and goes to. Users switched off in Users are left out." = "Woher das Geld im Ring kommt und wohin es geht. In Nutzer ausgeschaltete Personen fehlen.";
 "Nothing yet" = "Noch nichts";
 "Add incomes in the plan and assign them to a user." = "Einkommen trägst du im Plan ein und ordnest sie einem Nutzer zu.";
+"Manual carry" = "Manueller Übertrag";
+"Carry starts at zero each month. Set it yourself when you know what you have." = "Der Übertrag startet jeden Monat bei null. Setze ihn selbst, wenn du weißt, was du hast.";
+"Carry" = "Übertrag";
+"What you actually have at the start of this month." = "Was du zu Beginn dieses Monats tatsächlich hast.";
+"Remove Override" = "Überschreibung entfernen";
+"Set by you. Tap to change." = "Von dir gesetzt. Tippe, um zu ändern.";
+"What is left from earlier months. Tap to set it." = "Was aus früheren Monaten übrig ist. Tippe, um es zu setzen.";
+"Plan the month, track what you spend, keep what is left. Start with a plan: add your income and biggest fixed costs." = "Plane den Monat, behalte im Blick, was du ausgibst, und behalte, was übrig ist. Starte mit einem Plan: trage Einkommen und die größten Fixkosten ein.";
+"Your income, fixed costs and savings, each with a start and end month. They count automatically in every month they run." = "Einkommen, Fixkosten und Sparbeträge, jeweils mit Start- und Endmonat. Sie zählen automatisch in jedem Monat, in dem sie laufen.";
+"Track what you spend and what comes in. The Overview ring shows each month at a glance: spending, saved and what is left." = "Trag ein, was du ausgibst und was reinkommt. Der Ring in der Übersicht zeigt jeden Monat auf einen Blick: Ausgaben, gespart und was übrig ist.";
+"Add members to share costs on a trip or in a household. Coinward works out who owes whom. Settle with PayPal, bank transfer or cash." = "Füge Mitglieder hinzu, um Kosten auf einer Reise oder im Haushalt zu teilen. Coinward rechnet aus, wer wem etwas schuldet. Ausgleichen per PayPal, Überweisung oder bar.";
+"Spaces and More" = "Spaces und mehr";
+"One budget per space. Set the carry to match your real balance. All data stays on this iPhone, with Face ID lock and backups." = "Ein Budget pro Space. Setze den Übertrag passend zu deinem echten Kontostand. Alle Daten bleiben auf diesem iPhone, mit Face ID und Backups.";

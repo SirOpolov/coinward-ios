@@ -26,9 +26,13 @@ struct Profile: Codable, Identifiable, Hashable {
     var limit: Int?
     /// False when your share of this space must not count in the personal space. Nil counts.
     var isCounted: Bool?
+    /// True when carry defaults to zero each month instead of chaining from earlier months.
+    var manualCarry: Bool?
+    /// Carry overrides by month ("YYYY-MM" to cents). When set, the month uses this value instead of the chain or zero.
+    var carryOverrides: [String: Int]?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal, starts, limit, isCounted
+        case id, name, currency, members, plans, payments, costs, settlements, expires, updatedAt, version, deletions, isPersonal, starts, limit, isCounted, manualCarry, carryOverrides
     }
 }
 
@@ -67,6 +71,8 @@ extension Profile {
         starts = try container.decodeIfPresent(String.self, forKey: .starts)
         limit = try container.decodeIfPresent(Int.self, forKey: .limit)
         isCounted = try container.decodeIfPresent(Bool.self, forKey: .isCounted)
+        manualCarry = try container.decodeIfPresent(Bool.self, forKey: .manualCarry)
+        carryOverrides = try container.decodeIfPresent([String: Int].self, forKey: .carryOverrides)
     }
 }
 
