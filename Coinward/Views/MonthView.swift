@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The payments of one month: the fixed costs of the plans and every expense and money in, grouped by day.
 struct MonthView: View {
@@ -127,7 +127,7 @@ struct MonthView: View {
                 }
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle(monthName(value))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

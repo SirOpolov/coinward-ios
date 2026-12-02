@@ -25,6 +25,10 @@ targets:
         product: GlassCore
       - package: GlassSkeleton
         product: GlassStorage
+      - package: GlassSkeleton
+        product: GlassUI
+      - package: GlassSkeleton
+        product: GlassLock
     info:
       path: Coinward/Info.plist
     settings:

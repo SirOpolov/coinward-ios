@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import GlassCore
+import GlassUI
 
 /// A file name without characters that file systems reject.
 func fileName(_ text: String) -> String {

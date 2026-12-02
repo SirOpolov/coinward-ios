@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The amounts a ring shows, in cents, for a month or a year. `fixed` are the fixed costs of the plans, `spent` the
 /// expenses.

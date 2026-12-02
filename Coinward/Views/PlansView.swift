@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// What comes in, goes out and is saved every month, each item with its own months, grouped by kind. One tap on an
 /// add button and one Save adds an item.
@@ -89,7 +89,7 @@ struct PlansView: View {
                 }
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Plans")
         .sheet(item: $form) { item in
             ItemForm(item: item, isNew: !items.contains(where: { $0.id == item.id }), currency: profile.currency, members: profile.members, suggestions: rankedCategories(profile)) { saved in

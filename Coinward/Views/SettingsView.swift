@@ -1,7 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import GlassCore
+import GlassUI
 import GlassStorage
+import GlassLock
 
 /// The account and space detail screens. They are resolved by one `navigationDestination` on the root of the start
 /// menu stack, because value links whose destination sits on a pushed view are resolved unreliably.
@@ -43,7 +44,7 @@ struct SettingsView: View {
                     Text(verbatim: "English").tag("en")
                     Text(verbatim: "Deutsch").tag("de")
                 } label: {
-                    SettingsLabel(title: "Language", systemImage: "globe", color: accentShades[5].shade.color)
+                    SettingsLabel("Language", systemImage: "globe", color: accentShades[5].shade.color)
                 }
                 .pickerStyle(.menu)
             } header: {
@@ -55,17 +56,17 @@ struct SettingsView: View {
                 Button {
                     touring = true
                 } label: {
-                    SettingsLabel(title: "Welcome Tour", systemImage: "sparkles", color: accentShades[3].shade.color)
+                    SettingsLabel("Welcome Tour", systemImage: "sparkles", color: accentShades[3].shade.color)
                 }
                 .tint(Color.primary)
                 LabeledContent {
                     Text(verbatim: version)
                 } label: {
-                    SettingsLabel(title: "Version", systemImage: "info", color: accentShades[7].shade.color)
+                    SettingsLabel("Version", systemImage: "info", color: accentShades[7].shade.color)
                 }
                 if let url = URL(string: "https://github.com/SirOpolov/coinward-ios") {
                     Link(destination: url) {
-                        SettingsLabel(title: "Source Code", systemImage: "chevron.left.forwardslash.chevron.right", color: accentShades[7].shade.color)
+                        SettingsLabel("Source Code", systemImage: "chevron.left.forwardslash.chevron.right", color: accentShades[7].shade.color)
                     }
                     .tint(Color.primary)
                 }
@@ -75,7 +76,7 @@ struct SettingsView: View {
                 Text("Your data is stored on this iPhone.")
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Settings")
         .sensoryFeedback(.success, trigger: changed)
         .sheet(isPresented: $touring) {
@@ -135,7 +136,7 @@ struct SettingsView: View {
         let name = lockName()
         return Section {
             Toggle(isOn: Binding(get: { lockEnabled }, set: { setLock($0) })) {
-                SettingsLabel(title: "Lock with \(name)", systemImage: "lock.fill", color: accentShades[0].shade.color)
+                SettingsLabel("Lock with \(name)", systemImage: "lock.fill", color: accentShades[0].shade.color)
             }
             .disabled(!available && !lockEnabled)
         } header: {
@@ -154,14 +155,14 @@ struct SettingsView: View {
             Button {
                 exporting = true
             } label: {
-                SettingsLabel(title: "Export Backup", systemImage: "square.and.arrow.up", color: accentShades[2].shade.color)
+                SettingsLabel("Export Backup", systemImage: "square.and.arrow.up", color: accentShades[2].shade.color)
             }
             .tint(Color.primary)
             .disabled(store.profiles.isEmpty)
             Button {
                 importing = true
             } label: {
-                SettingsLabel(title: "Import Backup", systemImage: "square.and.arrow.down", color: accentShades[2].shade.color)
+                SettingsLabel("Import Backup", systemImage: "square.and.arrow.down", color: accentShades[2].shade.color)
             }
             .tint(Color.primary)
         } header: {
@@ -178,7 +179,7 @@ struct SettingsView: View {
             return
         }
         Task {
-            if await authenticate() {
+            if await authenticate(reason: tr("Unlock your finances")) {
                 lockEnabled = true
                 changed += 1
             }
@@ -289,7 +290,7 @@ struct BackupExportView: View {
                     }
                 }
             }
-            .brandBackground()
+            .glassBackground()
             .navigationTitle("Export Backup")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
