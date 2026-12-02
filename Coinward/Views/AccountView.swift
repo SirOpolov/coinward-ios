@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
-import GlassCore
+import GlassUI
 
 /// The statistics the showcase card can show, in the order they are offered.
 let showcaseStats = ["saved", "plusMonths", "streak", "yearLeft"]
@@ -139,7 +139,7 @@ struct ShowcaseCard: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(Color.card, in: .rect(cornerRadius: 12))
+                        .background(Color.surface, in: .rect(cornerRadius: 12))
                     }
                 }
             }

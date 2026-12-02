@@ -163,7 +163,6 @@
 "Bank transfer" = "Überweisung";
 "Cash" = "Bar";
 "Choose at least one member to share with." = "Wähle mindestens ein Mitglied, mit dem geteilt wird.";
-"Coinward is locked" = "Coinward ist gesperrt";
 "Coinward never moves money. Mark the transfer as paid once it is done. Your budget stays the same." = "Coinward bewegt nie Geld. Markiere die Überweisung als bezahlt, sobald sie erledigt ist. Dein Budget bleibt gleich.";
 "Copy" = "Kopieren";
 "Copy Amount" = "Betrag kopieren";
@@ -217,7 +216,6 @@
 "Other" = "Andere";
 "Paid Back" = "Zurückgezahlt";
 "Paid by %@, %@" = "Bezahlt von %@, %@";
-"Passcode" = "Code";
 "Pay %@ with" = "%@ bezahlen mit";
 "Payment Methods" = "Zahlungsmethoden";
 "Payment link" = "Zahlungslink";
@@ -309,7 +307,6 @@
 "Expenses and Overview" = "Ausgaben und Übersicht";
 "Get Started" = "Los geht's";
 "Graphite" = "Graphit";
-"Hide Keyboard" = "Tastatur ausblenden";
 "Income, fixed costs and savings here count in every month the plan runs." = "Einnahmen, Fixkosten und Sparbeträge zählen in jedem Monat, in dem der Plan läuft.";
 "Keep Editing" = "Weiter bearbeiten";
 "Largest amount" = "Größter Betrag";

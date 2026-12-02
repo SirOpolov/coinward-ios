@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// Every space on this iPhone, with switching, creating and deleting. Opened from the start menu.
 struct ProfilesView: View {
@@ -60,7 +60,7 @@ struct ProfilesView: View {
                 }
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Spaces")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

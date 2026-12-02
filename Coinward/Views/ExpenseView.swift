@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The quickest way to log money out or in: the date is today and the payer is you, so tapping the amount, typing it
 /// and tapping Add is enough. The keyboard only opens when the amount field is tapped. Below the input, the one-time entries of a
@@ -148,7 +148,7 @@ struct ExpenseView: View {
                 Text("Recurring payments count on their day, every month or every few months.")
             }
         }
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Expenses")
         .scrollDismissesKeyboard(.interactively)
         .keyboardDismiss()

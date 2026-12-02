@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The screens the start menu opens, in the order of its buttons.
 enum StartRoute: String, CaseIterable, Hashable {
@@ -54,7 +54,7 @@ struct StartView: View {
                 } header: {
                     Text(verbatim: monthName(now))
                 }
-                .listRowBackground(Color.card)
+                .listRowBackground(Color.surface)
                 Section {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         ForEach(StartRoute.allCases, id: \.self) { route in
@@ -72,7 +72,7 @@ struct StartView: View {
                 .listRowInsets(EdgeInsets())
             }
             .listSectionSpacing(16)
-            .brandBackground()
+            .glassBackground()
             .navigationTitle(profile.name)
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
@@ -133,7 +133,7 @@ struct StartTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 64)
-        .background(Color.card, in: .rect(cornerRadius: 16))
+        .background(Color.surface, in: .rect(cornerRadius: 16))
         .contentShape(.rect(cornerRadius: 16))
     }
 }
