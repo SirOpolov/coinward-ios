@@ -233,17 +233,17 @@ func month(_ profile: Profile, _ value: String) -> MonthTotals {
 }
 
 /// The totals of the twelve months of year `value`, carried in from December of the year before.
-/// Every month equals `month(profile, ...)`: months up to the profile's first month start without carry.
+/// Every month equals `month(profile, ...)`: months up to the profile's first month chain nothing, only an override
+/// carries into them.
 func year(_ profile: Profile, _ value: Int) -> YearTotals {
     let first = firstMonth(profile).map(monthIndex)
     var previous = leftBefore(profile, ym(year: value, month: 1))
     var months: [MonthTotals] = []
     for number in 1...12 {
         let name = ym(year: value, month: number)
-        if first.map({ monthIndex(name) <= $0 }) ?? true {
-            previous = 0
-        } else if number > 1 {
-            previous = carryInto(profile, name, chained: previous)
+        if number > 1 {
+            let chains = first.map { monthIndex(name) > $0 } ?? false
+            previous = carryInto(profile, name, chained: chains ? previous : 0)
         }
         let current = totals(profile, name, previous: previous)
         months.append(current)

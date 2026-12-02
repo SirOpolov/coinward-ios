@@ -694,6 +694,25 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(totals.months, (1...12).map { month(profile, ym(year: 2026, month: $0)) })
     }
 
+    func testYearKeepsOverrideWithoutPlansOrPayments() {
+        var profile = make()
+        profile.manualCarry = true
+        profile.carryOverrides = ["2026-12": 50000]
+        let totals = year(profile, 2026)
+        XCTAssertEqual(totals.months[11].carryIn, 50000)
+        XCTAssertEqual(totals.months, (1...12).map { month(profile, ym(year: 2026, month: $0)) })
+    }
+
+    func testYearKeepsOverrideInFirstMonth() {
+        var profile = make(income: 1000, plans: [plan("2026-12")])
+        profile.manualCarry = true
+        profile.carryOverrides = ["2026-12": 300]
+        let totals = year(profile, 2026)
+        XCTAssertEqual(totals.months[11].carryIn, 300)
+        XCTAssertEqual(totals.months[11].left, 1300)
+        XCTAssertEqual(RingTotals(totals.months[11]).left, 1300)
+    }
+
     func testHiddenMembersAreLeftOutOfTheOverview() {
         let anna = Member(name: "Anna", income: 2_000, isYou: true)
         var ben = Member(name: "Ben", income: 1_000)

@@ -180,6 +180,7 @@ struct OverviewView: View {
         }
         .listSectionSpacing(16)
         .glassBackground()
+        .keyboardDismiss()
         .navigationTitle("Overview")
         .sheet(isPresented: $exporting) {
             if isYear {
