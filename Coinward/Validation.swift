@@ -6,7 +6,6 @@ enum FormError: Equatable, CaseIterable {
     case noMembers
     case memberWithoutName
     case severalYou
-    case incomeWithoutName
     case noAmount
     case badAmount
     case badMonth
@@ -31,7 +30,6 @@ enum FormError: Equatable, CaseIterable {
         case .noMembers: tr("Add at least one member.")
         case .memberWithoutName: tr("Every member needs a name.")
         case .severalYou: tr("Only one member can be you.")
-        case .incomeWithoutName: tr("Every income needs a name and an amount.")
         case .noAmount: tr("Enter an amount above zero.")
         case .badAmount: tr("Enter a valid amount.")
         case .badMonth: tr("Choose a valid month.")
@@ -81,17 +79,11 @@ func profileErrors(_ profile: Profile) -> [FormError] {
     return errors
 }
 
-/// The problems of a member: a name, an income that is not negative (forms pass -1 for text that is no amount), and a name and an amount above zero for every named income.
+/// The problems of a member: a name.
 func memberErrors(_ member: Member) -> [FormError] {
     var errors: [FormError] = []
     if isBlank(member.name) {
         errors.append(.noName)
-    }
-    if member.income < 0 {
-        errors.append(.badAmount)
-    }
-    if (member.incomes ?? []).contains(where: { isBlank($0.name) || $0.amount <= 0 }) {
-        errors.append(.incomeWithoutName)
     }
     return errors
 }

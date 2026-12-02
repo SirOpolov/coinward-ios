@@ -119,27 +119,17 @@ struct ProfileDetailView: View {
     }
 }
 
-/// A member in a list: avatar, name, the "You" marker and the monthly income.
+/// A member in a list: avatar, name and the "You" marker.
 struct MemberRow: View {
     let member: Member
-    let currency: String
 
     var body: some View {
-        let income = totalIncome(member)
         HStack(spacing: 12) {
             Avatar(member: member)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    MemberName(member: member)
-                    if member.isYou == true {
-                        YouBadge()
-                    }
-                }
-                if income > 0 {
-                    Text("\(formatCents(income, currency: currency)) per month")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
+            HStack(spacing: 6) {
+                MemberName(member: member)
+                if member.isYou == true {
+                    YouBadge()
                 }
             }
         }
@@ -148,40 +138,24 @@ struct MemberRow: View {
     }
 }
 
-/// A named income while it is being typed, the amount as text.
-struct IncomeDraft: Identifiable, Equatable {
-    var id = UUID()
-    var name = ""
-    var amount = ""
-}
-
-/// Name, colour, "You" marker, monthly net income and named extra incomes of a member.
+/// Name, colour, "You" marker and payment methods of a member.
 struct MemberForm: View {
     let isNew: Bool
-    let currency: String
     let onSave: (Member) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var member: Member
-    @State private var income: String
-    @State private var incomes: [IncomeDraft]
     @State private var method: PayMethod?
     @State private var touched = false
 
-    init(member: Member, isNew: Bool, currency: String, onSave: @escaping (Member) -> Void) {
+    init(member: Member, isNew: Bool, onSave: @escaping (Member) -> Void) {
         self.isNew = isNew
-        self.currency = currency
         self.onSave = onSave
         _member = State(initialValue: member)
-        _income = State(initialValue: member.income == 0 ? "" : centsText(member.income))
-        _incomes = State(initialValue: (member.incomes ?? []).map { IncomeDraft(id: $0.id, name: $0.name, amount: centsText($0.amount)) })
     }
 
     private var result: Member {
         var saved = member
         saved.name = member.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        saved.income = isBlank(income) ? 0 : parseCents(income) ?? -1
-        let list = incomes.map { NamedIncome(id: $0.id, name: $0.name.trimmingCharacters(in: .whitespacesAndNewlines), amount: parseCents($0.amount) ?? 0) }
-        saved.incomes = list.isEmpty ? nil : list
         return saved
     }
 
@@ -213,46 +187,7 @@ struct MemberForm: View {
                 Section {
                     Toggle("Counts in the overview", isOn: Binding(get: { member.inOverview != false }, set: { member.inOverview = $0 ? nil : false }))
                 } footer: {
-                    Text("When off, their income, plan entries and payments are left out of the ring and the tiles of this space.")
-                }
-                Section {
-                    AmountField(title: "Amount", text: $income, currency: currency)
-                } header: {
-                    Text("Monthly Net Income")
-                } footer: {
-                    if shown.contains(.badAmount) {
-                        ErrorText(errors: [.badAmount])
-                    } else {
-                        Text("Counts as income in every month. Leave it empty for trip friends who only share costs.")
-                    }
-                }
-                Section {
-                    ForEach($incomes) { $draft in
-                        HStack {
-                            TextField("Name", text: $draft.name, prompt: Text("Side job"))
-                                .textInputAutocapitalization(.sentences)
-                            AmountField(title: "Amount", text: $draft.amount, currency: currency)
-                                .frame(maxWidth: 130)
-                        }
-                    }
-                    .onDelete { offsets in
-                        incomes.remove(atOffsets: offsets)
-                    }
-                    Button {
-                        incomes.append(IncomeDraft())
-                    } label: {
-                        Label("Add Income", systemImage: "plus.circle.fill")
-                    }
-                } header: {
-                    Text("Other Incomes")
-                } footer: {
-                    if shown.contains(.incomeWithoutName) {
-                        ErrorText(errors: [.incomeWithoutName])
-                    } else if totalIncome(saved) > 0 && !incomes.isEmpty {
-                        Text("Together \(formatCents(totalIncome(saved), currency: currency)) per month.")
-                    } else {
-                        Text("Monthly extras like a side job or child benefit.")
-                    }
+                    Text("When off, their plan entries and payments are left out of the ring and the tiles of this space.")
                 }
                 Section {
                     ForEach(member.methods ?? []) { item in
@@ -284,12 +219,6 @@ struct MemberForm: View {
             .scrollDismissesKeyboard(.interactively)
             .interactiveDismissDisabled(touched)
             .onChange(of: member) {
-                touched = true
-            }
-            .onChange(of: income) {
-                touched = true
-            }
-            .onChange(of: incomes) {
                 touched = true
             }
             .sheet(item: $method) { item in

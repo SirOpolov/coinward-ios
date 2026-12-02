@@ -80,8 +80,6 @@
 "New Member" = "New Member";
 "Edit Member" = "Edit Member";
 "Color" = "Color";
-"Monthly Net Income" = "Monthly Net Income";
-"Counts as income in every month. Leave it empty for trip friends who only share costs." = "Counts as income in every month. Leave it empty for trip friends who only share costs.";
 "Blue" = "Blue";
 "Green" = "Green";
 "Orange" = "Orange";
@@ -117,7 +115,6 @@
 "Enter a valid amount." = "Enter a valid amount.";
 "Enter an amount above zero." = "Enter an amount above zero.";
 "Entries" = "Entries";
-"Every income needs a name and an amount." = "Every income needs a name and an amount.";
 "Every member needs a name." = "Every member needs a name.";
 "Income %@" = "Income %@";
 "saved %@" = "saved %@";
@@ -125,11 +122,9 @@
 "overspend carried in %@" = "overspend carried in %@";
 "overspent by %@" = "overspent by %@";
 "left %@" = "left %@";
-"Incomes count in every month. Trip friends who only share costs need none." = "Incomes count in every month. Trip friends who only share costs need none.";
 "It is removed from every month it is due in." = "It is removed from every month it is due in.";
 "Left per month" = "Left per month";
 "Overspent, left %@" = "Overspent, left %@";
-"Monthly extras like a side job or child benefit." = "Monthly extras like a side job or child benefit.";
 "Months" = "Months";
 "New Payment" = "New Payment";
 "New Recurring Payment" = "New Recurring Payment";
@@ -137,7 +132,6 @@
 "No data" = "No data";
 "Nobody" = "Nobody";
 "Only one member can be you." = "Only one member can be you.";
-"Other Incomes" = "Other Incomes";
 "Payments of this member stay in the space without a payer." = "Payments of this member stay in the space without a payer.";
 "Payments of this month show up here, grouped by day." = "Payments of this month show up here, grouped by day.";
 "Plan what comes in, what goes out and what you save each month." = "Plan what comes in, what goes out and what you save each month.";
@@ -146,10 +140,7 @@
 "Remove this member?" = "Remove this member?";
 "The interval must be at least one month." = "The interval must be at least one month.";
 "Saved all time" = "Saved all time";
-"Side job" = "Side job";
 "Count toward My Space" = "Count toward My Space";
-"Together %@ per month. Incomes count in every month." = "Together %@ per month. Incomes count in every month.";
-"Together %@ per month." = "Together %@ per month.";
 "Undo" = "Undo";
 "What for?" = "What for?";
 "This user is you: your share of costs and what you pay here count in your personal space." = "This user is you: your share of costs and what you pay here count in your personal space.";
@@ -422,7 +413,8 @@
 "Shared" = "Shared";
 "User" = "User";
 "Counts in the overview" = "Counts in the overview";
-"When off, their income, plan entries and payments are left out of the ring and the tiles of this space." = "When off, their income, plan entries and payments are left out of the ring and the tiles of this space.";
+"When off, their plan entries and payments are left out of the ring and the tiles of this space." = "When off, their plan entries and payments are left out of the ring and the tiles of this space.";
 "By user" = "By user";
 "Where the money in the ring comes from and goes to. Users switched off in Users are left out." = "Where the money in the ring comes from and goes to. Users switched off in Users are left out.";
 "Nothing yet" = "Nothing yet";
+"Add incomes in the plan and assign them to a user." = "Add incomes in the plan and assign them to a user.";
