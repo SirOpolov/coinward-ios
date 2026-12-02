@@ -147,12 +147,12 @@
 "The interval must be at least one month." = "The interval must be at least one month.";
 "Saved all time" = "Saved all time";
 "Side job" = "Side job";
-"This is me" = "This is me";
+"Count toward My Space" = "Count toward My Space";
 "Together %@ per month. Incomes count in every month." = "Together %@ per month. Incomes count in every month.";
 "Together %@ per month." = "Together %@ per month.";
 "Undo" = "Undo";
 "What for?" = "What for?";
-"Your own member is marked as You." = "Your own member is marked as You.";
+"This user is you: your share of costs and what you pay here count in your personal space." = "This user is you: your share of costs and what you pay here count in your personal space.";
 "%@ from %@" = "%@ from %@";
 "%@ from %@ to %@" = "%@ from %@ to %@";
 "%@ copy" = "%@ copy";

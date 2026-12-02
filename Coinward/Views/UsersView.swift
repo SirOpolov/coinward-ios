@@ -65,7 +65,7 @@ struct UsersView: View {
                                     changed += 1
                                 }
                             } label: {
-                                Label("This is me", systemImage: "person.crop.circle.badge.checkmark")
+                                Label("Count toward My Space", systemImage: "person.crop.circle.badge.checkmark")
                             }
                         }
                         if removable {
