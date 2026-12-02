@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import GlassCore
 import GlassUI
 import GlassExport
 
@@ -49,8 +50,13 @@ func accountPhoto(_ data: Data) -> Data? {
 struct AccountPhoto: View {
     let account: Account
     var size: CGFloat = 60
+    @Environment(\.brand) private var brand
+    @Environment(\.colorScheme) private var colorScheme
+    @AppStorage(accentKey) private var accent = ""
 
     var body: some View {
+        let shade = resolvedAccent(brand, stored: accent)
+        let foreground = Color(uiColor: uiColor(contrastForeground(colorScheme == .dark ? shade.dark : shade.light)))
         Group {
             if let data = account.photo, let image = UIImage(data: data) {
                 Image(uiImage: image)
@@ -63,11 +69,11 @@ struct AccountPhoto: View {
                         if let name = account.name, !initials(name).isEmpty {
                             Text(verbatim: initials(name))
                                 .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(foreground)
                         } else {
                             Image(systemName: "person.fill")
                                 .font(.system(size: size * 0.42))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(foreground)
                         }
                     }
             }
