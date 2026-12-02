@@ -60,6 +60,7 @@ struct MonthView: View {
                             form = Payment(date: defaultDay())
                         }
                         .buttonStyle(.borderedProminent)
+                        .tint(.brandGround)
                         .disabled(readOnly)
                     }
                 }

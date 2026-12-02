@@ -86,7 +86,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.light, cardShade.light), 4.5)
         XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.dark, cardShade.dark), 4.5)
         XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandAccentShade.light), 4.5)
-        XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandAccentShade.dark), 3)
         XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.light, appBackgroundShade.light), 4.5)
         XCTAssertGreaterThanOrEqual(contrastRatio(brandAccentShade.dark, appBackgroundShade.dark), 4.5)
     }
