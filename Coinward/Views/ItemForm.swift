@@ -1,5 +1,6 @@
 import SwiftUI
 import GlassUI
+import GlassCalendar
 
 /// The text colour of an entry kind.
 func kindColor(_ kind: Entry.Kind) -> Color {
@@ -114,7 +115,7 @@ struct ItemForm: View {
                     .listRowInsets(EdgeInsets())
                 }
                 Section {
-                    AmountInput(title: "Amount per month", text: $amount)
+                    AmountInput("Amount per month", text: $amount)
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .foregroundStyle(kindColor(item.entry.kind))
                         .focused($focused)
@@ -134,20 +135,20 @@ struct ItemForm: View {
                         }
                     }
                 } footer: {
-                    ErrorText(errors: shown.filter { $0 == .noName || $0 == .noAmount })
+                    ErrorText(messages(shown.filter { $0 == .noName || $0 == .noAmount }))
                 }
                 Section {
-                    MonthField(title: "Start", value: $item.startMonth)
+                    MonthField("Start", value: $item.startMonth)
                     Toggle("Ends", isOn: $hasEnd.animation())
                     if hasEnd {
-                        MonthField(title: "End", value: $end)
+                        MonthField("End", value: $end)
                     }
                 } footer: {
                     let problems = shown.filter { $0 == .endBeforeStart || $0 == .badMonth }
                     if problems.isEmpty {
                         Text("Counts in every month from start to end, both included.")
                     } else {
-                        ErrorText(errors: problems)
+                        ErrorText(messages(problems))
                     }
                 }
                 if !isNew {

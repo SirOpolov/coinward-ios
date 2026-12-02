@@ -1,5 +1,6 @@
 import SwiftUI
 import GlassUI
+import GlassExport
 
 /// The payments of one month: the fixed costs of the plans and every expense and money in, grouped by day.
 struct MonthView: View {

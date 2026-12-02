@@ -1,5 +1,6 @@
 import SwiftUI
 import GlassUI
+import GlassCalendar
 
 /// A payment while it is being typed: the amount as text, the date as a `Date`, the repeat options as switches.
 struct PaymentDraft: Equatable {
@@ -84,7 +85,7 @@ struct PaymentFields: View {
             }
             .pickerStyle(.segmented)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                AmountInput(title: "Amount", text: $draft.amount)
+                AmountInput("Amount", text: $draft.amount)
                     .font(.system(.largeTitle, design: .rounded, weight: .bold))
                     .foregroundStyle(draft.incoming ? Color.incomeText : Color.primary)
                     .focused(amountFocus)
@@ -95,7 +96,7 @@ struct PaymentFields: View {
             }
             .padding(.vertical, 4)
         } footer: {
-            ErrorText(errors: errors.filter { $0 == .noAmount })
+            ErrorText(messages(errors.filter { $0 == .noAmount }))
         }
         Section {
             TextField("What for?", text: $draft.name)
@@ -129,13 +130,13 @@ struct PaymentFields: View {
                 }
                 Toggle("Ends", isOn: $draft.hasEnd.animation())
                 if draft.hasEnd {
-                    MonthField(title: "Last month", value: $draft.end)
+                    MonthField("Last month", value: $draft.end)
                 }
             }
         } footer: {
             let problems = errors.filter { $0 != .noAmount }
             if !problems.isEmpty {
-                ErrorText(errors: problems)
+                ErrorText(messages(problems))
             } else if draft.repeats {
                 Text("Counts in every month it is due, on the same day of the month.")
             }

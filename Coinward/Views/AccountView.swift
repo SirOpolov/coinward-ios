@@ -2,6 +2,7 @@ import PhotosUI
 import SwiftUI
 import UIKit
 import GlassUI
+import GlassExport
 
 /// The statistics the showcase card can show, in the order they are offered.
 let showcaseStats = ["saved", "plusMonths", "streak", "yearLeft"]

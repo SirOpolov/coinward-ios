@@ -2,73 +2,6 @@ import SwiftUI
 import Combine
 import GlassUI
 
-/// A "YYYY-MM" month chosen with a month menu and a year menu.
-struct MonthField: View {
-    let title: LocalizedStringKey
-    @Binding var value: String
-
-    private var parts: (year: Int, month: Int) {
-        yearMonth(value) ?? yearMonth(isoMonth(.now)) ?? (year: 2026, month: 1)
-    }
-
-    private var years: [Int] {
-        let now = yearMonth(isoMonth(.now))?.year ?? 2026
-        return Array(min(parts.year, now - 10)...max(parts.year, now + 10))
-    }
-
-    var body: some View {
-        LabeledContent(title) {
-            HStack(spacing: 4) {
-                Picker(title, selection: Binding(get: { parts.month }, set: { value = ym(year: parts.year, month: $0) })) {
-                    ForEach(1...12, id: \.self) { number in
-                        Text(shortMonthName(number)).tag(number)
-                    }
-                }
-                Picker(title, selection: Binding(get: { parts.year }, set: { value = ym(year: $0, month: parts.month) })) {
-                    ForEach(years, id: \.self) { number in
-                        Text(verbatim: String(number)).tag(number)
-                    }
-                }
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
-        }
-    }
-}
-
-/// A text field for an amount on the decimal pad, typed as written: "12" is 12,00 and "12,5" is 12,50. `text` holds
-/// the amount as `parseCents` reads it and is shown with the decimal separator of the app language. Outside of
-/// editing it shows two decimals, so "12" reads "12,00" once the field is left. Only the display changes.
-struct AmountInput: View {
-    let title: LocalizedStringKey
-    @Binding var text: String
-    var prompt = Text(verbatim: "0")
-    @FocusState private var editing: Bool
-
-    var body: some View {
-        TextField(title, text: Binding(get: { editing ? typedAmount(text) : completedAmount(text) }, set: { text = typedAmount($0) }), prompt: prompt)
-            .keyboardType(.decimalPad)
-            .multilineTextAlignment(.trailing)
-            .monospacedDigit()
-            .focused($editing)
-    }
-}
-
-/// An `AmountInput` with the currency symbol behind it.
-struct AmountField: View {
-    let title: LocalizedStringKey
-    @Binding var text: String
-    let currency: String
-
-    var body: some View {
-        HStack {
-            AmountInput(title: title, text: $text, prompt: Text(title))
-            Text(verbatim: currencySymbol(currency))
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
 /// A coloured circle with the initials of the member's shown name.
 struct Avatar: View {
     let member: Member
@@ -85,22 +18,6 @@ struct Avatar: View {
                     .foregroundStyle(.white)
             }
             .accessibilityHidden(true)
-    }
-}
-
-/// Red error lines for a form section footer. Shows nothing when `errors` is empty.
-struct ErrorText: View {
-    let errors: [FormError]
-
-    var body: some View {
-        if !errors.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(errors, id: \.self) { error in
-                    Label(error.message, systemImage: "exclamationmark.circle")
-                }
-            }
-            .foregroundStyle(Color.overspendText)
-        }
     }
 }
 

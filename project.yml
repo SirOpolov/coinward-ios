@@ -29,6 +29,10 @@ targets:
         product: GlassUI
       - package: GlassSkeleton
         product: GlassLock
+      - package: GlassSkeleton
+        product: GlassExport
+      - package: GlassSkeleton
+        product: GlassCalendar
     info:
       path: Coinward/Info.plist
     settings:

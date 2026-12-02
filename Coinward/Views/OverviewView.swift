@@ -1,5 +1,6 @@
 import SwiftUI
 import GlassUI
+import GlassExport
 
 /// The money of one month or one year: a single ring, four tiles, the details that apply and the twelve months.
 /// Opens on the current month. Tapping a month selects it in place. Scope and month survive leaving the screen.

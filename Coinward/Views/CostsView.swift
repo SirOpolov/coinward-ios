@@ -405,7 +405,7 @@ struct CostForm: View {
             Form {
                 Section {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        AmountInput(title: "Amount", text: $draft.amount)
+                        AmountInput("Amount", text: $draft.amount)
                             .font(.system(.largeTitle, design: .rounded, weight: .bold))
                             .focused($focused)
                         Text(verbatim: currencySymbol(profile.currency))
@@ -415,7 +415,7 @@ struct CostForm: View {
                     }
                     .padding(.vertical, 4)
                 } footer: {
-                    ErrorText(errors: shown.filter { $0 == .noAmount || $0 == .badDate })
+                    ErrorText(messages(shown.filter { $0 == .noAmount || $0 == .badDate }))
                 }
                 Section {
                     TextField("What for?", text: $draft.name)
@@ -521,7 +521,7 @@ struct CostForm: View {
             Spacer()
             if selected {
                 if draft.custom {
-                    AmountInput(title: "Amount", text: Binding(get: { draft.customShares[member.id] ?? "" }, set: { draft.customShares[member.id] = $0 }))
+                    AmountInput("Amount", text: Binding(get: { draft.customShares[member.id] ?? "" }, set: { draft.customShares[member.id] = $0 }))
                         .frame(maxWidth: 110)
                         .accessibilityLabel(Text("Share of \(member.name)"))
                     Text(verbatim: currencySymbol(profile.currency))
@@ -540,7 +540,7 @@ struct CostForm: View {
     private func splitFooter(_ shown: [FormError]) -> some View {
         let problems = shown.filter { $0 == .noSharers || $0 == .badAmount }
         if !problems.isEmpty {
-            ErrorText(errors: problems)
+            ErrorText(messages(problems))
         } else if draft.custom {
             let rest = draft.unassigned
             if rest > 0 {

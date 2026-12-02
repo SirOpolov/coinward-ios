@@ -75,6 +75,11 @@ func profileErrors(_ profile: Profile) -> [FormError] {
     return errors
 }
 
+/// The messages of form errors, for `ErrorText` in a section footer.
+func messages(_ errors: [FormError]) -> [String] {
+    errors.map(\.message)
+}
+
 /// The problems of a member: a name.
 func memberErrors(_ member: Member) -> [FormError] {
     var errors: [FormError] = []
