@@ -76,7 +76,7 @@ struct StartView: View {
             .navigationTitle(profile.name)
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
-                case .overview: OverviewView(profile: profile)
+                case .overview: OverviewView(profileId: profile.id)
                 case .plans: PlansView(profile: profile)
                 case .expenses: ExpenseView(profile: profile)
                 case .split: CostsView(profile: profile)

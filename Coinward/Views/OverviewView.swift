@@ -5,12 +5,16 @@ import GlassExport
 /// The money of one month or one year: a single ring, four tiles, the details that apply and the twelve months.
 /// Opens on the current month. Tapping a month selects it in place. Scope and month survive leaving the screen.
 struct OverviewView: View {
-    let profile: Profile
+    let profileId: UUID
     @Environment(Store.self) private var store
+
+    private var profile: Profile {
+        store.profile(profileId) ?? Profile()
+    }
     @SceneStorage("overviewScope") private var scope = "month"
     @SceneStorage("overviewMonth") private var storedMonth = ""
     @State private var exporting = false
-    @State private var editingCarry = false
+    @State private var editingCarry: String?
 
     private var selected: String {
         overviewMonth(storedMonth, today: isoMonth(.now))
@@ -107,7 +111,9 @@ struct OverviewView: View {
             if !isYear && !isFuture(selected, now: isoMonth(.now)) {
                 let hasOverride = profile.carryOverrides?[selected] != nil
                 Section {
-                    Group {
+                    Button {
+                        editingCarry = selected
+                    } label: {
                         if monthTotals.carryIn > 0 {
                             AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
                         } else if monthTotals.overspendIn > 0 {
@@ -116,10 +122,8 @@ struct OverviewView: View {
                             AmountRow(title: "Carry", systemImage: "arrow.turn.down.right", amount: 0, currency: profile.currency, color: .secondary)
                         }
                     }
-                    .contentShape(.rect)
-                    .onTapGesture {
-                        if !isReadOnly(profile) { editingCarry = true }
-                    }
+                    .buttonStyle(.plain)
+                    .disabled(isReadOnly(profile))
                 } footer: {
                     if hasOverride {
                         Text("Set by you. Tap to change.")
@@ -185,17 +189,19 @@ struct OverviewView: View {
         .listSectionSpacing(16)
         .glassBackground()
         .navigationTitle("Overview")
-        .sheet(isPresented: $editingCarry) {
-            CarrySheet(override: profile.carryOverrides?[selected], currency: profile.currency) { value in
-                store.update(profile.id) { copy in
-                    if let value {
-                        var overrides = copy.carryOverrides ?? [:]
-                        overrides[selected] = value
-                        copy.carryOverrides = overrides
-                    } else {
-                        copy.carryOverrides?.removeValue(forKey: selected)
-                        if copy.carryOverrides?.isEmpty == true {
-                            copy.carryOverrides = nil
+        .sheet(isPresented: Binding(get: { editingCarry != nil }, set: { if !$0 { editingCarry = nil } })) {
+            if let month = editingCarry {
+                CarrySheet(override: profile.carryOverrides?[month], currency: profile.currency) { value in
+                    store.update(profile.id) { copy in
+                        if let value {
+                            var overrides = copy.carryOverrides ?? [:]
+                            overrides[month] = value
+                            copy.carryOverrides = overrides
+                        } else {
+                            copy.carryOverrides?.removeValue(forKey: month)
+                            if copy.carryOverrides?.isEmpty == true {
+                                copy.carryOverrides = nil
+                            }
                         }
                     }
                 }
