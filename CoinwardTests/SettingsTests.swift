@@ -114,12 +114,6 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(["0.05", "0,05"].contains(plainAmount(5)))
     }
 
-    func testFileNames() {
-        XCTAssertEqual(fileName("Trip 2026/05: Lisbon"), "Trip 2026-05- Lisbon")
-        XCTAssertEqual(fileName("  "), "Coinward")
-        XCTAssertEqual(fileName("Home 2026"), "Home 2026")
-    }
-
     func testTourOnlyOnAFreshInstall() {
         XCTAssertTrue(shouldShowTour(seen: false, hasProfiles: false))
         XCTAssertFalse(shouldShowTour(seen: true, hasProfiles: false))

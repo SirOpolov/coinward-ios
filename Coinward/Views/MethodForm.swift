@@ -68,7 +68,7 @@ struct MethodForm: View {
                     fields
                 } footer: {
                     if touched || !isNew, !errors.isEmpty {
-                        ErrorText(errors: errors)
+                        ErrorText(messages(errors))
                     } else {
                         hint
                     }

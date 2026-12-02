@@ -183,14 +183,11 @@
 "Equally" = "Gleichmäßig";
 "Everyone is settled." = "Alle sind ausgeglichen.";
 "Everyone pays the same. Cents that do not divide evenly go to the first members." = "Alle zahlen gleich viel. Cents, die sich nicht gleichmäßig aufteilen lassen, tragen die ersten Mitglieder.";
-"Export" = "Exportieren";
 "Export Backup" = "Backup exportieren";
 "Export Month" = "Monat exportieren";
-"Export failed" = "Export fehlgeschlagen";
 "Extend by 30 Days" = "Um 30 Tage verlängern";
 "Extend by 7 Days" = "Um 7 Tage verlängern";
 "For cash or anything else. Mark it as paid by hand." = "Für Bargeld oder anderes. Markiere es von Hand als bezahlt.";
-"Format" = "Format";
 "How to pay" = "Wie gezahlt wird";
 "IBAN" = "IBAN";
 "Import" = "Importieren";
@@ -220,7 +217,6 @@
 "Payment Methods" = "Zahlungsmethoden";
 "Payment link" = "Zahlungslink";
 "Payments" = "Zahlungen";
-"Preview of %@" = "Vorschau von %@";
 "Privacy" = "Datenschutz";
 "QR code for the bank transfer" = "QR-Code für die Überweisung";
 "QR codes for bank transfers work in euros only." = "QR-Codes für Überweisungen gibt es nur in Euro.";
@@ -231,7 +227,6 @@
 "Scan it in your banking app. Name, IBAN, amount and reference are filled in." = "Scanne ihn in deiner Banking-App. Name, IBAN, Betrag und Verwendungszweck sind ausgefüllt.";
 "Set a passcode in the iPhone settings to lock the app." = "Lege in den iPhone-Einstellungen einen Code fest, um die App zu sperren.";
 "Settle Up" = "Ausgleichen";
-"Share" = "Teilen";
 "Share of %@" = "Anteil von %@";
 "Shared Between" = "Geteilt zwischen";
 "Shared cost" = "Geteilte Kosten";
@@ -249,7 +244,6 @@
 "The balances are worked out again without it." = "Die Salden werden ohne sie neu berechnet.";
 "The fewest transfers that settle all costs. Tap one to pay it." = "Die wenigsten Überweisungen, die alle Kosten ausgleichen. Tippe eine an, um sie zu bezahlen.";
 "The link fills in the amount." = "Der Link füllt den Betrag aus.";
-"The report could not be created. Try again." = "Der Bericht konnte nicht erstellt werden. Versuche es erneut.";
 "The shares add up to the amount." = "Die Anteile ergeben den Betrag.";
 "The shares must add up to the amount." = "Die Anteile müssen den Betrag ergeben.";
 "This file is no Coinward backup." = "Diese Datei ist kein Coinward-Backup.";
