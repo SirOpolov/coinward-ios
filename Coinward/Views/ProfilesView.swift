@@ -188,7 +188,7 @@ struct ProfileForm: View {
                     TextField("Name", text: $profile.name, prompt: Text("Personal"))
                         .textInputAutocapitalization(.words)
                 } footer: {
-                    ErrorText(errors: errors)
+                    ErrorText(messages(errors))
                 }
                 Section {
                     Picker("Currency", selection: $profile.currency) {
@@ -209,7 +209,7 @@ struct ProfileForm: View {
                         if ends {
                             DatePicker("Starts on", selection: $startDate, displayedComponents: .date)
                             DatePicker("Ends on", selection: $endDate, in: max(startDate, Calendar(identifier: .gregorian).startOfDay(for: .now))..., displayedComponents: .date)
-                            AmountField(title: "Spending limit", text: $limit, currency: profile.currency)
+                            AmountField("Spending limit", text: $limit, currency: profile.currency)
                         }
                     } footer: {
                         Text("After its last day the space is read-only, like a finished trip. You can unlock it anytime. The limit counts expenses and shared costs from the first to the last day.")

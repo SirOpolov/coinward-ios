@@ -61,7 +61,7 @@ struct StartView: View {
                             Button {
                                 open(route)
                             } label: {
-                                StartTile(route: route)
+                                MenuTile(route.title, systemImage: route.systemImage)
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("start-\(route.rawValue)")
@@ -110,30 +110,5 @@ struct StartView: View {
     private func open(_ route: StartRoute) {
         screen = route.rawValue
         path.append(route)
-    }
-}
-
-/// One button of the start menu: its symbol on the accent and its name on a flat card.
-struct StartTile: View {
-    let route: StartRoute
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: route.systemImage)
-                .font(.body.bold())
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(.tint, in: .rect(cornerRadius: 10))
-            Text(route.title)
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 64)
-        .background(Color.surface, in: .rect(cornerRadius: 16))
-        .contentShape(.rect(cornerRadius: 16))
     }
 }
