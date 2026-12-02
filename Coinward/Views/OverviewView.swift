@@ -140,7 +140,7 @@ struct OverviewView: View {
                 Button {
                     exporting = true
                 } label: {
-                    Label("Export Statistics", systemImage: "square.and.arrow.up")
+                    Text("Export Statistics")
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .bold()
                 }
