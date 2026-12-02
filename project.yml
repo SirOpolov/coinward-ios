@@ -13,7 +13,7 @@ settings:
 packages:
   GlassSkeleton:
     url: https://github.com/SirOpolov/glass-skeleton
-    from: 0.3.0
+    from: 0.3.1
 targets:
   Coinward:
     type: application
