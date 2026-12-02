@@ -107,9 +107,7 @@ struct OverviewView: View {
             if !isYear && !isFuture(selected, now: isoMonth(.now)) {
                 let hasOverride = profile.carryOverrides?[selected] != nil
                 Section {
-                    Button {
-                        editingCarry = true
-                    } label: {
+                    Group {
                         if monthTotals.carryIn > 0 {
                             AmountRow(title: "Left over from last month", systemImage: "arrow.turn.down.right", amount: monthTotals.carryIn, currency: profile.currency, color: .carryText)
                         } else if monthTotals.overspendIn > 0 {
@@ -118,8 +116,10 @@ struct OverviewView: View {
                             AmountRow(title: "Carry", systemImage: "arrow.turn.down.right", amount: 0, currency: profile.currency, color: .secondary)
                         }
                     }
-                    .tint(.primary)
-                    .disabled(isReadOnly(profile))
+                    .contentShape(.rect)
+                    .onTapGesture {
+                        if !isReadOnly(profile) { editingCarry = true }
+                    }
                 } footer: {
                     if hasOverride {
                         Text("Set by you. Tap to change.")
@@ -479,21 +479,42 @@ struct CarrySheet: View {
     let onSave: (Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var text: String
+    @State private var negative: Bool
 
     init(override: Int?, currency: String, onSave: @escaping (Int?) -> Void) {
         self.override = override
         self.currency = currency
         self.onSave = onSave
-        _text = State(initialValue: override.map { centsText($0) } ?? "")
+        _text = State(initialValue: override.map { centsText(abs($0)) } ?? "")
+        _negative = State(initialValue: (override ?? 0) < 0)
+    }
+
+    private var cents: Int {
+        let raw = isBlank(text) ? 0 : (parseCents(text) ?? 0)
+        return negative ? -raw : raw
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    AmountField("Amount", text: $text, currency: currency)
+                    HStack {
+                        AmountField("Amount", text: $text, currency: currency)
+                        Button {
+                            negative.toggle()
+                        } label: {
+                            Text(verbatim: negative ? "\u{2212}" : "+")
+                                .font(.title2.monospaced().bold())
+                                .foregroundStyle(negative ? Color.overspendText : Color.incomeText)
+                                .frame(width: 44, height: 44)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 } footer: {
-                    Text("What you actually have at the start of this month.")
+                    negative
+                        ? Text("You owe more than you have. This counts as overspend.")
+                        : Text("What you actually have at the start of this month.")
                 }
                 if override != nil {
                     Section {
@@ -513,7 +534,7 @@ struct CarrySheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        onSave(isBlank(text) ? 0 : (parseCents(text) ?? 0))
+                        onSave(cents)
                         dismiss()
                     }
                 }

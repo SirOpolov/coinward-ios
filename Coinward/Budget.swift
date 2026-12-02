@@ -326,6 +326,16 @@ func fixedEntries(_ profile: Profile, _ value: String) -> [Entry] {
     profile.plans.filter { isActive($0, value) }.flatMap { $0.entries.filter { $0.kind == .spending } }
 }
 
+/// The income entries of every plan active in month `value`, in plan order.
+func incomeEntries(_ profile: Profile, _ value: String) -> [Entry] {
+    profile.plans.filter { isActive($0, value) }.flatMap { $0.entries.filter { $0.kind == .income } }
+}
+
+/// The saving entries of every plan active in month `value`, in plan order.
+func savingEntries(_ profile: Profile, _ value: String) -> [Entry] {
+    profile.plans.filter { isActive($0, value) }.flatMap { $0.entries.filter { $0.kind == .saving } }
+}
+
 /// The saving entries of every plan summed over its active months up to month `value` inclusive.
 func savedTotal(_ profile: Profile, upTo value: String) -> Int {
     let last = monthIndex(value)

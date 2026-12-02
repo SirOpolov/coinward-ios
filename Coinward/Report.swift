@@ -3,6 +3,19 @@ import UIKit
 import GlassUI
 import GlassExport
 
+/// The Coinward logo and name at the top of every report.
+struct ReportBranding: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            AppLogo(size: 40)
+            Text(verbatim: "Coinward")
+                .font(.title2.bold())
+                .foregroundStyle(brandAccent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// The footer of every Coinward report: the app and the day of the export.
 func reportFooter() -> String {
     tr("Created with Coinward on \(longDayName(isoDay(.now)))")
@@ -79,7 +92,7 @@ struct ReportRing: View {
     }
 }
 
-/// A month as an exported page: its ring and numbers on their own, what earlier months carried in, and every payment by day.
+/// A month as an exported page: branding, its ring and numbers, plan entries, what earlier months carried in, and every payment by day.
 struct MonthReport: View {
     let profile: Profile
     let value: String
@@ -87,8 +100,39 @@ struct MonthReport: View {
     var body: some View {
         let totals = month(profile, value)
         let days = timeline(profile.payments, value)
+        let incomes = incomeEntries(profile, value)
+        let fixed = fixedEntries(profile, value)
+        let savings = savingEntries(profile, value)
         ReportPage(title: monthName(value), subtitle: profile.name, footer: reportFooter()) {
+            ReportBranding()
             ReportRing(totals: RingTotals(totals), currency: profile.currency)
+            if !incomes.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: tr("Income"))
+                        .font(.title3.bold())
+                    ForEach(incomes) { entry in
+                        AmountLine(title: entry.name.isEmpty ? tr("Income") : entry.name, amount: entry.amount, currency: profile.currency, textColor: .incomeText)
+                    }
+                }
+            }
+            if !fixed.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: tr("Fixed Costs"))
+                        .font(.title3.bold())
+                    ForEach(fixed) { entry in
+                        AmountLine(title: entry.name.isEmpty ? tr("Fixed cost") : entry.name, amount: entry.amount, currency: profile.currency, textColor: .fixedCostText)
+                    }
+                }
+            }
+            if !savings.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: tr("Savings"))
+                        .font(.title3.bold())
+                    ForEach(savings) { entry in
+                        AmountLine(title: entry.name.isEmpty ? tr("Saving") : entry.name, amount: entry.amount, currency: profile.currency, textColor: .savingText)
+                    }
+                }
+            }
             if totals.carryIn > 0 || totals.overspendIn > 0 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(verbatim: tr("Earlier Months"))
@@ -157,7 +201,7 @@ extension MonthReport {
     }
 }
 
-/// A year as an exported page: the year ring and numbers, savings of all time, and a table of the twelve months, each on its own.
+/// A year as an exported page: branding, the year ring and numbers, savings of all time, and a table of the twelve months.
 struct YearReport: View {
     let profile: Profile
     let value: Int
@@ -167,6 +211,7 @@ struct YearReport: View {
         let now = isoMonth(.now)
         let until = value >= (yearMonth(now)?.year ?? value) ? ym(year: value, month: 12) : now
         ReportPage(title: String(value), subtitle: profile.name, footer: reportFooter()) {
+            ReportBranding()
             ReportRing(totals: RingTotals(totals), currency: profile.currency)
             AmountLine(title: tr("Saved all time"), amount: savedTotal(profile, upTo: until), currency: profile.currency, color: .saving, textColor: .savingText)
             Grid(alignment: .trailing, horizontalSpacing: 12, verticalSpacing: 8) {

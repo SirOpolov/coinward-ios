@@ -414,6 +414,8 @@
 "What you actually have at the start of this month." = "Was du zu Beginn dieses Monats tatsächlich hast.";
 "Remove Override" = "Überschreibung entfernen";
 "Set by you. Tap to change." = "Von dir gesetzt. Tippe, um zu ändern.";
+"Fixed Costs" = "Fixkosten";
+"You owe more than you have. This counts as overspend." = "Du schuldest mehr als du hast. Das zählt als Überziehung.";
 "What is left from earlier months. Tap to set it." = "Was aus früheren Monaten übrig ist. Tippe, um es zu setzen.";
 "Plan the month, track what you spend, keep what is left. Start with a plan: add your income and biggest fixed costs." = "Plane den Monat, behalte im Blick, was du ausgibst, und behalte, was übrig ist. Starte mit einem Plan: trage Einkommen und die größten Fixkosten ein.";
 "Your income, fixed costs and savings, each with a start and end month. They count automatically in every month they run." = "Einkommen, Fixkosten und Sparbeträge, jeweils mit Start- und Endmonat. Sie zählen automatisch in jedem Monat, in dem sie laufen.";
