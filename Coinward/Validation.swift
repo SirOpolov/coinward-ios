@@ -1,5 +1,6 @@
 import Foundation
 import GlassCore
+import GlassStorage
 
 /// A problem that keeps a form from saving.
 enum FormError: Equatable, CaseIterable {
