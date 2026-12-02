@@ -123,7 +123,7 @@ struct ItemForm: View {
                     Text("Per month")
                 }
                 Section {
-                    TextField("Name", text: $item.entry.name, prompt: Text(namePrompt(item.entry.kind)))
+                    TextField("", text: $item.entry.name, prompt: Text(namePrompt(item.entry.kind)))
                         .textInputAutocapitalization(.sentences)
                     CategoryField(text: $category, suggestions: suggestions)
                     if members.count > 1 {

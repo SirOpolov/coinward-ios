@@ -44,7 +44,7 @@ A small budget planner for iOS 26 built with SwiftUI and [glass-skeleton](https:
 - Pay with PayPal, bank transfer with GiroCode QR, Revolut, Wise, any link or cash.
 
 **⚙️ Settings**
-- Account card with statistics to share, encrypted backups, Face ID lock, English and German, euro and dollar.
+- Accent colour picker with swatches, a colour wheel and hex input. Account card with statistics to share, encrypted backups, Face ID lock, English and German, euro and dollar.
 
 ## Install
 

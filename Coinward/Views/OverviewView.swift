@@ -167,7 +167,7 @@ struct OverviewView: View {
                         .bold()
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.brandGround)
+                .prominentTint()
             } footer: {
                 Text(isYear ? LocalizedStringKey("The whole year as PDF or PNG.") : LocalizedStringKey("This month as PDF or PNG."))
             }

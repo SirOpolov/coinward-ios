@@ -37,6 +37,7 @@ struct SettingsView: View {
                     AccountRow(account: store.account)
                 }
             }
+            AppearanceSection()
             security
             backupSection
             Section {

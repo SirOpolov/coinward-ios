@@ -71,7 +71,7 @@ struct CostsView: View {
                             form = newCost()
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.brandGround)
+                        .prominentTint()
                         .disabled(readOnly)
                     }
                 }
@@ -176,7 +176,7 @@ struct CostsView: View {
                         member = Member(color: nextColor(profile.members.map(\.color)))
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.brandGround)
+                    .prominentTint()
                     .disabled(readOnly)
                 }
             }
