@@ -134,7 +134,8 @@ final class RingTests: XCTestCase {
         XCTAssertEqual(ring, RingTotals(income: 1000, carryIn: 50, overspendIn: 20, fixed: 400, spent: 300, saved: 100))
         XCTAssertEqual(ring.left, month.left)
 
-        let profile = Profile(name: "Test", plans: [Plan(name: "Salary", startMonth: "2025-12", entries: [Entry(kind: .income, amount: 1000)]), Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(kind: .spending, amount: 100)])], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
+        var profile = Profile(name: "Test", plans: [Plan(name: "Salary", startMonth: "2025-12", entries: [Entry(kind: .income, amount: 1000)]), Plan(name: "Plan", startMonth: "2026-01", entries: [Entry(kind: .spending, amount: 100)])], payments: [Payment(name: "Rent", amount: 1500, date: "2025-12-01")])
+        profile.manualCarry = nil
         let totals = year(profile, 2026)
         let yearRing = RingTotals(totals)
         XCTAssertEqual(yearRing.income, totals.income)
