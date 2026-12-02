@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
-import Security
 import GlassCore
+import GlassStorage
 
 /// Where profiles and the account are kept. `Store` only talks to this, so a cloud storage can be added later as
 /// another implementation without touching the views or the money logic.
@@ -88,7 +88,7 @@ struct FileStorage: ProfileStorage {
     /// Writes the account, but never over an account file that `load` reports as unreadable.
     func saveAccount(_ account: Account) throws {
         if accountUnreadable {
-            throw StorageError(message: tr("Could not read \(accountFile.lastPathComponent). The file was left unchanged."))
+            throw StorageError(tr("Could not read \(accountFile.lastPathComponent). The file was left unchanged."))
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try encodeAccount(sealAccount(account, key)).write(to: accountFile, options: [.atomic, .completeFileProtection])
@@ -112,28 +112,6 @@ struct FileStorage: ProfileStorage {
     private func file(_ id: UUID) -> URL {
         directory.appending(path: "profile-\(id.uuidString).json")
     }
-}
-
-/// The start of a sealed field value.
-let sealedPrefix = "sealed:"
-
-/// The text sealed with AES-GCM as "sealed:<base64>". Empty texts stay empty. Texts in memory are always opened, so
-/// a text that happens to start with "sealed:" is sealed like any other and comes back unchanged.
-func seal(_ text: String, _ key: SymmetricKey) throws -> String {
-    guard !text.isEmpty, let combined = try AES.GCM.seal(Data(text.utf8), using: key).combined else { return text }
-    return sealedPrefix + combined.base64EncodedString()
-}
-
-/// The text of a sealed value, any other text as it is, also one that only starts with "sealed:" but holds no sealed
-/// data. Throws when a sealed value cannot be opened with `key`, so a profile is never loaded, and later saved,
-/// with its payment details missing.
-func unseal(_ text: String, _ key: SymmetricKey?) throws -> String {
-    guard text.hasPrefix(sealedPrefix), let data = Data(base64Encoded: String(text.dropFirst(sealedPrefix.count))), data.count > 28 else { return text }
-    guard let key else {
-        throw StorageError(message: tr("Payment details could not be opened on this iPhone."))
-    }
-    let plain = try AES.GCM.open(AES.GCM.SealedBox(combined: data), using: key)
-    return String(decoding: plain, as: UTF8.self)
 }
 
 /// The payment methods of every member with value, name and BIC changed by `change`.
@@ -210,24 +188,8 @@ func openAccount(_ account: Account, _ key: SymmetricKey?) throws -> Account {
     return result
 }
 
-/// The key that seals payment details, kept in the Keychain and created on first use. It is readable after the first
-/// unlock and travels with encrypted iPhone backups, so a restored iPhone can still open its files. Nil when the
-/// Keychain is not available.
+/// The key that seals payment details, kept in the Keychain of the app and created on first use. Nil when the Keychain
+/// is not available.
 func fieldKey() -> SymmetricKey? {
-    let query: [String: Any] = [
-        kSecClass as String: kSecClassGenericPassword,
-        kSecAttrService as String: "de.siropolov.coinward",
-        kSecAttrAccount as String: "field-key",
-    ]
-    var found: AnyObject?
-    var search = query
-    search[kSecReturnData as String] = true
-    if SecItemCopyMatching(search as CFDictionary, &found) == errSecSuccess, let data = found as? Data, data.count == 32 {
-        return SymmetricKey(data: data)
-    }
-    let key = SymmetricKey(size: .bits256)
-    var add = query
-    add[kSecValueData as String] = key.withUnsafeBytes { Data($0) }
-    add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-    return SecItemAdd(add as CFDictionary, nil) == errSecSuccess ? key : nil
+    keychainKey(Keychain(service: "de.siropolov.coinward"))
 }
