@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import GlassCore
 
 /// The transfers that settle all split costs. Each opens the ways the receiver can be paid.
 struct SettleView: View {

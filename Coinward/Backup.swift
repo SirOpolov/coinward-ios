@@ -1,6 +1,7 @@
 import CommonCrypto
 import CryptoKit
 import Foundation
+import GlassCore
 
 /// All profiles and the account in one JSON file. `version` grows when the file format changes, new fields stay optional.
 struct Backup: Codable {

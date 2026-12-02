@@ -1,4 +1,5 @@
 import Foundation
+import GlassCore
 
 /// The numbers of one month in cents.
 ///

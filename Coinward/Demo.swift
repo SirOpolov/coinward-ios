@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// The interface style the screenshot tests ask for with `-demoScheme dark` or `light`. Unspecified outside demo
 /// mode, so the app always follows the iPhone.

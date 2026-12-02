@@ -1,4 +1,5 @@
 import Foundation
+import GlassCore
 
 /// One payment that settles debts: `from` pays `amount` cents to `to`.
 struct Transfer: Hashable, Identifiable {

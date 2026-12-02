@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import Security
+import GlassCore
 
 /// Where profiles and the account are kept. `Store` only talks to this, so a cloud storage can be added later as
 /// another implementation without touching the views or the money logic.

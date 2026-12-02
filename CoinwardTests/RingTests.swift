@@ -1,5 +1,6 @@
 import XCTest
 @testable import Coinward
+import GlassCore
 
 final class RingTests: XCTestCase {
     private func assertSegments(_ segments: [RingSegment], _ expected: [(RingSegment.Kind, Double, Double)], file: StaticString = #filePath, line: UInt = #line) {
