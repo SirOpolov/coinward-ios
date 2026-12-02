@@ -1,6 +1,7 @@
 import SwiftUI
 import XCTest
 @testable import Coinward
+import GlassCore
 
 final class SettingsTests: XCTestCase {
     private var stored: Any?

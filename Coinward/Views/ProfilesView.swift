@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// Every space on this iPhone, with switching, creating and deleting. Opened from the start menu.
 struct ProfilesView: View {

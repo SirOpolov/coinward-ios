@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// A payment while it is being typed: the amount as text, the date as a `Date`, the repeat options as switches.
 struct PaymentDraft: Equatable {

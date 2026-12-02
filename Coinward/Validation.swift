@@ -1,4 +1,5 @@
 import Foundation
+import GlassCore
 
 /// A problem that keeps a form from saving.
 enum FormError: Equatable, CaseIterable {
@@ -48,11 +49,6 @@ enum FormError: Equatable, CaseIterable {
         case .passwordMismatch: tr("The passwords do not match.")
         }
     }
-}
-
-/// True when the text is empty after trimming spaces and line breaks.
-func isBlank(_ text: String) -> Bool {
-    text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
 }
 
 /// The problems of a profile: a name, at least one member, every member named, at most one member marked as you.

@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import GlassCore
 
 /// The account and space detail screens. They are resolved by one `navigationDestination` on the root of the start
 /// menu stack, because value links whose destination sits on a pushed view are resolved unreliably.

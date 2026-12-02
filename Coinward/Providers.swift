@@ -1,6 +1,7 @@
 import CoreImage.CIFilterBuiltins
 import Foundation
 import UIKit
+import GlassCore
 
 /// The name of a payment method kind. Provider names stay as they are in every language.
 func methodTitle(_ kind: PayMethod.Kind) -> String {

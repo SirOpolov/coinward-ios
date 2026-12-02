@@ -1,4 +1,5 @@
 import SwiftUI
+import GlassCore
 
 /// The text colour of an entry kind.
 func kindColor(_ kind: Entry.Kind) -> Color {

@@ -1,6 +1,7 @@
 import LocalAuthentication
 import SwiftUI
 import UIKit
+import GlassCore
 
 /// True when the iPhone has a passcode, so the app lock can use Face ID, Touch ID or the passcode.
 func canLock() -> Bool {
