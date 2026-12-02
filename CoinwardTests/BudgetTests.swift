@@ -3,7 +3,9 @@ import XCTest
 
 final class BudgetTests: XCTestCase {
     private func make(income: Int = 0, plans: [Plan] = [], payments: [Payment] = []) -> Profile {
-        Profile(name: "Test", members: income > 0 ? [Member(name: "Anna", income: income)] : [], plans: plans, payments: payments)
+        var p = Profile(name: "Test", members: income > 0 ? [Member(name: "Anna", income: income)] : [], plans: plans, payments: payments)
+        p.manualCarry = nil
+        return p
     }
 
     private func pay(_ amount: Int, _ date: String, every: Int? = nil, end: String? = nil) -> Payment {

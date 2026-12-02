@@ -26,8 +26,8 @@ struct Profile: Codable, Identifiable, Hashable {
     var limit: Int?
     /// False when your share of this space must not count in the personal space. Nil counts.
     var isCounted: Bool?
-    /// True when carry defaults to zero each month instead of chaining from earlier months.
-    var manualCarry: Bool?
+    /// True when carry defaults to zero each month instead of chaining from earlier months. Defaults to true for new profiles.
+    var manualCarry: Bool? = true
     /// Carry overrides by month ("YYYY-MM" to cents). When set, the month uses this value instead of the chain or zero.
     var carryOverrides: [String: Int]?
 
