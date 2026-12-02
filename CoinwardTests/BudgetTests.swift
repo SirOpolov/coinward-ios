@@ -640,6 +640,25 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(month(profile, "2026-03").carryIn, 0)
     }
 
+    func testSetCarryStoresAndRemoves() {
+        var profile = make()
+        setCarry(500, for: "2026-02", in: &profile)
+        setCarry(-300, for: "2026-03", in: &profile)
+        XCTAssertEqual(profile.carryOverrides, ["2026-02": 500, "2026-03": -300])
+        setCarry(700, for: "2026-02", in: &profile)
+        XCTAssertEqual(profile.carryOverrides?["2026-02"], 700)
+        setCarry(0, for: "2026-02", in: &profile)
+        XCTAssertEqual(profile.carryOverrides, ["2026-03": -300])
+        setCarry(0, for: "2026-03", in: &profile)
+        XCTAssertNil(profile.carryOverrides)
+    }
+
+    func testSetCarryZeroWithoutOverrideChangesNothing() {
+        var profile = make()
+        setCarry(0, for: "2026-02", in: &profile)
+        XCTAssertNil(profile.carryOverrides)
+    }
+
     func testCarryOverrideInAutoMode() {
         var profile = make(income: 1000, plans: [plan("2026-01")], payments: [pay(300, "2026-01-05")])
         profile.carryOverrides = ["2026-02": 200]

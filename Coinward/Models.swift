@@ -167,6 +167,18 @@ func planItems(_ profile: Profile) -> [PlanItem] {
     }
 }
 
+/// Sets the carry override of `month` ("YYYY-MM") to `cents`. Zero removes it, and no override left clears the list.
+func setCarry(_ cents: Int, for month: String, in profile: inout Profile) {
+    if cents != 0 {
+        profile.carryOverrides = (profile.carryOverrides ?? [:]).merging([month: cents]) { $1 }
+        return
+    }
+    profile.carryOverrides?.removeValue(forKey: month)
+    if profile.carryOverrides?.isEmpty == true {
+        profile.carryOverrides = nil
+    }
+}
+
 /// Saves an item. An item that is the only entry of its plan updates that plan, an entry of a plan with several
 /// entries moves into a plan of its own so its months can differ, and a new item gets a new plan.
 func saveItem(_ item: PlanItem, in profile: inout Profile) {
