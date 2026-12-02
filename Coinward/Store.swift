@@ -27,6 +27,10 @@ func migrate(_ profile: Profile) throws -> Profile {
     if result.version < 2 {
         result.version = 2
     }
+    if result.version < 3 {
+        result = movingIncomesToPlans(result, month: isoMonth(.now))
+        result.version = 3
+    }
     return result
 }
 

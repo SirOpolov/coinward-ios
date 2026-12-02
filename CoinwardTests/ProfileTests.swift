@@ -95,12 +95,22 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(defaultMember(Profile(name: "Trip", members: [ben, Member(name: "Cleo")]))?.id, ben.id)
     }
 
-    func testTotalIncome() {
-        XCTAssertEqual(totalIncome(Member(name: "Trip friend")), 0)
-        XCTAssertEqual(totalIncome(anna), 200_000)
-        let busy = Member(name: "Dora", income: 150_000, incomes: [NamedIncome(name: "Side job", amount: 30_000), NamedIncome(name: "Benefit", amount: 25_000)])
-        XCTAssertEqual(totalIncome(busy), 205_000)
-        XCTAssertEqual(month(Profile(name: "Home", members: [busy]), "2026-01").income, totalIncome(busy))
+    func testMemberIncomesMoveIntoPlans() throws {
+        let busy = Member(name: "Dora", income: 150_000, incomes: [NamedIncome(name: "Side job", amount: 30_000), NamedIncome(name: "Benefit", amount: 0)])
+        var old = Profile(name: "Home", members: [busy, Member(name: "Trip friend")], payments: [Payment(name: "Car", amount: 100, date: "2026-02-10")])
+        old.version = 2
+        let moved = try migrate(old)
+        XCTAssertEqual(moved.version, profileVersion)
+        XCTAssertEqual(moved.members.map(\.income), [0, 0])
+        XCTAssertEqual(moved.members.map(\.incomes), [nil, nil])
+        XCTAssertEqual(moved.plans.map(\.startMonth), ["2026-02", "2026-02"])
+        XCTAssertEqual(moved.plans.flatMap(\.entries).map(\.amount), [150_000, 30_000])
+        XCTAssertEqual(moved.plans.flatMap(\.entries).map(\.memberId), [busy.id, busy.id])
+        XCTAssertEqual(moved.plans.flatMap(\.entries).map(\.kind), [.income, .income])
+        XCTAssertEqual(month(moved, "2026-03").income, 180_000)
+        XCTAssertEqual(try migrate(old).plans.map(\.id), moved.plans.map(\.id))
+        XCTAssertEqual(mergeProfile(moved, try migrate(old)).plans.count, 2)
+        XCTAssertEqual(try migrate(moved), moved)
     }
 
     func testCategories() {

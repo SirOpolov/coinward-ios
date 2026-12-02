@@ -33,7 +33,7 @@ struct Profile: Codable, Identifiable, Hashable {
 
 /// The file format this app writes. Files with a higher version come from a newer app and are not read, so they are
 /// never overwritten with less than they hold.
-let profileVersion = 2
+let profileVersion = 3
 
 /// A record that was removed from a profile at `at`.
 struct Deletion: Codable, Hashable {
@@ -69,7 +69,8 @@ extension Profile {
     }
 }
 
-/// A person in a profile. `income` is the monthly net income in cents.
+/// A person in a profile. `income` and `incomes` only hold monthly incomes of files before version 3, which
+/// `migrate` moves into plans.
 struct Member: Codable, Identifiable, Hashable {
     var id = UUID()
     var name = ""
@@ -351,9 +352,28 @@ func memberOrDefault(_ id: UUID?, _ profile: Profile) -> UUID? {
     profile.members.contains { $0.id == id } ? id : defaultMember(profile)?.id
 }
 
-/// The monthly income of a member: the net income plus every named income.
-func totalIncome(_ member: Member) -> Int {
-    member.income + (member.incomes ?? []).reduce(0) { $0 + $1.amount }
+/// The profile with the monthly incomes its members held before version 3 moved into plans of one income entry
+/// each, belonging to the member and starting in the first month of the profile, or `month` without one. The ids
+/// come from the member and its named incomes, so copies migrated apart merge without doubling.
+func movingIncomesToPlans(_ profile: Profile, month: String) -> Profile {
+    var result = profile
+    let start = firstMonth(profile) ?? month
+    for index in result.members.indices {
+        let member = result.members[index]
+        var incomes = member.incomes ?? []
+        if member.income > 0 {
+            var bytes = member.id.uuid
+            bytes.15 ^= 0xFF
+            incomes.insert(NamedIncome(id: UUID(uuid: bytes), name: tr("Income"), amount: member.income), at: 0)
+        }
+        for income in incomes where income.amount > 0 {
+            let entry = Entry(id: income.id, name: income.name, kind: .income, amount: income.amount, memberId: member.id)
+            result.plans.append(Plan(id: income.id, name: income.name, startMonth: start, entries: [entry]))
+        }
+        result.members[index].income = 0
+        result.members[index].incomes = nil
+    }
+    return result
 }
 
 /// Every category used by plan entries and payments of the profile, trimmed, without duplicates that differ only in case,

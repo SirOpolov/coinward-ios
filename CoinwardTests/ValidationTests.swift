@@ -34,13 +34,7 @@ final class ValidationTests: XCTestCase {
 
     func testMemberErrors() {
         XCTAssertEqual(memberErrors(Member(name: "Anna")), [])
-        XCTAssertEqual(memberErrors(Member(name: "Anna", income: 250_000, incomes: [NamedIncome(name: "Side job", amount: 30_000)])), [])
         XCTAssertEqual(memberErrors(Member(name: " ")), [.noName])
-        XCTAssertEqual(memberErrors(Member(name: "Anna", income: -1)), [.badAmount])
-        XCTAssertEqual(memberErrors(Member(name: "Anna", incomes: [NamedIncome(name: "", amount: 100)])), [.incomeWithoutName])
-        XCTAssertEqual(memberErrors(Member(name: "Anna", incomes: [NamedIncome(name: "Benefit", amount: 0)])), [.incomeWithoutName])
-        XCTAssertEqual(memberErrors(Member(name: "", income: -1, incomes: [NamedIncome()])), [.noName, .badAmount, .incomeWithoutName])
-        XCTAssertEqual(memberErrors(Member(name: "Anna", incomes: [])), [])
     }
 
     func testValidPlans() {

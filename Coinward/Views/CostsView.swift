@@ -188,7 +188,7 @@ struct CostsView: View {
             }
         }
         .sheet(item: $member) { item in
-            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id }), currency: profile.currency) { saved in
+            MemberForm(member: item, isNew: !profile.members.contains(where: { $0.id == item.id })) { saved in
                 if store.update(profile.id, { saveMember(saved, in: &$0) }) {
                     changed += 1
                 }
@@ -208,7 +208,7 @@ struct CostsView: View {
                 Button {
                     member = item
                 } label: {
-                    MemberRow(member: item, currency: profile.currency)
+                    MemberRow(member: item)
                 }
                 .tint(Color.primary)
                 .disabled(readOnly)
