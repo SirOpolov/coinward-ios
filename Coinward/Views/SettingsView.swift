@@ -1,6 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import GlassCore
+import GlassStorage
 
 /// The account and space detail screens. They are resolved by one `navigationDestination` on the root of the start
 /// menu stack, because value links whose destination sits on a pushed view are resolved unreliably.
@@ -196,7 +197,7 @@ struct SettingsView: View {
         }
         do {
             let data = try Data(contentsOf: url)
-            if isSealedBackup(data) {
+            if isSealed(data, format: backupFormat) {
                 password = ""
                 sealed = data
                 return
@@ -214,7 +215,7 @@ struct SettingsView: View {
         sealed = nil
         Task {
             let plain = await Task.detached {
-                try? openBackup(data, password: typed)
+                try? openSealed(data, password: typed, format: backupFormat)
             }.value
             if let plain {
                 accept(plain)
