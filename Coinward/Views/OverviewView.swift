@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// The money of one month or one year: a single ring, four tiles, the details that apply and the twelve months.
 /// Opens on the current month. Tapping a month selects it in place. Scope and month survive leaving the screen.
@@ -68,7 +68,7 @@ struct OverviewView: View {
                     Text("Add an income, a plan or an expense to fill the ring.")
                 }
             }
-            .listRowBackground(Color.card)
+            .listRowBackground(Color.surface)
             Section {
                 StatGrid(totals: ring, currency: profile.currency)
                     .padding(8)
@@ -166,7 +166,7 @@ struct OverviewView: View {
             .listRowInsets(EdgeInsets())
         }
         .listSectionSpacing(16)
-        .brandBackground()
+        .glassBackground()
         .navigationTitle("Overview")
         .sheet(isPresented: $exporting) {
             if isYear {
@@ -286,7 +286,7 @@ struct StatTile: View {
         .padding(14)
         .background {
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.card)
+                .fill(Color.surface)
                 .overlay {
                     RoundedRectangle(cornerRadius: 16)
                         .strokeBorder(color.opacity(0.25), lineWidth: 1)
@@ -387,7 +387,7 @@ struct MonthCell: View {
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
-        .background(isSelected ? AnyShapeStyle(TintShapeStyle.tint.opacity(0.14)) : AnyShapeStyle(Color.card), in: .rect(cornerRadius: 14))
+        .background(isSelected ? AnyShapeStyle(TintShapeStyle.tint.opacity(0.14)) : AnyShapeStyle(Color.surface), in: .rect(cornerRadius: 14))
         .overlay {
             if isSelected {
                 RoundedRectangle(cornerRadius: 14)

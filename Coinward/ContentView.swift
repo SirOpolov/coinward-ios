@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 struct ContentView: View {
     @Environment(Store.self) private var store

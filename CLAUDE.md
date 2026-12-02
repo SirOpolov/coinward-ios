@@ -22,12 +22,14 @@ SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` 
 ## Where code goes
 - Language, `tr`, amounts (`formatCents`, `parseCents`, `typedAmount`, `completedAmount`, `amountText`, `currencySymbol`), `Shade`, `rgb`, `contrastRatio`, `isBlank` and `initials` come from `GlassCore`. Use them, never copy package code into the app. Generic changes belong in glass-skeleton, released as a new tag first. Files that use them `import GlassCore`.
 - Field sealing (`seal`, `unseal`, `keychainKey`), password sealed files (`sealData`, `openSealed`, `isSealed`, `passwordKey`) and `StorageError` come from `GlassStorage`. Sealed backups keep the format name `backupFormat`, so older backups still open.
+- The app shell comes from `GlassUI` and `GlassLock`: `CoinwardApp` applies `.glassApp(coinwardBrand)` (accent, language switch, window style, demo style) and `.appLock` (Face ID lock and privacy cover). Use `.glassBackground()` behind lists and forms, `.keyboardDismiss()`, `isShowing`, `SettingsLabel`, `canLock`, `lockName` and `authenticate(reason:)` from the package. SwiftUI files `import GlassUI`.
+- GlassUI extends `View`, `Color` and `Shade` for the whole module: never declare an app member with the name of one of those (`Color.card`, `Shade.color`, `keyboardDismiss`, ...). The app card colour is `Color.surface`.
 - `Coinward/Models.swift`: Codable model structs and their pure mutations (`saveItem`, `saveMember`, `removeMember`, `upsert`, ...).
 - `Coinward/Store.swift`: app state. The only code that talks to `ProfileStorage`.
 - `Coinward/Storage.swift`: file storage and field sealing.
 - `Coinward/Budget.swift`: month, year and carry math. `Coinward/Split.swift`: cost splits and transfers. Both pure.
 - `Coinward/Providers.swift`: payment methods, links, IBAN, EPC QR.
-- `Coinward/Backup.swift`, `Lock.swift`, `Report.swift`, `Validation.swift`, `Ring.swift`, `Format.swift`, `Theme.swift`: as named.
+- `Coinward/Backup.swift`, `Report.swift`, `Validation.swift`, `Ring.swift`, `Format.swift`, `Theme.swift`: as named.
 - `Coinward/Views/`: one file per screen. Shared fields and small views in `Views/Fields.swift`.
 - Navigation: `Views/StartView.swift` is the start menu and owns the only `NavigationStack`. Screens are pushed with `StartRoute`, account and space detail with `SettingsRoute`, months with their "YYYY-MM" string. Every `navigationDestination` sits on the start stack root, screens never get their own `NavigationStack` (sheets may).
 - App icon: edit `Design/AppIcon.svg`, render `AppIcon.png` with `rsvg-convert -w 1024 -h 1024 -b "#0B0A0F"` and `Logo.imageset/Logo.png` at 480 px.
@@ -41,7 +43,7 @@ SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` 
 - Keep persisted data backwards compatible: new fields are optional or decoded with `decodeIfPresent` and a default. Format changes bump `profileVersion` and add a step to `migrate`.
 - A new record collection in `Profile` gets an optional `updatedAt`, conforms to `Stamped` and is added to `stamped` and `mergeProfile`.
 - Seal new sensitive fields (bank, contact, identity) in `sealFields` or `sealAccount`. Keep backups password encrypted. Never put sensitive data in logs or `UserDefaults`.
-- Colours: use the `Theme.swift` colours, one flat violet look following system light or dark. No accent picker, gradients or glass.
+- Colours: use the `Theme.swift` colours, one flat violet look following system light or dark. No accent picker or gradients. Own views stay flat, controls from glass-skeleton keep their glass style.
 - Update `README.md` when a user facing feature changes.
 
 ## Releases

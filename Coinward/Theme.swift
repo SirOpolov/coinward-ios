@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import GlassCore
+import GlassUI
 
 /// Member colours in the order new members get them.
 let memberColors = ["blue", "green", "orange", "purple", "pink", "teal", "indigo", "brown"]
@@ -38,23 +38,6 @@ func colorName(_ name: String) -> String {
 /// The first member colour not in `used`, the first colour again when all are taken.
 func nextColor(_ used: [String]) -> String {
     memberColors.first { !used.contains($0) } ?? memberColors[0]
-}
-
-extension Shade {
-    /// The SwiftUI colour that switches between `light` and `dark` with the interface style.
-    var color: Color {
-        let lightColor = uiColor(light)
-        let darkColor = uiColor(dark)
-        return Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? darkColor : lightColor
-        })
-    }
-}
-
-/// The UIKit colour of "#RRGGBB", black for anything else.
-func uiColor(_ hex: String) -> UIColor {
-    let value = rgb(hex) ?? (0, 0, 0)
-    return UIColor(red: value.red, green: value.green, blue: value.blue, alpha: 1)
 }
 
 /// Cards, tiles and month cells in light and dark mode, the `surface` token of the brand book.
@@ -97,7 +80,7 @@ extension Color {
     static let overspendText = money("overspend").text.color
     static let carryText = money("carry").text.color
     static let warningText = money("warning").text.color
-    static let card = cardShade.color
+    static let surface = cardShade.color
     /// The background behind every list: the `canvas` token, a faint violet grey in light mode, almost black in dark.
     static let appBackground = appBackgroundShade.color
     /// The deep violet ground of the welcome screen and the tour, the same in light and dark mode.
@@ -109,14 +92,6 @@ let appBackgroundShade = Shade(light: "#F6F5FA", dark: "#0F0D15")
 
 /// Violet 950, the flat ground of the welcome screen, the tour and the app icon. White text sits on it.
 let brandGroundHex = "#2E1065"
-
-extension View {
-    /// The Coinward background behind a list or form instead of the system grey.
-    func brandBackground() -> some View {
-        scrollContentBackground(.hidden)
-            .background(Color.appBackground)
-    }
-}
 
 /// The tiles behind the settings symbols: violet shades and graphite for information. The same in light and dark
 /// mode, so the white symbol on them always has enough contrast.
@@ -137,6 +112,10 @@ let brandAccentShade = Shade(light: "#7C3AED", dark: "#A07CF8")
 
 /// The fixed accent of Coinward as a colour.
 let brandAccent = brandAccentShade.color
+
+/// The look of Coinward for glass-skeleton: the violet accent that cannot be changed and the app background behind
+/// every list, the lock screen and the privacy cover.
+let coinwardBrand = Brand(name: "Coinward", accent: brandAccentShade, background: appBackgroundShade, accentPolicy: .fixed)
 
 /// The app icon as a rounded square, for the welcome screen and the first tour page.
 struct AppLogo: View {

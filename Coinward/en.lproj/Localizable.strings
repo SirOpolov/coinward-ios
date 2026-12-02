@@ -163,7 +163,6 @@
 "Bank transfer" = "Bank transfer";
 "Cash" = "Cash";
 "Choose at least one member to share with." = "Choose at least one member to share with.";
-"Coinward is locked" = "Coinward is locked";
 "Coinward never moves money. Mark the transfer as paid once it is done. Your budget stays the same." = "Coinward never moves money. Mark the transfer as paid once it is done. Your budget stays the same.";
 "Copy" = "Copy";
 "Copy Amount" = "Copy Amount";
@@ -217,7 +216,6 @@
 "Other" = "Other";
 "Paid Back" = "Paid Back";
 "Paid by %@, %@" = "Paid by %@, %@";
-"Passcode" = "Passcode";
 "Pay %@ with" = "Pay %@ with";
 "Payment Methods" = "Payment Methods";
 "Payment link" = "Payment link";
@@ -309,7 +307,6 @@
 "Expenses and Overview" = "Expenses and Overview";
 "Get Started" = "Get Started";
 "Graphite" = "Graphite";
-"Hide Keyboard" = "Hide Keyboard";
 "Income, fixed costs and savings here count in every month the plan runs." = "Income, fixed costs and savings here count in every month the plan runs.";
 "Keep Editing" = "Keep Editing";
 "Largest amount" = "Largest amount";

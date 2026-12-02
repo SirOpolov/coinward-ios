@@ -1,5 +1,5 @@
 import SwiftUI
-import GlassCore
+import GlassUI
 
 /// One space: name, currency, dates and limit, switching to it, making it personal and deleting it. Its users are in
 /// `UsersView`.
