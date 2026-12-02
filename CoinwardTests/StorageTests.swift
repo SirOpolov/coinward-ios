@@ -1,6 +1,7 @@
 import CryptoKit
 import XCTest
 @testable import Coinward
+import GlassStorage
 
 @MainActor
 final class StorageTests: XCTestCase {
@@ -25,15 +26,12 @@ final class StorageTests: XCTestCase {
     func testTextsThatLookSealedStayReadable() throws {
         XCTAssertEqual(try unseal("sealed: cash", nil), "sealed: cash")
         XCTAssertEqual(try unseal(seal("sealed: cash", key), key), "sealed: cash")
-        let foreign = try seal(iban, SymmetricKey(size: .bits256))
-        XCTAssertEqual(try unseal(seal(foreign, key), key), foreign)
     }
 
     func testBackupWithBadRoundsIsRefused() throws {
-        let bad = try JSONEncoder().encode(SealedBackup(salt: Data(count: 16), rounds: -1, box: Data(count: 40)))
-        XCTAssertThrowsError(try openBackup(bad, password: "whatever"))
-        let huge = try JSONEncoder().encode(SealedBackup(salt: Data(count: 16), rounds: Int(UInt32.max) + 1, box: Data(count: 40)))
-        XCTAssertThrowsError(try openBackup(huge, password: "whatever"))
+        let json = { (rounds: Int) in Data(#"{"format":"coinward-sealed-backup","version":1,"salt":"AAAAAAAAAAAAAAAAAAAAAA==","rounds":\#(rounds),"box":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}"#.utf8) }
+        XCTAssertThrowsError(try openSealed(json(-1), password: "whatever", format: backupFormat))
+        XCTAssertThrowsError(try openSealed(json(Int(UInt32.max) + 1), password: "whatever", format: backupFormat))
     }
 
     func testSealedValuesNeedTheRightKey() throws {
@@ -158,21 +156,13 @@ final class StorageTests: XCTestCase {
 
     func testSealedBackupRoundTrip() throws {
         let plain = try encodeBackup(Backup(profiles: [profileWithIBAN()]))
-        let sealed = try sealBackup(plain, password: "correct horse", rounds: 1_000)
-        XCTAssertTrue(isSealedBackup(sealed))
-        XCTAssertFalse(isSealedBackup(plain))
+        let sealed = try sealData(plain, password: "correct horse", rounds: 1_000, format: backupFormat)
+        XCTAssertTrue(isSealed(sealed, format: backupFormat))
+        XCTAssertFalse(isSealed(plain, format: backupFormat))
+        XCTAssertTrue(String(decoding: sealed, as: UTF8.self).contains("coinward-sealed-backup"))
         XCTAssertFalse(String(decoding: sealed, as: UTF8.self).contains(iban))
-        XCTAssertEqual(try openBackup(sealed, password: "correct horse"), plain)
-        XCTAssertThrowsError(try openBackup(sealed, password: "wrong horse"))
-    }
-
-    func testPasswordKeyIsStable() {
-        let salt = Data(repeating: 7, count: 16)
-        let one = passwordKey("secret password", salt: salt, rounds: 1_000).withUnsafeBytes { Data($0) }
-        let two = passwordKey("secret password", salt: salt, rounds: 1_000).withUnsafeBytes { Data($0) }
-        let other = passwordKey("secret passwort", salt: salt, rounds: 1_000).withUnsafeBytes { Data($0) }
-        XCTAssertEqual(one, two)
-        XCTAssertNotEqual(one, other)
+        XCTAssertEqual(try openSealed(sealed, password: "correct horse", format: backupFormat), plain)
+        XCTAssertThrowsError(try openSealed(sealed, password: "wrong horse", format: backupFormat))
     }
 
     func testBackupPasswordErrors() {

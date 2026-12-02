@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import GlassCore
+import GlassStorage
 
 /// The profile as JSON with ISO 8601 dates and sorted keys.
 func encodeProfile(_ profile: Profile) throws -> Data {
@@ -22,7 +23,7 @@ func decodeProfile(_ data: Data) throws -> Profile {
 /// a profile of a newer app version, which must not be read or overwritten here.
 func migrate(_ profile: Profile) throws -> Profile {
     guard profile.version <= profileVersion else {
-        throw StorageError(message: tr("A space was saved by a newer version of Coinward. Update the app to open it."))
+        throw StorageError(tr("A space was saved by a newer version of Coinward. Update the app to open it."))
     }
     var result = profile
     if result.version < 2 {
@@ -33,15 +34,6 @@ func migrate(_ profile: Profile) throws -> Profile {
         result.version = 3
     }
     return result
-}
-
-/// A storage problem with a message for the user.
-struct StorageError: LocalizedError {
-    let message: String
-
-    var errorDescription: String? {
-        message
-    }
 }
 
 /// The account as JSON with sorted keys.

@@ -21,6 +21,7 @@ SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` 
 
 ## Where code goes
 - Language, `tr`, amounts (`formatCents`, `parseCents`, `typedAmount`, `completedAmount`, `amountText`, `currencySymbol`), `Shade`, `rgb`, `contrastRatio`, `isBlank` and `initials` come from `GlassCore`. Use them, never copy package code into the app. Generic changes belong in glass-skeleton, released as a new tag first. Files that use them `import GlassCore`.
+- Field sealing (`seal`, `unseal`, `keychainKey`), password sealed files (`sealData`, `openSealed`, `isSealed`, `passwordKey`) and `StorageError` come from `GlassStorage`. Sealed backups keep the format name `backupFormat`, so older backups still open.
 - `Coinward/Models.swift`: Codable model structs and their pure mutations (`saveItem`, `saveMember`, `removeMember`, `upsert`, ...).
 - `Coinward/Store.swift`: app state. The only code that talks to `ProfileStorage`.
 - `Coinward/Storage.swift`: file storage and field sealing.
