@@ -70,7 +70,7 @@ struct OverviewView: View {
             .listRowBackground(Color.card)
             Section {
                 StatGrid(totals: ring, currency: profile.currency)
-                    .padding(4)
+                    .padding(8)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
@@ -157,7 +157,7 @@ struct OverviewView: View {
                         scope = "month"
                     }
                 }
-                .padding(4)
+                .padding(8)
             } header: {
                 Text(verbatim: String(selectedYear))
             }
