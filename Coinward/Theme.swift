@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import GlassUI
+import GlassCore
 
 /// Member colours in the order new members get them.
 let memberColors = ["blue", "green", "orange", "purple", "pink", "teal", "indigo", "brown"]
@@ -117,18 +118,56 @@ let brandAccent = brandAccentShade.color
 /// background behind every list, the lock screen and the privacy cover.
 let coinwardBrand = Brand(name: "Coinward", accent: brandAccentShade, background: appBackgroundShade, accentPolicy: .selectable(accentSwatches))
 
+/// The fill of filled buttons as "#RRGGBB": `brandGround` for the default accent, otherwise the accent in this mode.
+func prominentFill(_ accent: Shade, isDefault: Bool, dark: Bool) -> String {
+    isDefault ? brandGroundHex : (dark ? accent.dark : accent.light)
+}
+
+/// The "on" colour of switches as "#RRGGBB": the accent in this mode, or Grape violet when the accent is so light
+/// that the white knob would vanish on it.
+func switchTint(_ accent: Shade, dark: Bool) -> String {
+    let hex = dark ? accent.dark : accent.light
+    return contrastRatio(hex, "#FFFFFF") < 1.5 ? accentShades[2].shade.light : hex
+}
+
+/// Filled buttons on the accent, or on `brandGround` for the default accent, with black or white text by contrast.
 struct ProminentTint: ViewModifier {
     @Environment(\.brand) private var brand
+    @Environment(\.colorScheme) private var scheme
     @AppStorage(accentKey) private var accent = ""
 
     func body(content: Content) -> some View {
-        content.tint(resolvedAccent(brand, stored: accent) == brand.accent ? .brandGround : nil)
+        let shade = resolvedAccent(brand, stored: accent)
+        let fill = prominentFill(shade, isDefault: shade == brand.accent, dark: scheme == .dark)
+        content
+            .tint(Shade(fill).color)
+            .foregroundStyle(Shade(contrastForeground(fill)).color)
     }
 }
 
 extension View {
     func prominentTint() -> some View {
         modifier(ProminentTint())
+    }
+}
+
+/// Switches in their system look, tinted with `switchTint` so the white knob stays visible on any accent.
+struct AccentToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        AccentToggle(configuration: configuration)
+    }
+}
+
+/// One switch of `AccentToggleStyle`.
+struct AccentToggle: View {
+    let configuration: ToggleStyleConfiguration
+    @Environment(\.brand) private var brand
+    @Environment(\.colorScheme) private var scheme
+    @AppStorage(accentKey) private var accent = ""
+
+    var body: some View {
+        Toggle(configuration)
+            .tint(Shade(switchTint(resolvedAccent(brand, stored: accent), dark: scheme == .dark)).color)
     }
 }
 

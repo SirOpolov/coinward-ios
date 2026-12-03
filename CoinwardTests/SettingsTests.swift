@@ -2,6 +2,7 @@ import SwiftUI
 import XCTest
 @testable import Coinward
 import GlassCore
+import GlassUI
 
 final class SettingsTests: XCTestCase {
     private var stored: Any?
@@ -80,6 +81,26 @@ final class SettingsTests: XCTestCase {
     func testBrandGroundCarriesWhiteText() {
         XCTAssertGreaterThanOrEqual(contrastRatio("#FFFFFF", brandGroundHex), 4.5)
         XCTAssertGreaterThanOrEqual(contrastRatio(brandGroundHex, "#FFFFFF"), 4.5)
+    }
+
+    func testSwitchTintKeepsKnobVisible() {
+        XCTAssertEqual(switchTint(brandAccentShade, dark: true), accentShades[2].shade.light)
+        XCTAssertEqual(switchTint(Shade("#FFFFFF"), dark: false), accentShades[2].shade.light)
+        XCTAssertEqual(switchTint(brandAccentShade, dark: false), brandAccentShade.light)
+        XCTAssertEqual(switchTint(accentSwatches[2], dark: true), accentSwatches[2].dark)
+        for shade in accentSwatches + [brandAccentShade, Shade("#FAFAFA")] {
+            for dark in [false, true] {
+                XCTAssertGreaterThanOrEqual(contrastRatio(switchTint(shade, dark: dark), "#FFFFFF"), 1.5)
+            }
+        }
+    }
+
+    func testProminentTextIsBlackOrWhiteByContrast() {
+        XCTAssertEqual(prominentFill(brandAccentShade, isDefault: true, dark: true), brandGroundHex)
+        XCTAssertEqual(contrastForeground(prominentFill(brandAccentShade, isDefault: true, dark: true)), "#FFFFFF")
+        XCTAssertEqual(contrastForeground(prominentFill(Shade(light: "#18793F", dark: "#4CD787"), isDefault: false, dark: true)), "#000000")
+        XCTAssertEqual(contrastForeground(prominentFill(Shade(light: "#18793F", dark: "#4CD787"), isDefault: false, dark: false)), "#FFFFFF")
+        XCTAssertEqual(contrastForeground(prominentFill(Shade("#FFFFFF"), isDefault: false, dark: false)), "#000000")
     }
 
     func testAccentContrast() {

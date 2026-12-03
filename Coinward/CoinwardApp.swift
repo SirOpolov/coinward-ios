@@ -16,6 +16,7 @@ struct CoinwardApp: App {
         WindowGroup {
             ContentView()
                 .environment(model)
+                .toggleStyle(AccentToggleStyle())
                 .glassApp(coinwardBrand)
                 .appLock(lockEnabled, brand: coinwardBrand, reason: tr("Unlock your finances"), symbol: "chart.pie.fill")
         }

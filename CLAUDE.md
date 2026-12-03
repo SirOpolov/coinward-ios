@@ -44,7 +44,8 @@ SwiftUI iPhone app, Swift 5, iOS 26. The only dependency is the `GlassSkeleton` 
 - Keep persisted data backwards compatible: new fields are optional or decoded with `decodeIfPresent` and a default. Format changes bump `profileVersion` and add a step to `migrate`.
 - A new record collection in `Profile` gets an optional `updatedAt`, conforms to `Stamped` and is added to `stamped` and `mergeProfile`.
 - Seal new sensitive fields (bank, contact, identity) in `sealFields` or `sealAccount`. Keep backups password encrypted. Never put sensitive data in logs or `UserDefaults`.
-- Colours: use the `Theme.swift` colours, one flat violet look following system light or dark. No accent picker or gradients. Own views stay flat, controls from glass-skeleton keep their glass style.
+- Colours: use the `Theme.swift` colours, one flat look following system light or dark. No gradients. Own views stay flat, controls from glass-skeleton keep their glass style.
+- Accent: people may pick one (glass-skeleton swatches or any colour), so never assume it is dark or light. Filled buttons use `.prominentTint()` (text black or white by contrast), switches get `AccentToggleStyle` at the root in `CoinwardApp`. Text or symbols on an accent fill use `contrastForeground`.
 - Update `README.md` when a user facing feature changes.
 
 ## Releases
