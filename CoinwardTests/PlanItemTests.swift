@@ -73,4 +73,14 @@ final class PlanItemTests: XCTestCase {
         XCTAssertEqual(itemErrors(PlanItem(entry: rent, startMonth: "2026-05", endMonth: "2026-04")), [.endBeforeStart])
         XCTAssertEqual(itemErrors(PlanItem(entry: rent, startMonth: "soon")), [.badMonth])
     }
+
+    func testNewItemBelongsToTheDefaultMember() {
+        let anna = Member(name: "Anna")
+        let ben = Member(name: "Ben", isYou: true)
+        let item = newItem(.spending, in: Profile(name: "Home", members: [anna, ben]), month: "2026-03")
+        XCTAssertEqual(item.entry.kind, .spending)
+        XCTAssertEqual(item.entry.memberId, ben.id)
+        XCTAssertEqual(item.startMonth, "2026-03")
+        XCTAssertNil(newItem(.saving, in: Profile(name: "Empty"), month: "2026-03").entry.memberId)
+    }
 }

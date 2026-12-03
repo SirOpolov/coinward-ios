@@ -70,7 +70,7 @@ struct PlansView: View {
                     }
                     if !readOnly {
                         Button {
-                            form = PlanItem(entry: Entry(kind: kind), startMonth: now)
+                            form = newItem(kind, in: profile, month: now)
                         } label: {
                             Label(kindAddTitle(kind), systemImage: "plus.circle.fill")
                         }

@@ -160,6 +160,12 @@ struct PlanItem: Identifiable, Equatable {
     }
 }
 
+/// A new item of `kind` starting in `month`, belonging to `defaultMember` like a new payment, so switching a user off
+/// in the overview leaves it out.
+func newItem(_ kind: Entry.Kind, in profile: Profile, month: String) -> PlanItem {
+    PlanItem(entry: Entry(kind: kind, memberId: defaultMember(profile)?.id), startMonth: month)
+}
+
 /// Every entry of every plan as an item with the months of its plan, in plan and entry order.
 func planItems(_ profile: Profile) -> [PlanItem] {
     profile.plans.flatMap { plan in
