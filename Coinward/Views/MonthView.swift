@@ -21,8 +21,9 @@ struct MonthView: View {
     }
 
     private func content(_ profile: Profile) -> some View {
-        let days = timeline(profile.payments, value)
-        let fixed = fixedEntries(profile, value)
+        let shown = withoutHiddenMembers(profile)
+        let days = timeline(shown.payments, value)
+        let fixed = fixedEntries(shown, value)
         let readOnly = isReadOnly(profile)
         return List {
             if readOnly {
@@ -146,7 +147,7 @@ struct MonthView: View {
             }
         }
         .sheet(isPresented: $exporting) {
-            ExportSheet(name: "\(profile.name) \(value)", report: MonthReport(profile: profile, value: value))
+            ExportSheet(name: "\(profile.name) \(value)", report: MonthReport(profile: withoutHiddenMembers(profile), value: value))
         }
         .sheet(item: $form) { payment in
             PaymentForm(payment: payment, profile: profile, isNew: !profile.payments.contains(where: { $0.id == payment.id }), skipMonth: value) { saved in

@@ -403,7 +403,7 @@
 "Shared" = "Shared";
 "User" = "User";
 "Counts in the overview" = "Counts in the overview";
-"When off, their plan entries and payments are left out of the ring and the tiles of this space." = "When off, their plan entries and payments are left out of the ring and the tiles of this space.";
+"When off, their plan entries and payments are left out of the overview, the months and the exports of this space." = "When off, their plan entries and payments are left out of the overview, the months and the exports of this space.";
 "By user" = "By user";
 "Where the money in the ring comes from and goes to. Users switched off in Users are left out." = "Where the money in the ring comes from and goes to. Users switched off in Users are left out.";
 "Nothing yet" = "Nothing yet";

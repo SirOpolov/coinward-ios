@@ -235,7 +235,7 @@ struct MemberForm: View {
                 Section {
                     Toggle("Counts in the overview", isOn: Binding(get: { member.inOverview != false }, set: { member.inOverview = $0 ? nil : false }))
                 } footer: {
-                    Text("When off, their plan entries and payments are left out of the ring and the tiles of this space.")
+                    Text("When off, their plan entries and payments are left out of the overview, the months and the exports of this space.")
                 }
                 Section {
                     ForEach(member.methods ?? []) { item in

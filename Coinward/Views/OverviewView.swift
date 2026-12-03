@@ -184,9 +184,9 @@ struct OverviewView: View {
         .navigationTitle("Overview")
         .sheet(isPresented: $exporting) {
             if isYear {
-                ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: profile, value: selectedYear))
+                ExportSheet(name: "\(profile.name) \(selectedYear)", report: YearReport(profile: shown, value: selectedYear))
             } else {
-                ExportSheet(name: "\(profile.name) \(selected)", report: MonthReport(profile: profile, value: selected))
+                ExportSheet(name: "\(profile.name) \(selected)", report: MonthReport(profile: shown, value: selected))
             }
         }
         .sensoryFeedback(.selection, trigger: selected)
